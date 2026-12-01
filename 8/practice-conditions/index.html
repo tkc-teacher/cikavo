@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Теплиця на Марсі — Умови та розгалуження</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#C2416B,#12877F); --accent:#C2416B; --accent-dark:#8E2A4C; --accent-soft:#FBE7EE; --bg:#FBF6F8; --line:#F0DEE5; }
+
+  .ms{font-family:'Material Symbols Outlined'; font-weight:normal; font-style:normal; font-size:20px; line-height:1; display:inline-block; vertical-align:middle; -webkit-font-feature-settings:'liga'; font-feature-settings:'liga';}
+
+  /* Клітинки Colab */
+  .nb{background:#fff; border:1px solid #DADCE0; border-radius:10px; padding:10px 14px 12px 6px; font-family:Roboto, Arial, sans-serif; margin:10px 0 4px;}
+  .nb-head{display:flex; align-items:center; gap:8px; padding:0 0 8px 8px; margin-bottom:8px; border-bottom:1px solid #E8EAED; font-size:16px;}
+  .nb-head img{width:34px; height:34px;}
+  .cell{display:grid; grid-template-columns:38px 1fr; gap:2px 4px; margin:6px 0;}
+  .cell .run{color:#444746; font-size:28px; font-variation-settings:'FILL' 1; justify-self:center; margin-top:2px;}
+  .cell pre{margin:0; background:#F7F7F7; border-radius:6px; padding:8px 12px; font-family:'JetBrains Mono', monospace; font-variant-ligatures:none; font-size:13.5px; line-height:1.55; white-space:pre-wrap; color:#1F1F1F; overflow-x:auto;}
+  .cell .out{grid-column:2; font-family:'JetBrains Mono', monospace; font-variant-ligatures:none; font-size:13.5px; line-height:1.5; white-space:pre-wrap; padding:4px 12px 2px; color:#1F1F1F;}
+  .cell .out .in{color:#1A73E8;}
+  .k{color:#AF00DB;} .f{color:#795E26;} .s{color:#A31515;} .n{color:#098658;} .c{color:#008000;}
+  /* Рядки, які учень дописує на цьому кроці */
+  .cell pre .ln{display:block;}
+  .cell pre .ln.new{background:#FFF1C2; margin:0 -12px; padding:0 12px; box-shadow:inset 3px 0 0 #F2C94C;}
+  .cell pre .ln.old{opacity:.55;}
+  .legend{font-size:13.5px; color:var(--ink-soft, #555);}
+  .legend i{display:inline-block; width:14px; height:12px; background:#FFF1C2; box-shadow:inset 3px 0 0 #F2C94C; vertical-align:-1px; margin-right:4px;}
+
+  .kbd{display:inline-block; font-family:Roboto, Arial, sans-serif; font-size:12.5px; font-weight:500; border:1px solid #C9CBD6; border-bottom-width:3px; border-radius:6px; padding:0 6px; background:#fff; color:#3C4043; white-space:nowrap;}
+  .ui{font-family:Roboto, Arial, sans-serif; font-weight:500; background:#F1F3F4; border-radius:6px; padding:0 6px; white-space:nowrap;}
+
+  .dome{display:block; width:100%; max-width:640px; height:auto; margin:6px auto 0;}
+
+  /* Таблиця перевірки */
+  .tests{width:100%; border-collapse:collapse; margin:10px 0 4px; font-size:14.5px; background:#fff; border-radius:10px; overflow:hidden;}
+  .tests th, .tests td{border:1px solid var(--line); padding:7px 10px; text-align:left;}
+  .tests th{background:var(--accent-soft); color:var(--accent-dark); font-family:'Baloo 2',sans-serif; font-size:15px;}
+  .tests td.num{font-family:'JetBrains Mono', monospace; color:#1A73E8; text-align:center; width:90px;}
+  .tests td.res{font-family:'JetBrains Mono', monospace; font-size:13px;}
+</style>
+</head>
+<body data-hud="8 клас · Практична · Теплиця на Марсі">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 8 клас · Умови та розгалуження</div>
+    <h1>🌱 Теплиця на Марсі</h1>
+    <p>Напиши в Google Colab «мозок» марсіанської теплиці: датчики передають температуру й вологість ґрунту, а програма сама вирішує, що ввімкнути.</p>
+    <div class="meta"><span>⏱ 15 хв</span><span><img src="../../assets/logos/colab.svg" alt="">Google Colab</span></div>
+    <svg class="dome" viewBox="0 0 640 150" aria-hidden="true">
+      <!-- марсіанський ґрунт -->
+      <path d="M0 122 C80 112 150 126 240 118 C340 110 420 128 520 118 C580 112 620 118 640 116 V150 H0 Z" fill="#D9603B"/>
+      <circle cx="70" cy="132" r="5" fill="#B8462A"/><circle cx="560" cy="136" r="7" fill="#B8462A"/><circle cx="460" cy="130" r="3" fill="#B8462A"/>
+      <!-- купол -->
+      <path d="M210 120 A110 96 0 0 1 430 120 Z" fill="#E3F4F2" stroke="#12877F" stroke-width="3"/>
+      <path d="M320 24 V120 M248 52 C270 70 276 96 276 120 M392 52 C370 70 364 96 364 120 M216 92 H424" stroke="#12877F" stroke-width="1.6" opacity=".45" fill="none"/>
+      <!-- рослини -->
+      <g stroke="#2E9E5B" stroke-width="3" stroke-linecap="round" fill="#2E9E5B">
+        <path d="M286 120 V92" fill="none"/><ellipse cx="278" cy="96" rx="9" ry="5" transform="rotate(-30 278 96)"/><ellipse cx="294" cy="90" rx="9" ry="5" transform="rotate(30 294 90)"/>
+        <path d="M320 120 V80" fill="none"/><ellipse cx="311" cy="86" rx="10" ry="5.5" transform="rotate(-30 311 86)"/><ellipse cx="329" cy="78" rx="10" ry="5.5" transform="rotate(30 329 78)"/><ellipse cx="312" cy="104" rx="9" ry="5" transform="rotate(-30 312 104)"/>
+        <path d="M354 120 V96" fill="none"/><ellipse cx="346" cy="100" rx="8" ry="4.5" transform="rotate(-30 346 100)"/><ellipse cx="362" cy="96" rx="8" ry="4.5" transform="rotate(30 362 96)"/>
+      </g>
+      <!-- термометр -->
+      <g transform="translate(130 40)">
+        <rect x="-7" y="0" width="14" height="60" rx="7" fill="#fff" stroke="#8E2A4C" stroke-width="2.5"/>
+        <circle cx="0" cy="66" r="11" fill="#C2416B" stroke="#8E2A4C" stroke-width="2.5"/>
+        <rect x="-3" y="24" width="6" height="40" fill="#C2416B"/>
+        <text x="20" y="34" font-family="Baloo 2, sans-serif" font-weight="700" font-size="16" fill="#8E2A4C">°C</text>
+      </g>
+      <!-- крапля -->
+      <g transform="translate(510 44)">
+        <path d="M0 0 C10 16 20 28 20 40 A20 20 0 0 1 -20 40 C-20 28 -10 16 0 0 Z" fill="#3A86C8"/>
+        <path d="M-8 40 A9 9 0 0 0 0 50" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+        <text x="28" y="44" font-family="Baloo 2, sans-serif" font-weight="700" font-size="16" fill="#25567F">%</text>
+      </g>
+      <!-- сигнали від датчиків до купола -->
+      <path d="M160 70 C185 70 195 84 214 92" stroke="#FFB347" stroke-width="2.5" stroke-dasharray="5 5" fill="none"/>
+      <path d="M484 80 C460 82 446 88 426 94" stroke="#FFB347" stroke-width="2.5" stroke-dasharray="5 5" fill="none"/>
+    </svg>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <p>Програма питає показники датчиків і вирішує, що робити:</p>
+    <div class="nb">
+      <div class="nb-head"><img src="../../assets/logos/colab.svg" alt="">Теплиця — Прізвище.ipynb</div>
+      <div class="cell"><span class="ms run">play_circle</span>
+        <div class="out" style="grid-column:2">Температура в теплиці, °C: <span class="in">10</span>
+Вмикаю обігрів 🔥
+...</div></div>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+    <p class="legend">Усю програму пишемо в одному блоці. На кожному кроці <i></i>жовтим позначено нові або змінені рядки.</p>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи блокнот</h3>
+        <p>Обери один зі способів:</p>
+        <div class="variants">
+          <div class="variant">
+            <div class="v-title">🌐 Через сайт</div>
+            <ol>
+              <li>Відкрий <b>colab.research.google.com</b>.</li>
+              <li><span class="menu">+ New notebook</span>.</li>
+            </ol>
+          </div>
+          <div class="variant">
+            <div class="v-title">📁 Через Google Диск</div>
+            <ol>
+              <li><span class="menu">Створити → Більше → Google Colaboratory</span>.</li>
+            </ol>
+          </div>
+        </div>
+        <p>Клацни назву <span class="ui">Untitled0.ipynb</span> угорі й назви блокнот: <b>Теплиця — Прізвище</b>.</p>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Холодно чи ні: if і else</h3>
+        <p>На Марсі вночі мороз. Якщо в теплиці менше 15 °C, вмикаємо обігрів.</p>
+        <ol>
+          <li>Впиши в клітинку коду. Не забудь двокрапки й відступи.</li>
+          <li>Запусти: <span class="kbd">Shift</span> + <span class="kbd">Enter</span>.</li>
+          <li>Введи <b>10</b> і натисни <span class="kbd">Enter</span>.</li>
+        </ol>
+        <div class="cell"><span class="ms run">play_circle</span><pre class="hl" data-new="1-6"># Теплиця на Марсі
+temp = int(input("Температура в теплиці, °C: "))
+if temp &lt; 15:
+    print("Вмикаю обігрів 🔥")
+else:
+    print("Температура в нормі ✅")</pre></div>
+        <div class="tip">Емодзі вставляй через <span class="kbd">Win</span> + <span class="kbd">.</span> (на Mac — <span class="kbd">Ctrl</span> + <span class="kbd">⌘</span> + <span class="kbd">Пробіл</span>) або просто пропусти.</div>
+        <div class="check-val">Перевір себе: для 10 — «Вмикаю обігрів 🔥». Запусти ще раз і введи 22 — «Температура в нормі ✅».</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>А якщо спека: elif</h3>
+        <p>Удень сонце нагріває купол. Якщо понад 30 °C — вмикаємо вентилятор. Встав два нові рядки між блоком <code>if</code> та <code>else</code>:</p>
+        <div class="cell"><span class="ms run">play_circle</span><pre class="hl" data-new="5-6"># Теплиця на Марсі
+temp = int(input("Температура в теплиці, °C: "))
+if temp &lt; 15:
+    print("Вмикаю обігрів 🔥")
+elif temp &gt; 30:
+    print("Вмикаю вентилятор 🌀")
+else:
+    print("Температура в нормі ✅")</pre></div>
+        <div class="check-val">Перевір себе: для 35 — «Вмикаю вентилятор 🌀», для 22 — як і раніше, «Температура в нормі ✅».</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Полив: and</h3>
+        <p>Поливати треба, коли ґрунт сухий (вологість менше 40 %) <b>і</b> не надто холодно (від 5 °C), бо інакше вода замерзне. Допиши в кінець:</p>
+        <div class="cell"><span class="ms run">play_circle</span><pre class="hl" data-new="9-14"># Теплиця на Марсі
+temp = int(input("Температура в теплиці, °C: "))
+if temp &lt; 15:
+    print("Вмикаю обігрів 🔥")
+elif temp &gt; 30:
+    print("Вмикаю вентилятор 🌀")
+else:
+    print("Температура в нормі ✅")
+
+water = int(input("Вологість ґрунту, %: "))
+if water &lt; 40 and temp &gt;= 5:
+    print("Вмикаю полив 💧")
+else:
+    print("Полив вимкнено")</pre></div>
+        <div class="check-val">Перевір себе: температура 22, вологість 20 — «Температура в нормі ✅» і «Вмикаю полив 💧».</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Випробуй теплицю</h3>
+        <p>Запусти програму чотири рази з показниками з таблиці. Чи збігаються відповіді?</p>
+        <table class="tests">
+          <tr><th>°C</th><th>%</th><th>Має вийти</th></tr>
+          <tr><td class="num">10</td><td class="num">30</td><td class="res">Вмикаю обігрів 🔥<br>Вмикаю полив 💧</td></tr>
+          <tr><td class="num">35</td><td class="num">50</td><td class="res">Вмикаю вентилятор 🌀<br>Полив вимкнено</td></tr>
+          <tr><td class="num">22</td><td class="num">20</td><td class="res">Температура в нормі ✅<br>Вмикаю полив 💧</td></tr>
+          <tr><td class="num">2</td><td class="num">20</td><td class="res">Вмикаю обігрів 🔥<br>Полив вимкнено</td></tr>
+        </table>
+        <div class="tip">Не збігається? Найчастіше винні двокрапка, відступ або знак порівняння: <code>&lt;</code> замість <code>&gt;</code>.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Умови та розгалуження. Умови» · 8 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script>
+/* Підсвітка коду в стилі Colab; data-new="1,8-9" — рядки, дописані на цьому кроці (решта — бліді) */
+(()=>{
+  const KW = new Set('import from for in if else elif while def return and or not True False None'.split(' '));
+  const FN = new Set('print len sum max min round abs type int float input'.split(' '));
+  const esc = s=>s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const hl = line=>line.replace(/(#.*)|("[^"\n]*"?)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)|([^#"\w]+|\w+)/g, (m, c, s, n, w)=>{
+    if(c) return `<span class="c">${esc(c)}</span>`;
+    if(s) return `<span class="s">${esc(s)}</span>`;
+    if(n) return `<span class="n">${n}</span>`;
+    if(w) return KW.has(w) ? `<span class="k">${w}</span>` : FN.has(w) ? `<span class="f">${w}</span>` : w;
+    return esc(m);
+  });
+  document.querySelectorAll('pre.hl').forEach(pre=>{
+    const lines = pre.textContent.split('\n');
+    const fresh = new Set();
+    (pre.dataset.new || '').split(',').filter(Boolean).forEach(r=>{
+      const [a, b = a] = r.split('-').map(Number);
+      for(let i = a; i <= b; i++) fresh.add(i);
+    });
+    const all = fresh.size === lines.length;
+    pre.innerHTML = lines.map((l, i)=>{
+      const cls = !fresh.size || all ? '' : fresh.has(i + 1) ? ' new' : ' old';
+      return `<span class="ln${cls}">${hl(l) || ' '}</span>`;
+    }).join('');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Умови та розгалуження. Умови — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<style>
+  :root{
+    --accent:#C2416B; --accent-dark:#8E2A4C; --accent-soft:#FBE7EE;
+    --label:#12877F;
+    --bg:#FBF6F8; --line:#F0DEE5; --ink-soft:#5E4B53;
+    --sun:#FFB347; --sun-soft:#FFF3E0; --sun-ink:#7A4A00;
+    --hud-bar:linear-gradient(90deg, #C2416B, #12877F);
+    --yes:#2E9E5B; --no:#D9534F;
+  }
+  .match-chip, .desc-slot.filled{font-family:var(--code-font); font-weight:600;}
+
+  /* --- Оператори порівняння --- */
+  .ops{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin:12px 0;}
+  .op{display:flex; align-items:center; gap:10px; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-s); padding:8px 12px; font-size:14.5px;}
+  .op code{font-family:var(--code-font); font-weight:700; font-size:17px !important; color:var(--accent-dark); background:var(--accent-soft); border-radius:6px; padding:2px 8px; min-width:3.2ch; text-align:center;}
+  @media (max-width:620px){ .ops{grid-template-columns:repeat(2, 1fr);} }
+  .mem{display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:14px 16px; margin:12px 0;}
+  .mem-title{font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--ink-soft); width:100%; font-size:15px;}
+  .tf-btns .choice-btn{font-family:var(--code-font); font-weight:700;}
+
+  /* --- Розгалуження наживо --- */
+  .fork{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-l); padding:18px; margin-top:14px;}
+  .fork-top{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:12px;}
+  .fork-top label{font-weight:700; font-size:14.5px;}
+  .fork-top input{flex:1; min-width:160px; accent-color:var(--accent);}
+  .fork-v{font-family:var(--code-font); font-weight:700; font-size:20px; color:var(--accent-dark); min-width:4ch; text-align:right;}
+  .fork-grid{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.15fr); gap:16px; align-items:center;}
+  .fork svg{width:100%; height:auto; display:block;}
+  .fork pre.py-code{margin:0; font-size:13px;}
+  .fork .ln{display:inline-block; width:100%; border-radius:4px; transition:opacity .25s, background .25s;}
+  .fork .ln.on{background:rgba(255,212,59,.22);}
+  .fork .ln.skip{opacity:.35;}
+  .fork-out{margin-top:10px; background:var(--code-bg); color:#C3E88D; font-family:var(--code-font); font-size:14.5px; border-radius:var(--radius-s); padding:10px 12px; min-height:42px;}
+  .fork-out:empty::before{content:'Консоль порожня'; color:#6B7390;}
+  .fork-ctrl{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px;}
+  .fork-ctrl .soft{margin:0;}
+  .fork .path{fill:none; stroke:#E2D3DA; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; transition:stroke .3s;}
+  .fork .path.go{stroke:var(--accent);}
+  .fork .seen{transition:fill .3s, stroke .3s;}
+  .fork .seen.lit{stroke:var(--accent); fill:var(--accent-soft);}
+  @media (max-width:700px){ .fork-grid{grid-template-columns:1fr;} }
+
+  /* --- Будова if --- */
+  .anat{background:var(--code-bg); border-radius:var(--radius-m); padding:18px 20px 14px; margin:14px 0; overflow-x:auto;}
+  .anat-code{font-family:var(--code-font); font-size:21px; font-weight:600; line-height:1.9; color:var(--code-ink); white-space:pre;}
+  .anat-code span{border-radius:6px; padding:1px 4px;}
+  .a1{background:#C792EA33; color:#C792EA; outline:2px solid #C792EA;}
+  .a2{background:#82AAFF33; color:#82AAFF; outline:2px solid #82AAFF;}
+  .a3{background:#FFCB6B33; color:#FFCB6B; outline:2px solid #FFCB6B;}
+  .anat-code span.a4{background:#C3E88D33; outline:2px dashed #C3E88D; padding:1px 0; margin-right:6px;}
+  .anat-legend{display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:14px;}
+  .anat-legend div{font-size:13.5px; color:#D6DAE8; border-top:4px solid; padding-top:6px;}
+  .anat-legend b{display:block; font-family:'Baloo 2',sans-serif; font-size:15px;}
+  @media (max-width:620px){ .anat-legend{grid-template-columns:repeat(2, 1fr);} .anat-code{font-size:17px;} }
+
+  /* --- Сходинки elif --- */
+  .ladder{display:flex; flex-direction:column; gap:6px; margin:14px 0;}
+  .rung{display:grid; grid-template-columns:200px 1fr; gap:12px; align-items:center; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-s); padding:8px 12px; font-size:14.5px;}
+  .rung code{font-weight:700;}
+  .rung .medal{font-family:'Baloo 2',sans-serif; font-weight:700;}
+  .rung:nth-child(1){border-left:6px solid #E5B400;}
+  .rung:nth-child(2){border-left:6px solid #A7B1BC;}
+  .rung:nth-child(3){border-left:6px solid #C98A4B;}
+  .rung:nth-child(4){border-left:6px solid #D8CBD1;}
+  @media (max-width:560px){ .rung{grid-template-columns:1fr;} }
+
+  /* --- and / or / not --- */
+  .logic{display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; margin:14px 0;}
+  .lg{background:var(--surface); border:2px solid var(--line); border-radius:var(--radius-m); padding:12px 14px; text-align:center;}
+  .lg code{font-size:22px !important; font-weight:800; color:var(--label);}
+  .lg b{display:block; font-family:'Baloo 2',sans-serif; font-size:16px; margin:4px 0;}
+  .lg p{margin:0; font-size:14px; color:var(--ink-soft);}
+  .lg svg{width:120px; height:60px; display:block; margin:6px auto 0;}
+  @media (max-width:620px){ .logic{grid-template-columns:1fr;} }
+</style>
+</head>
+<body data-lesson="lesson8-conditions" data-hud="8 клас · Умови та розгалуження">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Розділ «Програмування»</div>
+      <h1>Умови та розгалуження</h1>
+      <p>Досі програми виконували всі рядки поспіль. Сьогодні навчимо їх приймати рішення: <code>if</code>, <code>else</code> і <code>elif</code>.</p>
+      <button class="btn-primary" onclick="document.getElementById('start').scrollIntoView()">Почати</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+      <circle cx="70" cy="70" r="60" fill="#FBE7EE"/>
+      <!-- дорога, що розходиться -->
+      <path d="M62 132 L66 96 L40 70 M78 132 L74 96 L100 70" stroke="#8E2A4C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/>
+      <!-- стовп -->
+      <rect x="66" y="30" width="8" height="98" rx="3" fill="#8E2A4C"/>
+      <!-- табличка True -->
+      <g transform="rotate(-8 70 48)">
+        <path d="M74 36 H118 L128 48 L118 60 H74 Z" fill="#2E9E5B"/>
+        <text x="98" y="52.5" text-anchor="middle" font-family="monospace" font-weight="700" font-size="12" fill="#fff">True</text>
+      </g>
+      <!-- табличка False -->
+      <g transform="rotate(6 70 78)">
+        <path d="M66 66 H22 L12 78 L22 90 H66 Z" fill="#D9534F"/>
+        <text x="40" y="82.5" text-anchor="middle" font-family="monospace" font-weight="700" font-size="12" fill="#fff">False</text>
+      </g>
+      <!-- знак питання на верхівці -->
+      <circle cx="70" cy="22" r="13" fill="#12877F"/>
+      <text x="70" y="28" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="18" fill="#fff">?</text>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block">
+    <div class="step-label">Повторення · Введення та виведення даних</div>
+    <h2>Розминка</h2>
+    <p>Запитання по одному — про <code>input()</code>, <code>print()</code> та арифметику.</p>
+    <div class="exercise" id="warmup"></div>
+  </section>
+
+  <section class="block" id="start">
+    <div class="step-label">Крок 1 · Порівняння</div>
+    <h2>Правда чи ні: True і False</h2>
+    <p>Щоб прийняти рішення, програма спершу щось <b>порівнює</b>. Результат порівняння — логічне значення: <code>True</code> (істина) або <code>False</code> (хиба).</p>
+    <div class="ops">
+      <div class="op"><code>==</code> дорівнює</div>
+      <div class="op"><code>!=</code> не дорівнює</div>
+      <div class="op"><code>&gt;</code> більше</div>
+      <div class="op"><code>&lt;</code> менше</div>
+      <div class="op"><code>&gt;=</code> більше або дорівнює</div>
+      <div class="op"><code>&lt;=</code> менше або дорівнює</div>
+    </div>
+    <div class="trivia">Один знак <code>=</code> — присвоєння: <code>points = 85</code> кладе число в змінну.<br>Два знаки <code>==</code> — порівняння: <code>points == 85</code> лише питає «чи дорівнює?».</div>
+    <div class="mem" id="mem1"><div class="mem-title">У пам'яті програми:</div></div>
+    <div class="exercise">
+      <p class="soft">Що дасть кожне порівняння?</p>
+      <div class="yn-grid tf-btns" id="cmpList"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 2 · if та else</div>
+    <h2>Розвилка в програмі</h2>
+    <p>У змаганнях з триатлону учасник, який набрав менше 100 балів, пробує ще раз, а решта йде на наступний етап.</p>
+    <ul>
+      <li><code>if</code> («якщо») — команди під ним виконуються, коли умова <code>True</code>;</li>
+      <li><code>else</code> («інакше») — коли умова <code>False</code>.</li>
+    </ul>
+    <p>Програма йде лише <b>одним</b> шляхом — таку будову називають <b>розгалуженням</b>.</p>
+    <div class="fork" id="fork">
+      <div class="fork-top">
+        <label for="forkRange">Бали учасника</label>
+        <input type="range" id="forkRange" min="0" max="200" step="5" value="85">
+        <span class="fork-v" id="forkV">85</span>
+      </div>
+      <div class="fork-grid">
+        <svg viewBox="0 0 400 300" id="forkSvg" aria-hidden="true">
+          <path class="path" id="pA" d="M200 46 V78"/>
+          <path class="path" id="pYes" d="M120 118 H70 V178"/>
+          <path class="path" id="pNo" d="M280 118 H330 V178"/>
+          <path class="path" id="pYesEnd" d="M70 222 V262 H160"/>
+          <path class="path" id="pNoEnd" d="M330 222 V262 H240"/>
+          <rect class="seen" id="nStart" x="120" y="12" width="160" height="34" rx="17" fill="#FFF" stroke="#E2D3DA" stroke-width="2.5"/>
+          <text x="200" y="34" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#5E4B53" id="tStart">points = 85</text>
+          <polygon class="seen" id="nIf" points="200,78 280,118 200,158 120,118" fill="#FFF" stroke="#E2D3DA" stroke-width="2.5"/>
+          <text x="200" y="123" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#8E2A4C">points &lt; 100</text>
+          <text x="95" y="108" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="700" font-size="14" fill="#2E9E5B">True</text>
+          <text x="305" y="108" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="700" font-size="14" fill="#D9534F">False</text>
+          <rect class="seen" id="nYes" x="10" y="178" width="120" height="44" rx="8" fill="#FFF" stroke="#E2D3DA" stroke-width="2.5"/>
+          <text x="70" y="197" text-anchor="middle" font-family="Nunito Sans, sans-serif" font-size="12.5" font-weight="700" fill="#1B1B3A">Спробуйте</text>
+          <text x="70" y="213" text-anchor="middle" font-family="Nunito Sans, sans-serif" font-size="12.5" font-weight="700" fill="#1B1B3A">ще раз</text>
+          <rect class="seen" id="nNo" x="260" y="178" width="140" height="44" rx="8" fill="#FFF" stroke="#E2D3DA" stroke-width="2.5"/>
+          <text x="330" y="197" text-anchor="middle" font-family="Nunito Sans, sans-serif" font-size="12.5" font-weight="700" fill="#1B1B3A">Вперед до</text>
+          <text x="330" y="213" text-anchor="middle" font-family="Nunito Sans, sans-serif" font-size="12.5" font-weight="700" fill="#1B1B3A">наступного етапу!</text>
+          <rect class="seen" id="nEnd" x="160" y="246" width="80" height="32" rx="16" fill="#FFF" stroke="#E2D3DA" stroke-width="2.5"/>
+          <text x="200" y="267" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="14" font-weight="700" fill="#5E4B53">Кінець</text>
+          <circle id="forkDot" r="8" fill="#FFB347" stroke="#8E2A4C" stroke-width="2.5" cx="200" cy="29" opacity="0"/>
+        </svg>
+        <div>
+<pre class="py-code" id="forkCode"></pre>
+          <div class="fork-out" id="forkOut"></div>
+        </div>
+      </div>
+      <div class="fork-ctrl">
+        <button class="btn-primary" type="button" id="forkRun">▶ Запустити</button>
+        <p class="soft" id="forkMsg">Пройди обома шляхами: постав різні бали й запусти.</p>
+      </div>
+    </div>
+    <div class="exercise">
+      <p class="soft">Що виведе програма?</p>
+      <div id="ifList"></div>
+    </div>
+    <div id="task1"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 3 · Правила запису</div>
+    <h2>Двокрапка і відступ</h2>
+    <p>Python суворий до запису умов. Подивись, з чого складається <code>if</code>:</p>
+    <div class="anat">
+      <div class="anat-code"><span class="a1">if</span> <span class="a2">points &lt; 100</span><span class="a3">:</span>
+<span class="a4">    </span>print("Спробуйте ще раз")
+<span class="a1">else</span><span class="a3">:</span>
+<span class="a4">    </span>print("Вперед до наступного етапу!")</div>
+      <div class="anat-legend">
+        <div style="border-color:#C792EA"><b style="color:#C792EA">Службове слово</b>if, elif або else</div>
+        <div style="border-color:#82AAFF"><b style="color:#82AAFF">Умова</b>порівняння: True чи False</div>
+        <div style="border-color:#FFCB6B"><b style="color:#FFCB6B">Двокрапка</b>наприкінці рядка</div>
+        <div style="border-color:#C3E88D"><b style="color:#C3E88D">Відступ</b>4 пробіли або Tab</div>
+      </div>
+    </div>
+    <p>Усі рядки з однаковим відступом під <code>if</code> — його <b>блок</b>: вони виконуються разом.<br>Після <code>else</code> умови не пишуть.</p>
+    <div class="exercise">
+      <p class="soft">У кожній програмі одна помилка.</p>
+      <div id="bugList"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 4 · elif</div>
+    <h2>Більше ніж два шляхи</h2>
+    <p>Коли варіантів кілька, між <code>if</code> і <code>else</code> ставлять <code>elif</code> («інакше, якщо»). Медалі триатлону:</p>
+    <div class="ladder">
+      <div class="rung"><code>if points &gt;= 200:</code><span class="medal">🥇 золото</span></div>
+      <div class="rung"><code>elif points &gt;= 150:</code><span class="medal">🥈 срібло</span></div>
+      <div class="rung"><code>elif points &gt;= 100:</code><span class="medal">🥉 бронза</span></div>
+      <div class="rung"><code>else:</code><span class="medal">Наступного разу все вийде</span></div>
+    </div>
+    <p>Python перевіряє умови <b>зверху вниз</b> і виконує блок <b>першої</b> умови, що дала <code>True</code>. Решту він пропускає.</p>
+    <p class="soft">Учасник набрав 170 балів. Виконуй програму рядок за рядком.</p>
+    <div id="trace1"></div>
+    <div class="note">Тому порядок умов важливий: спершу — найсуворіша. Якби <code>points &gt;= 100</code> стояла першою, усі від 100 балів отримували б бронзу.</div>
+    <div id="task2"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 5 · and, or, not</div>
+    <h2>Кілька умов разом</h2>
+    <p>Логічні оператори з'єднують кілька порівнянь в одну умову.</p>
+    <div class="logic">
+      <div class="lg"><code>and</code><b>і</b><p>True, коли <b>обидві</b> умови True</p>
+        <svg viewBox="0 0 120 60"><circle cx="48" cy="30" r="24" fill="none" stroke="#C2416B" stroke-width="2.5"/><circle cx="72" cy="30" r="24" fill="none" stroke="#12877F" stroke-width="2.5"/><path d="M60 9.2 A24 24 0 0 1 60 50.8 A24 24 0 0 1 60 9.2 Z" fill="#FFB347"/></svg></div>
+      <div class="lg"><code>or</code><b>або</b><p>True, коли <b>хоча б одна</b> умова True</p>
+        <svg viewBox="0 0 120 60"><circle cx="48" cy="30" r="24" fill="#FFB347" stroke="#C2416B" stroke-width="2.5"/><circle cx="72" cy="30" r="24" fill="#FFB347" stroke="#12877F" stroke-width="2.5"/><circle cx="48" cy="30" r="24" fill="none" stroke="#C2416B" stroke-width="2.5"/></svg></div>
+      <div class="lg"><code>not</code><b>не</b><p>Перевертає: True ↔ False</p>
+        <svg viewBox="0 0 120 60"><rect x="6" y="6" width="108" height="48" rx="8" fill="#FFB347"/><circle cx="60" cy="30" r="18" fill="#FBF6F8" stroke="#C2416B" stroke-width="2.5"/></svg></div>
+    </div>
+<pre class="py-code">
+age = 13
+height = 150
+if age &gt;= 10 and height &gt;= 140:
+    print("Ласкаво просимо на гірки!")
+</pre>
+    <div class="exercise">
+      <p class="soft">Клацни умову, а потім — що вона означає словами.</p>
+      <div class="match-pool" id="lgPool"></div>
+      <div id="lgList"></div>
+      <div class="progress-line" id="lgProgress"></div>
+    </div>
+    <div id="task3"></div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Умови та розгалуження. Умови» · 8 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/python.js"></script>
+<script>
+const tip = (id, html)=>{ const fb = document.querySelector(`#${id} > .choice-feedback`); fb.className = 'choice-feedback tip'; fb.innerHTML = html; };
+
+/* ---------- ПОВТОРЕННЯ ---------- */
+makeWarmup('warmup', [
+  { text:'Що завжди повертає <code>input()</code>?', opts:['Ціле число', 'Рядок', 'True або False'], correct:1, why:'Навіть якщо ввели цифри, це рядок. Для числа — int(input()).' },
+  { pre:pyCode('print(17 // 5)'), text:'Що виведе програма?', opts:['3', '3.4', '2'], correct:0, why:'// — скільки цілих разів 5 вміщується в 17.' },
+  { pre:pyCode('print(17 % 5)'), text:'Що виведе програма?', opts:['3', '2', '0'], correct:1, why:'% — залишок: 17 = 5 · 3 + 2.' },
+  { pre:pyCode('print(2 ** 4)'), text:'Що виведе програма?', opts:['8', '16', '6'], correct:1, why:'** — степінь: 2 · 2 · 2 · 2.' },
+  { pre:pyCode('print(2 + 3 * 2)'), text:'Що виведе програма?', opts:['10', '8', '7'], correct:1, why:'Спершу множення, потім додавання.' },
+  { pre:pyCode('x = 10\nx -= 4\nprint(x)'), text:'Що виведе програма?', opts:['6', '14', '-4'], correct:0, why:'x -= 4 — те саме, що x = x - 4.' },
+  { pre:pyCode('city = "Київ"\nprint(f"Я з міста {city}")'), text:'Що виведе програма?', opts:['Я з міста {city}', 'Я з міста Київ', 'Я з міста city'], correct:1 },
+  { pre:pyCode('# print("Привіт")\nprint("Бувай")'), text:'Що з’явиться в консолі?', opts:['Привіт', 'Бувай', 'Привіт і Бувай'], correct:1, why:'Перший рядок — коментар.' }
+]);
+
+/* ---------- КРОК 1 ---------- */
+document.getElementById('mem1').insertAdjacentHTML('beforeend', varBox('points', '85') + varBox('name', '"Оля"') + varBox('lives', '0'));
+makeYesNo('cmpList', [
+  { text:'<code>points &gt; 80</code>', correct:true, why:'85 більше за 80.' },
+  { text:'<code>points == 100</code>', correct:false, why:'85 не дорівнює 100.' },
+  { text:'<code>points != 85</code>', correct:false, why:'85 дорівнює 85, тож «не дорівнює» — хиба.' },
+  { text:'<code>points &lt;= 85</code>', correct:true, why:'85 дорівнює 85 — а <= пропускає і рівність.' },
+  { text:'<code>lives &gt;= 1</code>', correct:false, why:'0 менше за 1.' },
+  { text:'<code>name == "оля"</code>', correct:false, why:'Python розрізняє великі й малі літери: "Оля" і "оля" — різні рядки.' }
+], 'True', 'False');
+
+/* ---------- КРОК 2: РОЗГАЛУЖЕННЯ НАЖИВО ---------- */
+const checked = new Set();   // парність чисел, для яких task1 уже спрацювала
+(function fork(){
+  const $ = id=>document.getElementById(id);
+  const range = $('forkRange'), val = $('forkV'), out = $('forkOut'), code = $('forkCode'), msg = $('forkMsg'), btn = $('forkRun'), dot = $('forkDot');
+  const SRC = ['points = 85', 'if points < 100:', '    print("Спробуйте ще раз")', 'else:', '    print("Вперед до наступного етапу!")'];
+  const seen = new Set();
+  const hit = trackTask($('fork'), 2, 0);
+  let busy = false;
+  function draw(){
+    const lines = SRC.slice(); lines[0] = 'points = ' + range.value;
+    code.innerHTML = pyCode(lines.join('\n')).replace(/^<pre[^>]*>|<\/pre>$/g, '');
+    $('tStart').textContent = 'points = ' + range.value;
+    val.textContent = range.value;
+  }
+  function reset(){
+    out.textContent = '';
+    document.querySelectorAll('#forkSvg .path').forEach(p=>p.classList.remove('go'));
+    document.querySelectorAll('#forkSvg .seen').forEach(p=>p.classList.remove('lit'));
+    dot.setAttribute('opacity', 0);
+  }
+  const lineOn = (on, skip)=>code.querySelectorAll('.ln').forEach((l, i)=>{ l.classList.toggle('on', on.includes(i)); l.classList.toggle('skip', skip.includes(i)); });
+  const sleep = ms=>new Promise(r=>setTimeout(r, ms));
+  function move(path){
+    return new Promise(ok=>{
+      const p = $(path), len = p.getTotalLength(), t0 = performance.now(), dur = 550;
+      p.classList.add('go');
+      (function step(t){
+        const k = Math.min(1, (t - t0) / dur), pt = p.getPointAtLength(len * k);
+        dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+        if(k < 1) requestAnimationFrame(step); else ok();
+      })(t0);
+    });
+  }
+  const lit = id=>$(id).classList.add('lit');
+  range.addEventListener('input', ()=>{ if(!busy){ draw(); reset(); lineOn([], []); } });
+  btn.addEventListener('click', async ()=>{
+    if(busy) return;
+    busy = true; btn.disabled = true; range.disabled = true;
+    reset();
+    const p = +range.value, yes = p < 100;
+    dot.setAttribute('cx', 200); dot.setAttribute('cy', 29); dot.setAttribute('opacity', 1);
+    lit('nStart'); lineOn([0], []); await sleep(450);
+    await move('pA'); lit('nIf'); lineOn([1], []); await sleep(650);
+    await move(yes ? 'pYes' : 'pNo'); lit(yes ? 'nYes' : 'nNo');
+    lineOn(yes ? [2] : [3, 4], yes ? [3, 4] : [2]);
+    out.textContent = yes ? 'Спробуйте ще раз' : 'Вперед до наступного етапу!';
+    await sleep(500);
+    await move(yes ? 'pYesEnd' : 'pNoEnd'); lit('nEnd');
+    busy = false; btn.disabled = false; range.disabled = false;
+    const k = yes ? 'y' : 'n';
+    if(!seen.has(k)){ seen.add(k); hit(); }
+    msg.textContent = seen.size === 2
+      ? 'Обидва шляхи пройдено ✓ Зверни увагу: блок, що не виконався, тьмяніє.'
+      : `${p} ${yes ? '<' : '>='} 100 — умова ${yes ? 'True' : 'False'}. Тепер постав ${yes ? '100 або більше' : 'менше ніж 100'} й запусти.`;
+  });
+  draw();
+})();
+
+makeChoices('ifList', [
+  { pre:pyCode('temp = 30\nif temp > 25:\n    print("Спекотно")\nelse:\n    print("Не спекотно")'), text:'Що з’явиться в консолі?', opts:['Спекотно', 'Не спекотно', 'Спекотно і Не спекотно'], correct:0, why:'30 > 25 — True, тож виконується блок if, а else пропускається.' },
+  { pre:pyCode('pin = 1234\nif pin == 4321:\n    print("Доступ дозволено")\nelse:\n    print("Неправильний PIN")'), text:'А тут?', opts:['Доступ дозволено', 'Неправильний PIN', 'Нічого'], correct:1, why:'1234 не дорівнює 4321 — умова False, працює else.' },
+  { pre:pyCode('coins = 5\nif coins >= 10:\n    print("Купуєш скін")\nprint("Гру завершено")'), text:'А тут, де немає else?', opts:['Купуєш скін', 'Гру завершено', 'Нічого'], correct:1, why:'Умова False, блок if пропущено. Останній рядок без відступу — уже не частина if, він виконується завжди.' }
+]);
+
+makeCodeTask('task1', {
+  task:'Програма каже, коли число парне, а про непарне мовчить.<br>Додай гілку <code>else</code>, щоб для 7 виводилось «7 — непарне».<br>Потім зміни <code>n</code> на парне число й запусти ще раз.',
+  code:'n = 7\nif n % 2 == 0:\n    print(n, "— парне")',
+  file:'parity.py',
+  hint:'Під if без відступу напиши else: , а під ним з відступом — print(n, "— непарне").',
+  check:(out, code)=>{
+    if(!/^else\s*:/m.test(code)) return 'Додай рядок else: — без відступу, на одному рівні з if.';
+    if(!/%\s*2\s*==\s*0/.test(code)) return 'Залиш умову n % 2 == 0: число парне, коли ділиться на 2 без залишку.';
+    const m = code.match(/^n\s*=\s*(-?\d+)\s*$/m);
+    if(!m) return 'Залиш рядок n = … з цілим числом.';
+    const n = +m[1], odd = Math.abs(n) % 2 === 1;
+    if(odd ? !/непарне/.test(out) : (!/парне/.test(out) || /непарне/.test(out))) return `Для ${n} програма має вивести «${n} — ${odd ? 'непарне' : 'парне'}».`;
+    checked.add(odd);
+    if(checked.size < 2){ tip('task1', `Для ${odd ? 'непарного' : 'парного'} числа працює ✓ Тепер зміни n на ${odd ? 'парне' : 'непарне'} й запусти ще раз.`); return null; }
+    return true;
+  }
+});
+
+/* ---------- КРОК 3 ---------- */
+makeFindBug('bugList', [
+  { code:'age = 14\nif age >= 14\n    print("Можна отримати ID-картку")', line:2, why:'Наприкінці рядка з if бракує двокрапки.' },
+  { code:'answer = 42\nif answer = 42:\n    print("Правильно!")', line:2, why:'Для порівняння потрібні два знаки: answer == 42.' },
+  { code:'temp = -3\nif temp < 0:\nprint("Одягни шапку")', line:3, why:'Рядок під if має бути з відступом — інакше Python не знає, що він у блоці.' },
+  { code:'t = 28\nif t > 25:\n    print("Спекотно")\nelse t <= 25:\n    print("Нормально")', line:4, why:'Після else умови не пишуть: else: спрацьовує в усіх інших випадках.' }
+]);
+
+/* ---------- КРОК 4 ---------- */
+makeTrace('trace1', {
+  code:'points = 170\nif points >= 200:\n    medal = "золото"\nelif points >= 150:\n    medal = "срібло"\nelif points >= 100:\n    medal = "бронза"\nelse:\n    medal = "немає"\nprint("Медаль:", medal)',
+  steps:[
+    { line:1, set:{ points:'170' } },
+    { line:2, ask:{ q:'Умова <code>points &gt;= 200</code> — це…', opts:['True', 'False'], correct:1, why:'170 менше за 200. Блок пропускаємо й переходимо до elif.' } },
+    { line:4, ask:{ q:'А умова <code>points &gt;= 150</code>?', opts:['True', 'False'], correct:0, why:'170 ≥ 150 — виконуємо цей блок.' } },
+    { line:5, set:{ medal:'"срібло"' } },
+    { line:10, out:'Медаль: срібло', ask:{ q:'Умова <code>points &gt;= 100</code> теж правдива. Що виведе програма?', opts:['Медаль: срібло', 'Медаль: бронза', 'Медаль: срібло, потім Медаль: бронза'], correct:0, why:'Після першої True решту elif і else пропущено — Python одразу перейшов до print.' } }
+  ]
+});
+
+makeCodeTask('task2', {
+  task:'Програма ставить оцінку за тест, але за 87 балів чомусь пише «Задовільно».<br>Перестав умови так, щоб 87 балів дало «Добре», а 95 — «Відмінно».',
+  code:'score = 87\nif score >= 50:\n    print("Задовільно")\nelif score >= 75:\n    print("Добре")\nelif score >= 90:\n    print("Відмінно")\nelse:\n    print("Спробуй ще раз")',
+  file:'grade.py',
+  hint:'Спершу — найсуворіша умова: if score >= 90, потім elif score >= 75, потім elif score >= 50.',
+  check:(out, code)=>{
+    const m = code.match(/^score\s*=\s*(\d+)\s*$/m);
+    if(!m) return 'Залиш рядок score = … з цілим числом.';
+    if(!/^elif\s/m.test(code)) return 'Залиш elif — тут потрібно більше ніж два шляхи.';
+    const s = +m[1], want = s >= 90 ? 'Відмінно' : s >= 75 ? 'Добре' : s >= 50 ? 'Задовільно' : 'Спробуй ще раз';
+    if(out.trim() !== want) return `За ${s} балів має бути «${want}». Перевір порядок умов: Python бере першу, що дала True.`;
+    const i90 = code.indexOf('>= 90'), i75 = code.indexOf('>= 75'), i50 = code.indexOf('>= 50');
+    if(!(i90 >= 0 && i75 > i90 && i50 > i75)) return 'Для цього числа вийшло, але інший бал усе ще дасть хибну оцінку. Спершу — 90, потім 75, потім 50.';
+    return true;
+  }
+});
+
+/* ---------- КРОК 5 ---------- */
+makeMatching('lgPool', 'lgList', [
+  { name:'age >= 10 and age <= 14', desc:'вік від 10 до 14 років' },
+  { name:'day == "сб" or day == "нд"', desc:'сьогодні вихідний' },
+  { name:'not raining', desc:'дощу немає' },
+  { name:'mark == 12 or mark == 11', desc:'оцінка 11 або 12' },
+  { name:'login == "admin" and pin == 2580', desc:'і логін, і PIN правильні' },
+  { name:'balance < 0', desc:'на рахунку борг' }
+], 'lgProgress');
+
+makeCodeTask('task3', {
+  task:'На американські гірки пускають від 10 років <b>і</b> зростом від 140 см. Програма перевіряє лише вік, тож пропускає 12-річного зростом 135 см.<br>Допиши умову з <code>and</code>, щоб вона перевіряла й зріст.',
+  code:'age = 12\nheight = 135\nif age >= 10:\n    print("Ласкаво просимо на гірки!")\nelse:\n    print("Поки що не можна")',
+  file:'rollercoaster.py',
+  hint:'if age >= 10 and height >= 140:',
+  check:(out, code)=>{
+    if(!/\band\b/.test(code)) return 'Обидві вимоги мають виконуватись разом — з’єднай їх через and.';
+    if(!/height\s*>=\s*140/.test(code)) return 'Додай перевірку зросту: height >= 140.';
+    const a = code.match(/^age\s*=\s*(\d+)\s*$/m), h = code.match(/^height\s*=\s*(\d+)\s*$/m);
+    if(!a || !h) return 'Залиш рядки age = … і height = … з числами.';
+    const ok = +a[1] >= 10 && +h[1] >= 140;
+    const want = ok ? 'Ласкаво просимо на гірки!' : 'Поки що не можна';
+    if(out.trim() !== want) return `Для віку ${a[1]} і зросту ${h[1]} має вийти «${want}».`;
+    return true;
+  }
+});
+
+/* ---------- ФІНАЛЬНИЙ ТЕСТ ---------- */
+makeFinalQuiz('finalQuiz', [
+  { q:'Що дасть порівняння <code>7 &gt;= 7</code>?', opts:['True', 'False', '7', 'Помилку'], correct:0, why:'>= пропускає і рівність.' },
+  { q:'Яким знаком перевіряють, чи <b>дорівнює</b> змінна числу?', opts:['<code>=</code>', '<code>==</code>', '<code>!=</code>', '<code>=&gt;</code>'], correct:1, why:'Один = — присвоєння, два == — порівняння.' },
+  { q:'Що означає <code>!=</code>?', opts:['дорівнює', 'не дорівнює', 'більше або дорівнює', 'не більше'], correct:1 },
+  { q:'Що виведе програма?' + pyCode('x = 4\nif x > 5:\n    print("A")\nelse:\n    print("B")'), opts:['A', 'B', 'A і B', 'Нічого'], correct:1, why:'4 > 5 — False, тому працює else.' },
+  { q:'Чого бракує в рядку <code>if score &gt; 10</code>?', opts:['Дужок', 'Двокрапки', 'Лапок', 'Слова then'], correct:1 },
+  { q:'Що виведе програма?' + pyCode('t = 18\nif t >= 25:\n    print("Спека")\nelif t >= 15:\n    print("Тепло")\nelif t >= 5:\n    print("Прохолодно")\nelse:\n    print("Холодно")'), opts:['Тепло', 'Прохолодно', 'Тепло і Прохолодно', 'Холодно'], correct:0, why:'Перша True — t >= 15, решта умов уже не перевіряється.' },
+  { q:'Коли умова <code>a and b</code> дає True?', opts:['Коли True хоча б одна', 'Коли True обидві', 'Коли обидві False', 'Завжди'], correct:1 },
+  { q:'Що дасть <code>not (3 &gt; 1)</code>?', opts:['True', 'False', '3', '1'], correct:1, why:'3 > 1 — True, а not перевертає його на False.' }
+], {summary:'Тепер ти вмієш порівнювати значення, будувати розгалуження з if, elif і else, правильно ставити двокрапку й відступ і з’єднувати умови через and, or і not.', html:true});
+</script>
+
+</body>
+</html>
