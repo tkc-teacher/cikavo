@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Типи даних. Впорядкування й сортування — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  /* Гама уроку: синьо-помаранчева «впорядкована» */
+  :root{
+    --accent:#1C7ED6; --accent-dark:#1864AB; --accent-soft:#E7F2FC;
+    --label:#E8590C;
+    --bg:#F5F8FC; --line:#DCE6F2; --ink:#16243A; --ink-soft:#52627A;
+    --hud-bar:linear-gradient(90deg,#1C7ED6,#F59F00);
+    --orange:#F59F00; --orange-soft:#FFF4DB;
+  }
+  .ico{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; line-height:1; display:inline-block; letter-spacing:normal; text-transform:none; white-space:nowrap; direction:ltr; -webkit-font-smoothing:antialiased; font-feature-settings:'liga'; font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20;}
+
+  /* ---------- МАСКОТ ---------- */
+  .mascot .bar{transform-box:fill-box; transform-origin:50% 100%; animation:barUp 3.6s ease-in-out infinite;}
+  .mascot .bar:nth-of-type(2){animation-delay:.15s;} .mascot .bar:nth-of-type(3){animation-delay:.3s;}
+  .mascot .bar:nth-of-type(4){animation-delay:.45s;} .mascot .bar:nth-of-type(5){animation-delay:.6s;}
+  @keyframes barUp{0%,60%,100%{transform:scaleY(1);} 70%{transform:scaleY(1.12);} 80%{transform:scaleY(.96);}}
+
+  /* ---------- КРОК 1: ТИПИ ДАНИХ ---------- */
+  .types{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin:14px 0 6px;}
+  @media (max-width:760px){ .types{grid-template-columns:repeat(3,1fr);} }
+  .type{background:var(--surface); border:1.5px solid var(--line); border-bottom:4px solid var(--c); border-radius:var(--radius-m); padding:10px 6px 10px; text-align:center;}
+  .type svg{display:block; width:58px; height:58px; margin:0 auto 4px; transition:transform .25s;}
+  .type:hover svg{transform:translateY(-3px) rotate(-4deg);}
+  .type svg .t{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:15px; text-anchor:middle; fill:#16243A;}
+  .type svg .t.w{fill:#fff;} .type svg .t.g{font-size:11px; fill:#2B8A3E;} .type svg .t.s{font-size:10px;}
+  .type svg .t.d{font-size:20px; fill:#C2255C;} .type svg .t.m{font-size:8px; fill:#862E4E;}
+  .type svg .lamp{animation:lamp 2.4s infinite;}
+  @keyframes lamp{50%{fill:#2B8A3E;}}
+  .type b{display:block; font-family:'Baloo 2',sans-serif; font-size:14.5px; line-height:1.15; margin-bottom:4px; color:var(--c);}
+  .type code{display:inline-block; font-family:'JetBrains Mono',monospace; font-size:11.5px; background:var(--bg); border-radius:6px; padding:1px 5px; margin:2px 1px 0;}
+  .sort-buckets.six{grid-template-columns:repeat(3,1fr);}
+  @media (max-width:640px){ .sort-buckets.six{grid-template-columns:1fr 1fr;} }
+  .sort-buckets.six .bucket{min-height:84px;}
+  #typePool{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  #typePool .sort-chip{max-width:none; display:flex; align-items:center; min-height:46px;}
+  @media (max-width:560px){ #typePool{grid-template-columns:1fr 1fr;} }
+
+  /* ---------- КРОК 2: ПОЛИЦІ ---------- */
+  .shelves{display:block; width:100%; max-width:580px; height:auto; margin:6px auto 8px;}
+  .shelves text{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:18px; fill:#fff; text-anchor:middle;}
+  .shelves text.cap{font-size:17px; fill:var(--ink-soft);}
+  .shelves text.q{font-size:16px; fill:#E64980;}
+  .shelves .lens{animation:seek 3s ease-in-out infinite;}
+  @keyframes seek{0%,100%{transform:translateX(-110px);} 45%,80%{transform:translateX(0);}}
+  .shelves .hl{animation:hl 3s ease-in-out infinite;}
+  @keyframes hl{0%,40%,100%{stroke:none;} 50%,80%{stroke:#FFD43B; stroke-width:5;}}
+  .shelves .mess{animation:wobble 4s ease-in-out infinite; transform-origin:155px 150px;}
+  @keyframes wobble{50%{transform:rotate(1deg);}}
+
+  /* ---------- КРОК 2: ГОНКА ПОШУКУ ---------- */
+  .race-top{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:12px;}
+  .race-goal{display:flex; align-items:center; gap:10px; font-size:15px;}
+  .race-goal b{font-family:'Baloo 2',sans-serif; font-size:20px; color:var(--accent-dark);}
+  .race-goal .ico{font-size:26px; color:var(--orange);}
+  .timer{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:24px; min-width:84px; text-align:right; color:var(--ink);}
+  .contacts{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; min-height:230px;}
+  @media (max-width:640px){ .contacts{grid-template-columns:repeat(3,1fr);} }
+  .ct{display:flex; align-items:center; gap:7px; padding:6px 8px; border:1.5px solid var(--line); border-radius:10px; background:var(--surface); cursor:pointer; font-size:13.5px; font-weight:700; transition:border-color .15s, background .15s;}
+  .ct:hover{border-color:var(--accent);}
+  .ct i{flex-shrink:0; width:24px; height:24px; border-radius:50%; color:#fff; font-style:normal; font-size:12px; display:flex; align-items:center; justify-content:center; background:var(--av);}
+  .ct.found{border-color:var(--ok); background:var(--ok-soft);}
+  .ct.miss{border-color:var(--coral); background:#FDE6E1;}
+  .race-cover{grid-column:1 / -1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; border:2px dashed var(--line); border-radius:var(--radius-m); color:var(--ink-soft); font-size:14.5px; text-align:center; padding:20px;}
+  .race-res[hidden]{display:none;}
+  .race-res{display:grid; gap:8px; margin-top:14px;}
+  .rr{display:grid; grid-template-columns:150px 1fr 64px; align-items:center; gap:10px; font-size:14px; font-weight:700;}
+  .rr .track{height:18px; background:var(--bg); border-radius:999px; overflow:hidden;}
+  .rr .fill{height:100%; width:0; border-radius:999px; background:var(--c); transition:width .8s ease;}
+  .rr .t{font-family:'Baloo 2',sans-serif; font-size:16px; text-align:right;}
+  @media (max-width:520px){ .rr{grid-template-columns:110px 1fr 56px; font-size:13px;} }
+
+  /* ---------- КРОК 3: НАПРЯМИ СОРТУВАННЯ ---------- */
+  .dirs{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0 8px;}
+  @media (max-width:520px){ .dirs{grid-template-columns:1fr;} }
+  .dir{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:12px 14px; text-align:center;}
+  .dir svg{display:block; width:130px; height:65px; margin:0 auto 6px;}
+  .dir svg rect{transform-box:fill-box; transform-origin:50% 100%;}
+  .dir:hover svg rect{animation:hop .5s ease;}
+  .dir:hover svg rect:nth-child(2){animation-delay:.06s;} .dir:hover svg rect:nth-child(3){animation-delay:.12s;} .dir:hover svg rect:nth-child(4){animation-delay:.18s;} .dir:hover svg rect:nth-child(5){animation-delay:.24s;}
+  @keyframes hop{50%{transform:scaleY(1.15);}}
+  .dir h3{font-size:16px; display:flex; align-items:center; justify-content:center; gap:4px; color:var(--c);}
+  .dir h3 .ico{font-size:20px;}
+  .ex-chips{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:6px;}
+  .ex-chips span{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; padding:2px 10px; border-radius:999px; background:var(--bg); color:var(--c);}
+  .mini{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;}
+  .mini span{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14.5px; padding:4px 11px; border-radius:8px; background:var(--accent-soft); color:var(--accent-dark);}
+  .mini span small{font-weight:600; color:var(--ink-soft); margin-left:4px;}
+
+  /* ---------- КРОК 4: GOOGLE ДИСК ---------- */
+  .tasks{list-style:none; margin:0 0 14px; padding:0; display:grid; gap:6px;}
+  .tasks li{display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:var(--radius-s); background:var(--bg); border:1.5px solid transparent; font-size:14.5px; color:var(--ink-soft);}
+  .tasks li .n{flex-shrink:0; width:24px; height:24px; border-radius:50%; background:var(--line); color:var(--ink-soft); font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center;}
+  .tasks li.cur{border-color:var(--accent); background:var(--accent-soft); color:var(--ink); font-weight:700;}
+  .tasks li.cur .n{background:var(--accent); color:#fff;}
+  .tasks li.done{color:#256B36;}
+  .tasks li.done .n{background:var(--ok); color:#fff;}
+  .gd-wrap{overflow-x:auto; border-radius:14px;}
+  .gd{min-width:640px; border:1px solid #DADCE0; border-radius:14px; overflow:hidden; background:#F8FAFD; font-family:Roboto,'Segoe UI',sans-serif; font-size:13px; color:#1F1F1F; user-select:none; -webkit-user-select:none; position:relative; box-shadow:0 8px 24px rgba(22,36,58,.1);}
+  .gd .ico{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20; font-size:20px; color:#444746;}
+  .gd-top{display:flex; align-items:center; gap:14px; padding:8px 14px;}
+  .gd-logo{display:flex; align-items:center; gap:8px; width:134px; font-size:19px; color:#444746;}
+  .gd-logo img{width:30px; height:30px;}
+  .gd-search{flex:1; display:flex; align-items:center; gap:10px; background:#E9EEF6; border-radius:999px; padding:9px 16px; color:#444746; font-size:14px;}
+  .gd-body{display:grid; grid-template-columns:150px minmax(0,1fr);}
+  .gd-nav{padding:4px 8px 12px;}
+  .gd-new{display:inline-flex; align-items:center; gap:10px; background:#fff; border-radius:16px; padding:13px 18px 13px 14px; box-shadow:0 1px 3px rgba(0,0,0,.25); font-weight:500; margin-bottom:12px;}
+  .gd-new .ico{font-size:22px; color:#1F1F1F;}
+  .gd-nav div.n{display:flex; align-items:center; gap:12px; padding:6px 12px; border-radius:999px; color:#1F1F1F;}
+  .gd-nav div.n.on{background:#C2E7FF; font-weight:500;}
+  .gd-main{background:#fff; border-radius:16px 0 0 0; padding:12px 14px 10px; min-height:360px;}
+  .gd-crumb{font-size:20px; color:#1F1F1F; margin:2px 0 12px 4px;}
+  .gd-crumb i{font-style:normal; color:#444746; margin:0 4px;}
+  .gd-chips{display:flex; align-items:center; gap:8px; margin-bottom:8px; position:relative;}
+  .gd-chip{display:inline-flex; align-items:center; gap:4px; border:1px solid #747775; border-radius:8px; padding:5px 8px 5px 12px; background:#fff; font:inherit; font-weight:500; color:#444746; cursor:pointer;}
+  .gd-chip .ico{font-size:18px;}
+  .gd-chip:hover{background:#F1F3F4;}
+  .gd-chip.on{background:#C2E7FF; border-color:#C2E7FF; color:#001D35; padding-left:8px;}
+  .gd-chip.on .ico{color:#001D35;}
+  .gd-chip.dim{cursor:default;} .gd-chip.dim:hover{background:#fff;}
+  .gd-ibtn{margin-left:auto; display:flex; align-items:center; justify-content:center; width:36px; height:36px; border:none; border-radius:50%; background:none; cursor:pointer;}
+  .gd-ibtn:hover, .gd-ibtn.open{background:#E9EEF6;}
+  .gd-cols, .gd-row{display:grid; grid-template-columns:minmax(140px,1fr) 62px 110px 92px 22px; align-items:center;}
+  .gd-cols{border-bottom:1px solid #E3E3E3; color:#444746; font-weight:500;}
+  .gd-cols > div{display:flex; align-items:center; gap:4px; padding:9px 8px; white-space:nowrap;}
+  .gd-cols > div[data-k]{cursor:pointer; border-radius:6px;}
+  .gd-cols > div[data-k]:hover{background:#F1F3F4;}
+  .gd-cols .ico{font-size:18px; color:#0B57D0;}
+  .gd-row{border-bottom:1px solid #E3E3E3;}
+  .gd-row:hover{background:#F1F3F4;}
+  .gd-row > div{padding:8px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#444746;}
+  .gd-row > div:first-child{display:flex; align-items:center; gap:12px; color:#1F1F1F; font-weight:500;}
+  .gd-row .fi{width:20px; height:20px; border-radius:4px; background:var(--fc); color:#fff; display:flex; align-items:center; justify-content:center; font:700 12px Roboto,Arial,sans-serif; flex-shrink:0;}
+  .gd-row .fi .ico{font-size:15px; color:#fff; font-variation-settings:'FILL' 1;}
+  .gd-row .more{color:#444746; font-size:18px;}
+  .gd-empty{padding:30px; text-align:center; color:#444746;}
+  .gd-menu{position:absolute; z-index:20; min-width:220px; background:#fff; border-radius:6px; box-shadow:0 4px 14px rgba(0,0,0,.22); padding:6px 0;}
+  .gd-mh{padding:8px 16px 4px; color:#444746; font-size:12px; font-weight:500;}
+  .gd-mi{display:flex; align-items:center; gap:12px; padding:7px 16px; cursor:pointer; white-space:nowrap; color:#1F1F1F;}
+  .gd-mi:hover{background:#F1F3F4;}
+  .gd-mi .mk{width:20px; color:#1F1F1F;}
+  .gd-mi .mk .ico{font-size:18px; color:#1F1F1F;}
+  .gd-mi .fi{width:18px; height:18px; border-radius:4px; background:var(--fc); color:#fff; display:flex; align-items:center; justify-content:center; font:700 11px Roboto,Arial,sans-serif;}
+  .gd-mi .fi .ico{font-size:14px; color:#fff; font-variation-settings:'FILL' 1;}
+  .gd-mhr{height:1px; background:#E3E3E3; margin:6px 0;}
+  .ex-done{display:none; margin-top:12px; padding:10px 14px; border-radius:var(--radius-m); background:var(--ok-soft); color:#256B36; font-weight:700;}
+  .ex-done.on{display:block;}
+</style>
+</head>
+<body data-lesson="lesson7m-data-sorting" data-hud="7 клас · Сортування даних">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Дані та дії з ними · Урок 13</div>
+      <h1>Типи даних.<br>Впорядкування й сортування</h1>
+      <p>Числа, тексти, дати — і як розставити їх по порядку.</p>
+      <button class="btn-primary" onclick="document.getElementById('recap').scrollIntoView()">Почати</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none">
+      <circle cx="70" cy="72" r="56" fill="#E7F2FC"/>
+      <path d="M34 36 C 56 20, 86 20, 104 34" stroke="#F59F00" stroke-width="5" stroke-linecap="round"/>
+      <path d="M96 26 L106 35 L94 41" stroke="#F59F00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect class="bar" x="28" y="88" width="14" height="22" rx="4" fill="#A5D8FF"/>
+      <rect class="bar" x="46" y="76" width="14" height="34" rx="4" fill="#74C0FC"/>
+      <rect class="bar" x="64" y="64" width="14" height="46" rx="4" fill="#4DABF7"/>
+      <rect class="bar" x="82" y="52" width="14" height="58" rx="4" fill="#228BE6"/>
+      <rect class="bar" x="100" y="40" width="14" height="70" rx="4" fill="#1864AB"/>
+      <rect x="22" y="110" width="98" height="5" rx="2.5" fill="#16243A"/>
+      <circle cx="104.5" cy="50" r="2.2" fill="#fff"/><circle cx="109.5" cy="50" r="2.2" fill="#fff"/>
+      <path d="M103 55 Q107 59 111 55" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" id="recap">
+    <div class="step-label recap">Повторення · Інформація, повідомлення, дані, знання</div>
+    <h2>Що ти вже знаєш</h2>
+    <p class="soft">Перетягни термін на пояснення або клацни термін, а потім пояснення.</p>
+    <div class="exercise">
+      <div class="match-pool" id="recapPool"></div>
+      <div id="recapList"></div>
+      <div class="progress-line" id="recapProgress"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 1 · Типи даних</div>
+    <h2>Кожним даним — своя скринька</h2>
+    <p>Комп'ютер має знати, який вид даних перед ним, — це <b>тип даних</b>. Від типу залежить, що з даними можна робити.</p>
+    <div class="types">
+      <div class="type" style="--c:#1C7ED6">
+        <svg viewBox="0 0 64 64"><rect x="4" y="34" width="24" height="24" rx="5" fill="#A5D8FF"/><rect x="34" y="34" width="24" height="24" rx="5" fill="#74C0FC"/><rect x="19" y="8" width="24" height="24" rx="5" fill="#1C7ED6"/><text x="16" y="52" class="t">1</text><text x="46" y="52" class="t">2</text><text x="31" y="26" class="t w">3</text></svg>
+        <b>Ціле число</b><code>28</code><code>-5</code></div>
+      <div class="type" style="--c:#7048E8">
+        <svg viewBox="0 0 64 64"><rect x="24" y="4" width="14" height="44" rx="7" fill="#fff" stroke="#7048E8" stroke-width="3"/><rect x="28.5" y="20" width="5" height="30" rx="2.5" fill="#F03E3E"/><circle cx="31" cy="52" r="9" fill="#F03E3E"/><path d="M40 14h6M40 22h4M40 30h6M40 38h4" stroke="#B197FC" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <b>Дійсне число</b><code>36.6</code><code>3.14</code></div>
+      <div class="type" style="--c:#2F9E44">
+        <svg viewBox="0 0 64 64"><path d="M8 22 L20 10 H58 V38 H20 Z" fill="#D3F9D8" stroke="#2F9E44" stroke-width="3" stroke-linejoin="round"/><circle cx="18" cy="24" r="3" fill="#2F9E44"/><text x="39" y="30" class="t g">"Київ"</text><path d="M10 50 q12 8 24 0" stroke="#2F9E44" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-dasharray="2 5"/></svg>
+        <b>Рядок (текст)</b><code>"Київ"</code><code>"12845"</code></div>
+      <div class="type" style="--c:#E8590C">
+        <svg viewBox="0 0 64 64"><rect x="20" y="2" width="24" height="50" rx="9" fill="#343A40"/><circle cx="32" cy="16" r="8" fill="#5C2B2B"/><circle cx="32" cy="38" r="8" fill="#40C057" class="lamp"/><rect x="29" y="52" width="6" height="10" fill="#495057"/><text x="10" y="20" class="t s">F</text><text x="54" y="42" class="t s">T</text></svg>
+        <b>Логічне значення</b><code>True</code><code>False</code></div>
+      <div class="type" style="--c:#C2255C">
+        <svg viewBox="0 0 64 64"><rect x="8" y="10" width="48" height="48" rx="7" fill="#fff" stroke="#C2255C" stroke-width="3"/><path d="M8 17a7 7 0 0 1 7-7h34a7 7 0 0 1 7 7v7H8z" fill="#C2255C"/><rect x="18" y="4" width="5" height="12" rx="2.5" fill="#862E4E"/><rect x="41" y="4" width="5" height="12" rx="2.5" fill="#862E4E"/><text x="32" y="46" class="t d">1</text><text x="32" y="55" class="t m">ГРУ</text></svg>
+        <b>Дата</b><code>01.12.2026</code></div>
+      <div class="type" style="--c:#0C8599">
+        <svg viewBox="0 0 64 64"><rect x="2" y="22" width="18" height="20" rx="4" fill="#99E9F2"/><rect x="23" y="22" width="18" height="20" rx="4" fill="#66D9E8"/><rect x="44" y="22" width="18" height="20" rx="4" fill="#15AABF"/><path d="M20 32h3M41 32h3" stroke="#0C8599" stroke-width="3"/><circle cx="8" cy="46" r="4" fill="#0C8599"/><circle cx="16" cy="46" r="4" fill="#0C8599"/><circle cx="29" cy="46" r="4" fill="#0C8599"/><circle cx="37" cy="46" r="4" fill="#0C8599"/><circle cx="50" cy="46" r="4" fill="#0C8599"/><circle cx="58" cy="46" r="4" fill="#0C8599"/><text x="11" y="37" class="t s">10</text><text x="32" y="37" class="t s">11</text><text x="53" y="37" class="t s w">9</text></svg>
+        <b>Список</b><code>[10, 11, 9]</code></div>
+    </div>
+    <div class="note">Цифри в лапках — уже текст: <b>"12845"</b> не додаси до числа.</div>
+    <p class="soft">Перетягни картку в скриньку або клацни картку, а потім скриньку.</p>
+    <div class="exercise">
+      <div class="sort-buckets six">
+        <div class="bucket" id="tInt"><div class="bucket-title">Ціле число</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="tReal"><div class="bucket-title">Дійсне число</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="tStr"><div class="bucket-title">Рядок (текст)</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="tBool"><div class="bucket-title">Логічне значення</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="tDate"><div class="bucket-title">Дата</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="tList"><div class="bucket-title">Список</div><div class="bucket-items"></div></div>
+      </div>
+      <div class="sort-pool" id="typePool"></div>
+      <div class="progress-line" id="typeProgress"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 2 · Навіщо впорядковувати</div>
+    <h2>Гонка: знайди контакт</h2>
+    <p><b>Впорядкування даних</b> — розташування їх так, щоб було легко знайти й використати.</p>
+    <svg class="shelves" viewBox="0 0 640 200" role="img" aria-label="Безладна й упорядкована полиці з книжками">
+      <g>
+        <rect x="10" y="150" width="290" height="12" rx="4" fill="#B08968"/>
+        <g class="mess">
+          <rect x="30" y="70" width="30" height="80" rx="4" fill="#F59F00" transform="rotate(-8 45 150)"/><text x="45" y="120" transform="rotate(-8 45 150)">Д</text>
+          <rect x="66" y="88" width="26" height="62" rx="4" fill="#40C057"/><text x="79" y="125">А</text>
+          <rect x="98" y="60" width="34" height="90" rx="4" fill="#E64980" transform="rotate(10 115 150)"/><text x="115" y="112" transform="rotate(10 115 150)">Г</text>
+          <rect x="150" y="96" width="30" height="54" rx="4" fill="#4DABF7"/><text x="165" y="128">Є</text>
+          <rect x="188" y="76" width="28" height="74" rx="4" fill="#7950F2" transform="rotate(-14 202 150)"/><text x="202" y="120" transform="rotate(-14 202 150)">Б</text>
+          <rect x="196" y="128" width="90" height="22" rx="4" fill="#FF8787"/><text x="241" y="144">В</text>
+          <rect x="230" y="84" width="30" height="44" rx="4" fill="#20C997"/><text x="245" y="112">Е</text>
+        </g>
+        <text x="155" y="188" class="cap">Безлад</text>
+      </g>
+      <g>
+        <rect x="340" y="150" width="290" height="12" rx="4" fill="#B08968"/>
+        <g class="tidy">
+          <rect x="356" y="78" width="30" height="72" rx="4" fill="#40C057"/><text x="371" y="120">А</text>
+          <rect x="392" y="78" width="30" height="72" rx="4" fill="#7950F2"/><text x="407" y="120">Б</text>
+          <rect x="428" y="78" width="30" height="72" rx="4" fill="#FF8787"/><text x="443" y="120">В</text>
+          <rect x="464" y="78" width="30" height="72" rx="4" fill="#E64980" class="hl"/><text x="479" y="120">Г</text>
+          <rect x="500" y="78" width="30" height="72" rx="4" fill="#F59F00"/><text x="515" y="120">Д</text>
+          <rect x="536" y="78" width="30" height="72" rx="4" fill="#20C997"/><text x="551" y="120">Е</text>
+          <rect x="572" y="78" width="30" height="72" rx="4" fill="#4DABF7"/><text x="587" y="120">Є</text>
+        </g>
+        <g class="lens"><circle cx="479" cy="52" r="17" fill="#fff" stroke="#16243A" stroke-width="5"/><path d="M491 64 l12 12" stroke="#16243A" stroke-width="7" stroke-linecap="round"/><text x="479" y="58" class="q">Г</text></g>
+        <text x="485" y="188" class="cap">Лад</text>
+      </g>
+    </svg>
+    <p class="soft">Перевір на собі: знайди ім'я спершу серед контактів уперемішку, потім — за абеткою.</p>
+    <div class="exercise" id="race">
+      <div class="race-top">
+        <div class="race-goal"><span class="ico">person_search</span><span>Знайди: <b id="raceName">—</b></span></div>
+        <div class="timer" id="raceTimer">0,0 с</div>
+      </div>
+      <div class="contacts" id="raceGrid"></div>
+      <div class="race-res" id="raceRes" hidden>
+        <div class="rr" style="--c:#F59F00"><span>Вперемішку</span><div class="track"><div class="fill" id="rrA"></div></div><span class="t" id="rtA"></span></div>
+        <div class="rr" style="--c:#1C7ED6"><span>За абеткою</span><div class="track"><div class="fill" id="rrB"></div></div><span class="t" id="rtB"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 3 · Сортування</div>
+    <h2>За чим і в який бік</h2>
+    <p><b>Сортування</b> — впорядкування даних за значенням однієї властивості: імені, ціни, дати, розміру.</p>
+    <div class="dirs">
+      <div class="dir" style="--c:#1C7ED6">
+        <svg viewBox="0 0 120 60"><rect x="6" y="42" width="18" height="14" rx="3" fill="#A5D8FF"/><rect x="28" y="32" width="18" height="24" rx="3" fill="#74C0FC"/><rect x="50" y="22" width="18" height="34" rx="3" fill="#4DABF7"/><rect x="72" y="12" width="18" height="44" rx="3" fill="#228BE6"/><rect x="94" y="2" width="18" height="54" rx="3" fill="#1864AB"/></svg>
+        <h3><span class="ico">arrow_upward</span>За зростанням</h3>
+        <div class="ex-chips"><span>1 → 9</span><span>А → Я</span><span>2019 → 2026</span></div></div>
+      <div class="dir" style="--c:#E8590C">
+        <svg viewBox="0 0 120 60"><rect x="6" y="2" width="18" height="54" rx="3" fill="#D9480F"/><rect x="28" y="12" width="18" height="44" rx="3" fill="#F76707"/><rect x="50" y="22" width="18" height="34" rx="3" fill="#FF922B"/><rect x="72" y="32" width="18" height="24" rx="3" fill="#FFA94D"/><rect x="94" y="42" width="18" height="14" rx="3" fill="#FFD8A8"/></svg>
+        <h3><span class="ico">arrow_downward</span>За спаданням</h3>
+        <div class="ex-chips"><span>9 → 1</span><span>Я → А</span><span>2026 → 2019</span></div></div>
+    </div>
+    <div class="trivia">Номери, записані як текст, порівнюються посимвольно: «10» стане перед «2», бо «1» менше за «2».</div>
+    <p class="soft">Як впорядковано кожен список?</p>
+    <div id="dirList"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 4 · Сортування файлів</div>
+    <h2>Наведи лад на Google Диску</h2>
+    <p>На Диску файли сортують за назвою, датою зміни чи розміром. <b>Фільтр «Тип»</b> показує лише файли одного типу — наприклад, лише фото.</p>
+    <ul>
+      <li>клацни заголовок стовпця (ще раз — інший напрям);</li>
+      <li>або кнопка <span class="ico" style="font-size:18px;vertical-align:-4px">sort</span> <b>Параметри сортування</b> праворуч.</li>
+    </ul>
+    <div class="exercise" id="exEx">
+      <ol class="tasks" id="exTasks"></ol>
+      <div class="gd-wrap"><div class="gd" id="ex"></div></div>
+      <div class="ex-done" id="exDone">Усі завдання виконано ✓</div>
+    </div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Типи даних. Опрацювання даних: впорядкування, сортування» · 7 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script>
+const ICO = n=>`<span class="ico">${n}</span>`;
+const UK = new Intl.Collator('uk');
+
+/* ---------- ПОВТОРЕННЯ ---------- */
+makeMatching('recapPool', 'recapList', [
+  { name:'Повідомлення', desc:'Набір сигналів: звуки, текст, зображення, жести' },
+  { name:'Дані', desc:'Відомості, записані на носії' },
+  { name:'Інформація', desc:'Дані, зміст яких ми зрозуміли' },
+  { name:'Знання', desc:'Висновок з інформації, що допомагає ухвалити рішення' },
+  { name:'Носій даних', desc:'Папір, флешка, картка пам\'яті, диск' },
+  { name:'Інформаційні процеси', desc:'Збирання, пошук, зберігання, передавання' },
+  { name:'Опрацювання даних', desc:'Сортування, порівняння, обчислення й аналіз даних' },
+  { name:'Інформаційна система', desc:'Пристрої, програми, бази даних і люди разом' }
+], 'recapProgress');
+
+/* ---------- КРОК 1: ТИПИ ДАНИХ ---------- */
+makeSortBoard('typePool', { i:'tInt', r:'tReal', s:'tStr', b:'tBool', d:'tDate', l:'tList' }, [
+  { text:'Учнів у класі: 28', bucket:'i' },
+  { text:'Поверх: -1', bucket:'i' },
+  { text:'Ціна: 42.90', bucket:'r' },
+  { text:'Ім\'я: "Оксана"', bucket:'s' },
+  { text:'Пароль: "12345"', bucket:'s' },
+  { text:'Світло увімкнено: False', bucket:'b' },
+  { text:'Екскурсія: 25.12.2026', bucket:'d' },
+  { text:'Оцінки: [10, 11, 9]', bucket:'l' },
+  { text:'Покупки: ["хліб", "сир"]', bucket:'l' }
+], 'typeProgress');
+
+/* ---------- КРОК 2: ГОНКА ПОШУКУ ---------- */
+(function(){
+  const SETS = [
+    { target:'Тарас', names:['Оксана','Максим','Ірина','Тарас','Богдан','Софія','Андрій','Юлія','Назар','Олена','Дмитро','Вікторія','Роман','Мар\'яна','Ярослав','Катерина','Остап','Злата','Віталій','Галина','Петро','Аліна','Степан','Христина','Ілля','Діана','Захар','Ліна','Євген','Надія'] },
+    { target:'Мирослава', names:['Антон','Мирослава','Ганна','Олег','Василина','Кирило','Леся','Матвій','Устина','Федір','Зоряна','Артем','Валерія','Гліб','Дарина','Єва','Іван','Любов','Нестор','Поліна','Руслан','Таїсія','Олекса','Яна','Борис','Емілія','Сергій','Вероніка','Марко','Ніна'] }
+  ];
+  const grid = document.getElementById('raceGrid');
+  const nameEl = document.getElementById('raceName');
+  const timer = document.getElementById('raceTimer');
+  const hit = trackTask(document.getElementById('race'), 2, 4);
+  const times = [];
+  let run = 0, t0 = 0, tick = null;
+  const fmt = ms=>(ms / 1000).toFixed(1).replace('.', ',') + ' с';
+  const hue = s=>[...s].reduce((a, c)=>a + c.charCodeAt(0), 0) * 47 % 360;
+
+  function cover(text, btn){
+    grid.innerHTML = `<div class="race-cover"><span>${text}</span>${btn ? `<button class="btn-primary">${btn}</button>` : ''}</div>`;
+    if(btn) grid.querySelector('button').addEventListener('click', start);
+  }
+  function start(){
+    const set = SETS[run];
+    const list = run === 0 ? shuffle([...set.names]) : [...set.names].sort(UK.compare);
+    nameEl.textContent = set.target;
+    grid.innerHTML = '';
+    list.forEach(n=>{
+      const c = document.createElement('div');
+      c.className = 'ct';
+      c.style.setProperty('--av', `hsl(${hue(n)} 55% 52%)`);
+      c.innerHTML = `<i>${n[0]}</i>${n}`;
+      c.addEventListener('click', ()=>pick(c, n));
+      grid.appendChild(c);
+    });
+    t0 = performance.now();
+    tick = setInterval(()=>timer.textContent = fmt(performance.now() - t0), 100);
+  }
+  function pick(c, n){
+    if(!tick) return;
+    if(n !== SETS[run].target){
+      c.classList.add('miss');
+      setTimeout(()=>c.classList.remove('miss'), 450);
+      return;
+    }
+    clearInterval(tick); tick = null;
+    const ms = performance.now() - t0;
+    times.push(ms);
+    timer.textContent = fmt(ms);
+    c.classList.add('found');
+    addNeurons(2); hit();
+    run++;
+    setTimeout(()=>{
+      if(run === 1){ nameEl.textContent = '—'; timer.textContent = '0,0 с'; cover(`Знайдено за ${fmt(ms)}! А тепер контакти впорядковано за абеткою.`, 'Другий заїзд'); }
+      else showResult();
+    }, 900);
+  }
+  function showResult(){
+    const res = document.getElementById('raceRes');
+    res.hidden = false;
+    const max = Math.max(...times);
+    document.getElementById('rtA').textContent = fmt(times[0]);
+    document.getElementById('rtB').textContent = fmt(times[1]);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      document.getElementById('rrA').style.width = (times[0] / max * 100) + '%';
+      document.getElementById('rrB').style.width = (times[1] / max * 100) + '%';
+    }));
+  }
+  cover('Контакти сховано, поки не натиснеш «Старт».', 'Старт');
+})();
+
+/* ---------- КРОК 3: ЯК ВПОРЯДКОВАНО ---------- */
+const mini = arr=>`<div class="mini">${arr.map(x=>`<span>${x}</span>`).join('')}</div>`;
+makeChoices('dirList', [
+  { pre:mini(['Віра','Галина','Дмитро','Олег','Юрій']), text:'Контакти в телефоні',
+    opts:['За абеткою, за зростанням', 'За абеткою, за спаданням', 'Ніяк не впорядковано'], correct:0, why:'Від А до Я — це зростання для тексту.' },
+  { pre:mini(['Бджілки <small>24</small>','Їжачки <small>19</small>','Котики <small>12</small>','Совенята <small>8</small>']), text:'Результати шкільної вікторини',
+    opts:['За назвою команди', 'За балами, за зростанням', 'За балами, за спаданням'], correct:2, why:'Найбільше балів — угорі, далі менше.' },
+  { pre:mini(['Оля <small>152 см</small>','Марко <small>158 см</small>','Ірина <small>163 см</small>','Богдан <small>171 см</small>']), text:'Учні на фото класу',
+    opts:['За іменем, від А до Я', 'За зростом, від нижчого', 'За зростом, від вищого'], correct:1, why:'Імена стоять не за абеткою, а зріст зростає.' },
+  { pre:mini(['1','10','11','2','3']), text:'Програма впорядкувала номери кабінетів так. Чому 10 і 11 опинились перед 2?',
+    opts:['Номери записано як текст — їх порівняли посимвольно', 'Програма помилилась', 'Номери впорядковано за спаданням'], correct:0, why:'Як текст «10» стоїть перед «2», бо «1» менше за «2». Числа так не порівнюються.' }
+]);
+
+/* ---------- КРОК 4: GOOGLE ДИСК ---------- */
+(function(){
+  // значки типів, як на Google Диску
+  const T = {
+    doc:{type:'doc', icon:'W', c:'#2B579A'},
+    jpg:{type:'image', icon:ICO('image'), c:'#D93025'},
+    mp3:{type:'audio', icon:ICO('headphones'), c:'#D93025'},
+    txt:{type:'doc', icon:ICO('notes'), c:'#4285F4'},
+    ppt:{type:'slides', icon:'P', c:'#D24726'}
+  };
+  const TYPES = [['doc', 'Документи', 'W', '#2B579A'], ['slides', 'Презентації', 'P', '#D24726'], ['image', 'Фото та зображення', ICO('image'), '#D93025'], ['audio', 'Аудіо', ICO('headphones'), '#D93025']];
+  const MON = ['січ.', 'лют.', 'бер.', 'квіт.', 'трав.', 'черв.', 'лип.', 'серп.', 'вер.', 'жовт.', 'лист.', 'груд.'];
+  const FILES = [
+    ['Казка про дракона.docx', 'doc', '2026-11-24', 18],
+    ['Ліс восени.jpg', 'jpg', '2026-10-03', 2450],
+    ['Пісня для свята.mp3', 'mp3', '2026-11-19', 4120],
+    ['Список покупок.txt', 'txt', '2026-11-30', 1],
+    ['Проєкт «Космос».pptx', 'ppt', '2026-11-12', 6870],
+    ['Акваріум.jpg', 'jpg', '2026-11-27', 1980],
+    ['Домашнє завдання.docx', 'doc', '2026-12-01', 25],
+    ['Вірш.txt', 'txt', '2026-09-15', 2],
+    ['Гімн України.mp3', 'mp3', '2026-08-22', 3300],
+    ['Мій кіт.jpg', 'jpg', '2026-10-28', 3150]
+  ].map(([name, t, date, size])=>({name, t, date, size}));
+  const fmtDate = d=>{ const [y, m, dd] = d.split('-'); return `${+dd} ${MON[m - 1]} ${y}`; };
+  const fmtSize = kb=>kb < 1000 ? `${kb} КБ` : `${(kb / 1024).toFixed(1).replace('.', ',')} МБ`;
+  const st = {key:'name', dir:1, type:null};
+
+  const TASKS = [
+    { text:'Розстав файли за назвою від Я до А.', ok:s=>!s.type && s.key === 'name' && s.dir < 0 },
+    { text:'Постав найновіші файли першими.', ok:s=>!s.type && s.key === 'date' && s.dir < 0 },
+    { text:'Покажи лише фото та зображення.', ok:s=>s.type === 'image' },
+    { text:'Серед фото найбільше постав першим.', ok:s=>s.type === 'image' && s.key === 'size' && s.dir < 0 }
+  ];
+  const tasksEl = document.getElementById('exTasks');
+  const hit = trackTask(document.getElementById('exEx'), TASKS.length, TASKS.length + 2);
+  let cur = 0;
+  function renderTasks(){
+    tasksEl.innerHTML = TASKS.map((t, i)=>`<li class="${i < cur ? 'done' : i === cur ? 'cur' : ''}"><span class="n">${i < cur ? '✓' : i + 1}</span>${t.text}</li>`).join('');
+  }
+
+  const gd = document.getElementById('ex');
+  gd.innerHTML = `
+    <div class="gd-top"><div class="gd-logo"><img src="../../assets/logos/drive.svg" alt="">Диск</div>
+      <div class="gd-search">${ICO('search')}Пошук на Диску</div>${ICO('help')}${ICO('settings')}</div>
+    <div class="gd-body">
+      <div class="gd-nav">
+        <div class="gd-new">${ICO('add')}Створити</div>
+        <div class="n">${ICO('home')}Головна</div><div class="n on">${ICO('drive_folder_upload')}Мій диск</div>
+        <div class="n">${ICO('group')}Доступні мені</div><div class="n">${ICO('schedule')}Нещодавні</div>
+        <div class="n">${ICO('star')}Із зірочкою</div><div class="n">${ICO('delete')}Кошик</div>
+      </div>
+      <div class="gd-main">
+        <div class="gd-crumb">Мій диск<i>›</i>Мої файли</div>
+        <div class="gd-chips" id="gdChips"></div>
+        <div id="gdFiles"></div>
+      </div>
+    </div>`;
+  const chipsEl = gd.querySelector('#gdChips');
+  const filesEl = gd.querySelector('#gdFiles');
+
+  const cmp = (a, b)=>{
+    const k = st.key;
+    const d = k === 'size' ? a.size - b.size : k === 'date' ? a.date.localeCompare(b.date) : UK.compare(a.name, b.name);
+    return (d || UK.compare(a.name, b.name)) * st.dir;
+  };
+  const fi = (icon, c)=>`<span class="fi" style="--fc:${c}">${icon}</span>`;
+  const row = f=>`<div class="gd-row"><div>${fi(T[f.t].icon, T[f.t].c)}${f.name}</div><div>я</div><div>${fmtDate(f.date)}</div><div>${fmtSize(f.size)}</div><div class="more">⋮</div></div>`;
+  const arrow = k=>st.key === k ? ICO(st.dir > 0 ? 'arrow_upward' : 'arrow_downward') : '';
+
+  function render(){
+    const typeName = st.type && TYPES.find(t=>t[0] === st.type)[1];
+    chipsEl.innerHTML = `
+      <button class="gd-chip${st.type ? ' on' : ''}" id="gdType">${st.type ? ICO('check') + typeName + ICO('close') : 'Тип' + ICO('arrow_drop_down')}</button>
+      <button class="gd-chip dim">Люди${ICO('arrow_drop_down')}</button>
+      <button class="gd-chip dim">Змінено${ICO('arrow_drop_down')}</button>
+      <button class="gd-ibtn" id="gdSort" title="Параметри сортування">${ICO('sort')}</button>`;
+    const head = `<div class="gd-cols"><div data-k="name">Назва${arrow('name')}</div><div>Власник</div><div data-k="date">Остання зміна${arrow('date')}</div><div data-k="size">Розмір файлу${arrow('size')}</div><div></div></div>`;
+    const list = FILES.filter(f=>!st.type || T[f.t].type === st.type).sort(cmp);
+    filesEl.innerHTML = head + (list.length ? list.map(row).join('') : '<div class="gd-empty">Таких файлів немає</div>');
+    filesEl.querySelectorAll('.gd-cols [data-k]').forEach(h=>h.addEventListener('click', ()=>{
+      const k = h.dataset.k;
+      // назва — спершу А–Я, дата й розмір — спершу найновіші/найбільші, як на Диску
+      if(st.key === k) st.dir = -st.dir; else { st.key = k; st.dir = k === 'name' ? 1 : -1; }
+      changed();
+    }));
+    const typeBtn = chipsEl.querySelector('#gdType');
+    typeBtn.addEventListener('click', e=>{
+      e.stopPropagation();
+      if(st.type && e.target.closest('.ico') && e.target.textContent === 'close'){ st.type = null; closeMenu(); changed(); return; }
+      openMenu(typeBtn, m=>{
+        TYPES.forEach(([k, label, icon, c])=>m.appendChild(item(fi(icon, c), label, ()=>{ st.type = k; })));
+      });
+    });
+    const sortBtn = chipsEl.querySelector('#gdSort');
+    sortBtn.addEventListener('click', e=>{
+      e.stopPropagation();
+      openMenu(sortBtn, m=>{
+        m.appendChild(head2('Сортувати за'));
+        [['name', 'Назва'], ['date', 'Дата зміни'], ['size', 'Розмір файлу']].forEach(([k, label])=>
+          m.appendChild(item(st.key === k ? ICO('check') : '', label, ()=>{ if(st.key !== k){ st.key = k; st.dir = k === 'name' ? 1 : -1; } })));
+        m.appendChild(hr());
+        m.appendChild(head2('Порядок сортування'));
+        const [up, down] = st.key === 'name' ? ['Від А до Я', 'Від Я до А'] : st.key === 'date' ? ['Спершу старіші', 'Спершу новіші'] : ['Спершу менші', 'Спершу більші'];
+        m.appendChild(item(st.dir > 0 ? ICO('check') : '', up, ()=>{ st.dir = 1; }));
+        m.appendChild(item(st.dir < 0 ? ICO('check') : '', down, ()=>{ st.dir = -1; }));
+      }, true);
+    });
+  }
+
+  /* ---- меню ---- */
+  let menu = null, menuBtn = null;
+  function closeMenu(){ menu?.remove(); menu = null; menuBtn?.classList.remove('open'); menuBtn = null; }
+  const head2 = t=>{ const d = document.createElement('div'); d.className = 'gd-mh'; d.textContent = t; return d; };
+  const hr = ()=>{ const d = document.createElement('div'); d.className = 'gd-mhr'; return d; };
+  function item(mark, label, fn){
+    const el = document.createElement('div');
+    el.className = 'gd-mi';
+    el.innerHTML = `<span class="mk">${mark}</span>${label}`;
+    el.addEventListener('click', e=>{ e.stopPropagation(); fn(); closeMenu(); changed(); });
+    return el;
+  }
+  function openMenu(btn, fill, right){
+    const same = menuBtn === btn;
+    closeMenu();
+    if(same) return;
+    const gR = gd.getBoundingClientRect(), b = btn.getBoundingClientRect();
+    menu = document.createElement('div');
+    menu.className = 'gd-menu';
+    menu.addEventListener('pointerdown', e=>e.stopPropagation());
+    gd.appendChild(menu);
+    fill(menu);
+    menu.style.top = (b.bottom - gR.top + 4) + 'px';
+    menu.style.left = (right ? b.right - gR.left - menu.offsetWidth : b.left - gR.left) + 'px';
+    menuBtn = btn; btn.classList.add('open');
+  }
+  gd.addEventListener('pointerdown', e=>{ if(!e.target.closest('.gd-chip, .gd-ibtn')) closeMenu(); });
+  document.addEventListener('pointerdown', e=>{ if(!gd.contains(e.target)) closeMenu(); });
+
+  function changed(){
+    render();
+    if(cur < TASKS.length && TASKS[cur].ok(st)){
+      cur++; addNeurons(1); hit();
+      renderTasks();
+      if(cur === TASKS.length){ addNeurons(2); document.getElementById('exDone').classList.add('on'); }
+    }
+  }
+  renderTasks();
+  render();
+})();
+
+/* ---------- ФІНАЛЬНИЙ ТЕСТ ---------- */
+makeFinalQuiz('finalQuiz', [
+  { q:'Якого типу значення "12845" у лапках?', opts:['Рядок (текст)', 'Ціле число', 'Дійсне число', 'Дата'], correct:0, why:'Усе в лапках — текст, навіть якщо це цифри.' },
+  { q:'Що таке сортування?', opts:['Впорядкування даних за значенням певної властивості', 'Видалення зайвих даних', 'Пошук даних в інтернеті', 'Перетворення тексту на числа'], correct:0 },
+  { q:'Список 3, 8, 15, 21 впорядковано…', opts:['за спаданням', 'за зростанням', 'за абеткою', 'ніяк'], correct:1 },
+  { q:'Прізвища розставлено від Я до А. Це сортування…', opts:['за зростанням', 'за спаданням', 'за датою', 'за розміром'], correct:1, why:'Для тексту від А до Я — зростання, від Я до А — спадання.' },
+  { q:'Яка дата раніша: 05.02.2027 чи 20.06.2026?', opts:['05.02.2027', '20.06.2026', 'Вони однакові', 'Порівняти неможливо'], correct:1, why:'Дати порівнюють спершу за роком: 2026 раніше за 2027.' },
+  { q:'На Google Диску обрали фільтр «Тип → Фото та зображення». Що станеться з рештою файлів?', opts:['Їх просто не видно, доки ввімкнено фільтр', 'Вони видаляться', 'Вони перемістяться в окрему папку', 'Вони стануть зображеннями'], correct:0, why:'Фільтр лише ховає зайве — файли лишаються на місці.' }
+], {summary:'Тепер ти знаєш основні типи даних, умієш сортувати за зростанням і спаданням та наводити лад на Google Диску.'});
+</script>
+
+</body>
+</html>

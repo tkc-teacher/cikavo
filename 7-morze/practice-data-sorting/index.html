@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Наведи лад на Google Диску — Типи даних. Сортування</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#1C7ED6,#F59F00); --accent:#1C7ED6; --accent-dark:#1864AB; --accent-soft:#E7F2FC; --bg:#F5F8FC; --line:#DCE6F2; --ink:#16243A; --ink-soft:#52627A; }
+  .ico{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:20px; line-height:1; display:inline-block; letter-spacing:normal; text-transform:none; white-space:nowrap; direction:ltr; -webkit-font-smoothing:antialiased; font-feature-settings:'liga'; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20; vertical-align:middle;}
+
+  .dl{display:inline-flex; align-items:center; gap:10px; margin:4px 0 10px; padding:12px 20px; border-radius:999px; background:var(--accent); color:#fff; text-decoration:none; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:17px; box-shadow:0 4px 0 var(--accent-dark); transition:transform .1s, box-shadow .1s;}
+  .dl:hover{transform:translateY(1px); box-shadow:0 3px 0 var(--accent-dark);}
+  .dl .ico{font-size:24px;}
+  .dl small{font-weight:600; opacity:.85; font-size:13.5px;}
+
+  /* ---------- Макети Google Диска ---------- */
+  .gd{margin:10px 0 6px; background:#fff; border:1px solid #DADCE0; border-radius:12px; overflow:hidden; box-shadow:0 3px 10px rgba(20,40,70,.1); font-family:Roboto,'Segoe UI',sans-serif; color:#1F1F1F; font-size:13px; line-height:1.3; padding:10px 12px 8px;}
+  .gd .ico{color:#444746;}
+  .gd-crumb{font-size:17px; margin:0 0 10px 2px;}
+  .gd-crumb i{font-style:normal; color:#444746; margin:0 4px;}
+  .gd-bar{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;}
+  .chip{display:inline-flex; align-items:center; gap:3px; border:1px solid #747775; border-radius:8px; padding:4px 6px 4px 11px; font-weight:500; color:#444746;}
+  .chip .ico{font-size:18px;}
+  .chip.on{background:#C2E7FF; border-color:#C2E7FF; color:#001D35; padding-left:7px;}
+  .chip.on .ico{color:#001D35;}
+  .toggle{margin-left:auto; display:inline-flex; border:1px solid #747775; border-radius:999px;}
+  .toggle.hl{outline-offset:3px; border-radius:999px; background:none;}
+  .toggle > span{display:flex; align-items:center; gap:2px; padding:4px 12px;}
+  .toggle > span + span{border-left:1px solid #747775;}
+  .toggle > .on{background:#C2E7FF; border-radius:999px 0 0 999px;}
+  .toggle .ico{font-size:18px; color:#001D35;}
+  .row.head > span:first-child{overflow:visible;}
+  .row.head .name{display:inline-flex; align-items:center; gap:4px; padding:1px 6px; margin-left:-6px; width:fit-content;}
+  .row{display:grid; grid-template-columns:minmax(0,2.4fr) minmax(0,.7fr) minmax(0,1.2fr) minmax(0,1fr); gap:8px; align-items:center; padding:7px 6px; border-bottom:1px solid #E3E3E3;}
+  .row.head{color:#444746; font-weight:500;}
+  .row.head .ico{font-size:17px; color:#0B57D0;}
+  .row > span:first-child{display:flex; align-items:center; gap:10px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:500;}
+  .row .dim{color:#444746;}
+  .row.more{color:#999; border-bottom:none;}
+  .fi{width:18px; height:18px; border-radius:4px; background:var(--fc); color:#fff; display:inline-flex; align-items:center; justify-content:center; font:700 11px Roboto,Arial,sans-serif; flex-shrink:0;}
+  .fi .ico{font-size:14px; color:#fff; font-variation-settings:'FILL' 1;}
+  .hl{outline:2.5px solid #F59F00; outline-offset:1px; border-radius:6px; background:#FFF4DB;}
+  @media (max-width:560px){ .row{grid-template-columns:minmax(0,2fr) minmax(0,1fr);} .row > span:nth-child(2), .row > span:nth-child(3){display:none;} }
+
+  .menu-box{display:inline-block; margin:8px 0 4px; background:#fff; border-radius:6px; box-shadow:0 4px 14px rgba(0,0,0,.22); padding:6px 0; font-family:Roboto,'Segoe UI',sans-serif; font-size:13px; vertical-align:top;}
+  .menu-box div{display:flex; align-items:center; gap:12px; padding:6px 16px; min-width:170px;}
+  .menu-box .ico{font-size:18px; color:#444746;}
+  .menu-box .go{margin-left:auto; color:#444746;}
+
+  .folders{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:4px;}
+  .fold{display:flex; align-items:center; gap:10px; background:#F0F4F9; border-radius:12px; padding:12px 14px; font-weight:500;}
+  .fold .ico{color:#444746; font-variation-settings:'FILL' 1;}
+  .fold small{display:block; color:#444746; font-weight:400; font-size:12px;}
+  @media (max-width:560px){ .folders{grid-template-columns:1fr;} }
+</style>
+</head>
+<body data-hud="7 клас · Практична · Наведи лад на Google Диску">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 7 клас · Типи даних. Сортування</div>
+    <h1>🗂️ Наведи лад на Google Диску</h1>
+    <p>Після екскурсії до Львова всі фото, звуки й документи потрапили в одну папку. Завантаж її на Диск, відсортуй, відфільтруй за типом і розклади по папках.</p>
+    <div class="meta"><span>⏱ 15–20 хв</span><span><img src="../../assets/logos/drive.svg" alt="">Google Диск</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="gd">
+      <div class="gd-crumb">Мій диск<i>›</i>Екскурсія до Львова</div>
+      <div class="folders">
+        <div class="fold"><span class="ico">folder</span><div>Документи<small>6 файлів</small></div></div>
+        <div class="fold"><span class="ico">folder</span><div>Звуки<small>2 файли</small></div></div>
+        <div class="fold"><span class="ico">folder</span><div>Фото<small>4 файли</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Завантаж папку екскурсії</h3>
+        <a class="dl" href="%D0%95%D0%BA%D1%81%D0%BA%D1%83%D1%80%D1%81%D1%96%D1%8F%20%D0%B4%D0%BE%20%D0%9B%D1%8C%D0%B2%D0%BE%D0%B2%D0%B0.zip" download="Екскурсія до Львова.zip"><span class="ico">download</span>Завантажити архів <small>4,4 МБ</small></a>
+        <ol>
+          <li>Знайди архів у папці <b>Завантаження</b>.</li>
+          <li>Розпакуй його: правою кнопкою → <span class="menu">Видобути все…</span> → <span class="menu">Видобути</span>.</li>
+          <li>З'явиться папка <b>Екскурсія до Львова</b> з 12 файлами.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Перенеси папку на Диск</h3>
+        <ol>
+          <li>Відкрий <b>drive.google.com</b> зі шкільного акаунта.</li>
+          <li><span class="menu">Створити → Завантаження папки</span>.</li>
+          <li>Обери папку <b>Екскурсія до Львова</b> → <span class="menu">Завантажити</span>. Браузер перепитає — погодься.</li>
+          <li>Коли все завантажиться, відкрий папку на Диску.</li>
+        </ol>
+        <div class="menu-box">
+          <div><span class="ico">create_new_folder</span>Нова папка</div>
+          <div style="border-top:1px solid #E3E3E3"><span class="ico">upload_file</span>Завантаження файлу</div>
+          <div class="hl"><span class="ico">drive_folder_upload</span>Завантаження папки</div>
+          <div style="border-top:1px solid #E3E3E3"><span class="fi" style="--fc:#4285F4"><span class="ico">notes</span></span>Google Документи<span class="go">›</span></div>
+        </div>
+        <div class="tip">Файли можна відкрити просто на Диску: подивись фото й послухай розповідь гіда.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Увімкни список і сортуй за назвою</h3>
+        <ol>
+          <li>Праворуч угорі перемкни вигляд на <span class="menu">Список</span> <span class="ico">list</span>.</li>
+          <li>Клацни заголовок <span class="menu">Назва</span> — стрілочка ↑ означає від А до Я.</li>
+          <li>Клацни ще раз — порядок зміниться на від Я до А.</li>
+        </ol>
+        <div class="gd">
+          <div class="gd-bar"><span class="chip">Тип<span class="ico">arrow_drop_down</span></span><span class="chip">Люди<span class="ico">arrow_drop_down</span></span><span class="chip">Змінено<span class="ico">arrow_drop_down</span></span>
+            <span class="toggle hl"><span class="on"><span class="ico">check</span><span class="ico">list</span></span><span><span class="ico">grid_view</span></span></span></div>
+          <div class="row head"><span><span class="name hl">Назва <span class="ico">arrow_upward</span></span></span><span>Власник</span><span>Остання зміна</span><span>Розмір файлу</span></div>
+          <div class="row"><span><span class="fi" style="--fc:#4285F4"><span class="ico">notes</span></span>Витрати.txt</span><span class="dim">я</span><span class="dim">…</span><span class="dim">2 КБ</span></div>
+          <div class="row"><span><span class="fi" style="--fc:#2B579A">W</span>Звіт для газети.docx</span><span class="dim">я</span><span class="dim">…</span><span class="dim">2 КБ</span></div>
+          <div class="row"><span><span class="fi" style="--fc:#D93025"><span class="ico">picture_as_pdf</span></span>Квитки.pdf</span><span class="dim">я</span><span class="dim">…</span><span class="dim">120 КБ</span></div>
+          <div class="row more"><span>…</span></div>
+        </div>
+        <div class="check-val">Перевір себе: від Я до А першим стоїть <b>Список учасників.docx</b>.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Сортуй за розміром</h3>
+        <ol>
+          <li>Клацни заголовок <span class="menu">Розмір файлу</span>.</li>
+          <li>Зроби так, щоб нагорі був найбільший файл.</li>
+        </ol>
+        <div class="tip">Розмір — число, тож його впорядковують за величиною: 2 КБ менше за 120 КБ, а 120 КБ — за 1 МБ.</div>
+        <div class="check-val">Перевір себе: найбільший файл — <b>Ратуша.jpg</b> (близько 1 МБ), найменший — <b>Нотатки.txt</b>.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Відфільтруй за типом</h3>
+        <ol>
+          <li>Над списком натисни фільтр <span class="menu">Тип</span> → <span class="menu">Фото та зображення</span>. Лишаться тільки фото.</li>
+          <li>Прибери фільтр хрестиком <span class="ico">close</span> на ньому.</li>
+          <li>Так само поглянь на <span class="menu">Тип → Аудіо</span> і прибери фільтр.</li>
+        </ol>
+        <div class="menu-box">
+          <div><span class="fi" style="--fc:#4285F4"><span class="ico">notes</span></span>Документи</div>
+          <div><span class="fi" style="--fc:#D93025"><span class="ico">picture_as_pdf</span></span>PDF-файли</div>
+          <div class="hl"><span class="fi" style="--fc:#D93025"><span class="ico">image</span></span>Фото та зображення</div>
+          <div><span class="fi" style="--fc:#D93025"><span class="ico">headphones</span></span>Аудіо</div>
+          <div><span class="fi" style="--fc:#5F6368"><span class="ico">folder</span></span>Папки</div>
+        </div>
+        <div class="tip">Фільтр нічого не видаляє й не переміщує — лише ховає інші файли, поки він увімкнений.</div>
+        <div class="check-val">Перевір себе: фото — <b>4</b>, аудіо — <b>2</b>.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">6</div>
+      <div>
+        <h3>Розклади по папках</h3>
+        <ol>
+          <li>Усередині папки екскурсії: <span class="menu">Створити → Нова папка</span>. Створи три: <b>Фото</b>, <b>Звуки</b>, <b>Документи</b>.</li>
+          <li>Увімкни фільтр <span class="menu">Тип → Фото та зображення</span> і виділи всі фото: <span class="mono">Ctrl</span> + <span class="mono">A</span>.</li>
+          <li>Правою кнопкою → <span class="menu">Упорядкувати → Перемістити</span> → папка <b>Фото</b> → <span class="menu">Перемістити</span>.</li>
+          <li>Так само аудіо — у <b>Звуки</b>.</li>
+          <li>Прибери фільтр. Решту файлів виділи (<span class="mono">Ctrl</span> + клацання) і перемісти в <b>Документи</b>.</li>
+        </ol>
+        <div class="menu-box">
+          <div><span class="ico">download</span>Завантажити</div>
+          <div><span class="ico">drive_file_rename_outline</span>Перейменувати</div>
+          <div><span class="ico">person_add</span>Надати доступ<span class="go">›</span></div>
+          <div class="hl"><span class="ico">folder_open</span>Упорядкувати<span class="go">›</span></div>
+        </div>
+        <div class="menu-box">
+          <div class="hl"><span class="ico">drive_file_move</span>Перемістити</div>
+          <div><span class="ico">add_to_drive</span>Додати ярлик</div>
+        </div>
+        <div class="check-val">Перевір себе: у папці екскурсії лишились лише 3 папки. У «Фото» — 4 файли, у «Звуки» — 2, у «Документи» — 6.</div>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Наведи лад на Google Диску» · 7 клас</span></footer>
+<script src="../../assets/practice.js"></script>
+</body>
+</html>
