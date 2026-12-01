@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Вікторина-загадка в Google Презентаціях</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#0B7285,#F06595); --accent:#0B7285; --accent-dark:#085566; --accent-soft:#E3F4F7; --bg:#F4FAFB; --line:#D5E9EE; }
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:20px; line-height:1; display:inline-block; vertical-align:middle; white-space:nowrap; direction:ltr; font-feature-settings:'liga'; overflow:hidden; width:1em;}
+  .g{font-family:'Roboto',sans-serif; font-size:14px; color:#1F1F1F;}
+  kbd{display:inline-block; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13.5px; line-height:1; padding:4px 7px 3px; border-radius:6px; background:#fff; border:1.5px solid #C6DCE2; box-shadow:0 2px 0 #C6DCE2; white-space:nowrap;}
+  .hlt{outline:2.5px solid #FAB005; outline-offset:1px; border-radius:6px;}
+
+  /* Слайд: усе в cqw, тож текст масштабується разом зі слайдом */
+  .sl{aspect-ratio:16/9; background:#fff; border:1px solid #DADCE0; border-radius:6px; position:relative; overflow:hidden; font-family:'Roboto',sans-serif; container-type:inline-size; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4cqw; text-align:center; padding:4cqw 6cqw;}
+  .sl::before{content:''; position:absolute; left:0; right:0; bottom:0; height:6%; background:#0B7285;}
+  .sl > *{position:relative; z-index:1;}
+  .sl h4{font-weight:700; color:#085566; margin:0; font-size:8cqw; line-height:1.15;}
+  .sl p{margin:0; font-size:5.2cqw; color:#3C4043; line-height:1.3;}
+  .sl .em{font-size:14cqw; line-height:1;}
+  .sl .row{display:flex; gap:4cqw; justify-content:center; flex-wrap:wrap;}
+  .sl .row.side{align-items:center; gap:6cqw;}
+  .bt{position:relative; display:inline-block; font-weight:700; font-size:7cqw; color:#fff; background:#2F9E44; border-radius:3.5cqw; padding:2.4cqw 7cqw; box-shadow:0 1cqw 0 rgba(0,0,0,.18);}
+  .q2{display:grid; grid-template-columns:1fr auto; gap:6cqw; align-items:center; width:100%; text-align:left;}
+  .q2 .col{display:flex; flex-direction:column; gap:3cqw;}
+  .q2 .col .bt{text-align:center;}
+  .to-ex{background:#FAB005; color:#3C2A1E; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px; padding:1px 8px; border-radius:99px;}
+  .bt.b2{background:#C2255C;} .bt.b3{background:#0B7285;}
+  .bt .to{position:absolute; right:-3cqw; top:-4cqw; background:#FAB005; color:#3C2A1E; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:4.4cqw; line-height:1; padding:1.2cqw 2cqw .9cqw; border-radius:99px; white-space:nowrap; box-shadow:0 .4cqw 1cqw rgba(0,0,0,.2);}
+  .bt.sel{outline:.5cqw solid #1A73E8; outline-offset:.8cqw;}
+  .bt.sel::after{content:''; position:absolute; inset:-1.6cqw; background:
+      radial-gradient(circle,#fff 45%,#1A73E8 50%,#1A73E8 70%,transparent 72%) 0 0/2.6cqw 2.6cqw no-repeat,
+      radial-gradient(circle,#fff 45%,#1A73E8 50%,#1A73E8 70%,transparent 72%) 100% 0/2.6cqw 2.6cqw no-repeat,
+      radial-gradient(circle,#fff 45%,#1A73E8 50%,#1A73E8 70%,transparent 72%) 0 100%/2.6cqw 2.6cqw no-repeat,
+      radial-gradient(circle,#fff 45%,#1A73E8 50%,#1A73E8 70%,transparent 72%) 100% 100%/2.6cqw 2.6cqw no-repeat; pointer-events:none;}
+  .photo{width:26cqw; aspect-ratio:1; border-radius:3cqw; background:#FFF4E6; display:flex; align-items:center; justify-content:center; font-size:17cqw;}
+  .ph{border:.4cqw dashed #9AA0A6; color:#80868B; padding:2cqw 3cqw; font-weight:400; font-size:6cqw;}
+
+  .deck{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px;}
+  @media (max-width:560px){ .deck{grid-template-columns:1fr;} }
+  .deck figure{margin:0;}
+  .deck figcaption{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; color:var(--accent-dark); margin-bottom:4px;}
+
+  /* Кадри-ілюстрації: кадр → стрілка → кадр */
+  .flow{display:flex; align-items:flex-start; gap:8px; margin:10px 0 8px;}
+  .fl{flex:1 1 0; min-width:0;}
+  .fl-n{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13.5px; color:var(--accent-dark); margin-bottom:5px; line-height:1.2;}
+  .fl-arr{align-self:center; color:#9FB5BC;}
+  .fl-arr .ms{font-size:24px;}
+  @media (max-width:640px){ .flow{flex-direction:column; align-items:stretch;} .fl-arr{text-align:center;} .fl-arr .ms{transform:rotate(90deg);} }
+
+  /* Меню й панелі Google */
+  .pop{background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.2); padding:6px 0; font-size:13px;}
+  .pop > div{display:flex; align-items:center; gap:12px; padding:7px 14px; white-space:nowrap;}
+  .pop .ms{color:#444746; font-size:18px;}
+  .pop img{width:20px; height:20px;}
+  .pop .sub{margin-left:auto;}
+  .pop .k{margin-left:auto; color:#80868B; font-size:12px;}
+  .pop hr{border:0; border-top:1px solid #E1E3E1; margin:5px 0;}
+  .pop .on{background:#E3EAF8; box-shadow:inset 0 0 0 2.5px #FAB005;}
+  .pop .head{font-size:12px; color:#5F6368; padding:6px 14px 2px;}
+  .gbtn{display:inline-flex; align-items:center; gap:10px; background:#fff; border-radius:16px; padding:11px 18px 11px 14px; box-shadow:0 1px 3px rgba(0,0,0,.25); font-weight:500; margin-bottom:8px;}
+  .gbtn .ms{font-size:24px;}
+  .tools{display:flex; align-items:center; gap:4px; background:#EDF2FA; border-radius:999px; padding:4px 10px; width:max-content; max-width:100%; overflow:hidden; white-space:nowrap; margin-bottom:8px;}
+  .tools .ms{color:#444746; font-size:19px; padding:3px; width:auto;}
+  .tools .sep{width:1px; height:20px; background:#C7C7C7; margin:0 4px; flex-shrink:0;}
+  .shapes{display:grid; grid-template-columns:repeat(5,1fr); gap:4px; padding:10px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.2); width:max-content;}
+  .shapes i{width:26px; height:18px; border:2px solid #5F6368; display:block; margin:4px;}
+  .shapes i.r{border-radius:6px;} .shapes i.o{border-radius:50%;} .shapes i.on{outline:2.5px solid #FAB005; outline-offset:3px; background:#E3EAF8;}
+  .shapes i.t{border:none; width:0; height:0; border-left:13px solid transparent; border-right:13px solid transparent; border-bottom:20px solid #5F6368; margin:4px auto;}
+  .palette{display:grid; grid-template-columns:repeat(8,16px); gap:4px; padding:10px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.2); width:max-content;}
+  .palette i{width:16px; height:16px; border-radius:50%; display:block;}
+  .palette i.on{outline:2.5px solid #1A73E8; outline-offset:2px;}
+
+  /* Вікно посилання */
+  .linkbox{background:#fff; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,.22); padding:12px; font-size:13px;}
+  .linkbox .in{display:flex; align-items:center; gap:8px; border:2px solid #1A73E8; border-radius:4px; padding:6px 8px; color:#80868B; margin-bottom:8px;}
+  .linkbox .in .ms{color:#5F6368; font-size:18px;}
+  .linkbox .grp{display:flex; align-items:center; gap:10px; padding:6px 4px; font-weight:500;}
+  .linkbox .grp .ms{color:#444746; font-size:18px;}
+  .linkbox .it{display:flex; align-items:center; gap:10px; padding:6px 4px 6px 32px; border-radius:4px;}
+  .linkbox .it .ms{color:#5F6368; font-size:17px;}
+  .linkbox .it.on{background:#E3EAF8; box-shadow:inset 0 0 0 2.5px #FAB005;}
+
+  /* Таблиця посилань */
+  .links{border-collapse:collapse; width:100%; font-size:14.5px; margin:8px 0 4px; background:#fff;}
+  .links th, .links td{border:1px solid var(--cell-line); padding:6px 10px; text-align:left;}
+  .links th{background:var(--head-bg); font-family:'Baloo 2',sans-serif; font-size:14px;}
+  .chip{display:inline-block; color:#fff; border-radius:8px; padding:1px 10px; font-weight:700; font-size:13.5px; white-space:nowrap;}
+
+  /* показ */
+  .screen{background:#111; border-radius:8px; padding:6% 7% 4%; display:flex; flex-direction:column; align-items:center; gap:10px;}
+  .screen .sl{width:100%; border:none;}
+  .screen .keys{display:flex; gap:6px; align-items:center; color:#ccc; font-size:12.5px; flex-wrap:wrap; justify-content:center;}
+</style>
+</head>
+<body data-hud="5 клас · Практична · Вікторина-загадка">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 5 клас · Комп'ютерні презентації</div>
+    <h1>🐻 Вікторина-загадка</h1>
+    <p>Гра в Google Презентаціях: клацни відповідь — і дізнаєшся, чи вгадав.</p>
+    <div class="meta"><span>⏱ 30 хв</span><span><img src="../../assets/logos/slides.svg" alt="">Google Презентації</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <p>Жовта позначка — куди веде кнопка.</p>
+    <div class="deck">
+      <figure><figcaption>Слайд 1 · титульний</figcaption><div class="sl" data-sl="start"></div></figure>
+      <figure><figcaption>Слайд 2 · загадка</figcaption><div class="sl" data-sl="riddle"></div></figure>
+      <figure><figcaption>Слайд 3 · не вгадав</figcaption><div class="sl" data-sl="wrong"></div></figure>
+      <figure><figcaption>Слайд 4 · вгадав</figcaption><div class="sl" data-sl="right"></div></figure>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи презентацію</h3>
+        <div class="variants">
+          <div class="variant">
+            <div class="v-title">🎓 Через Google Classroom</div>
+            <ol>
+              <li>Відкрий завдання → <span class="menu">Переглянути вказівки</span>.</li>
+              <li><span class="menu">Додати або створити → Презентації</span>.</li>
+            </ol>
+          </div>
+          <div class="variant">
+            <div class="v-title">📁 Через Google Диск</div>
+            <ol>
+              <li><span class="menu">+ Створити</span>.</li>
+              <li><span class="menu">Google Презентації</span>.</li>
+            </ol>
+          </div>
+        </div>
+        <p>Назви її: <b>Вікторина — Прізвище</b>.</p>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Напиши чотири слайди</h3>
+        <p>Новий слайд — <kbd>Ctrl</kbd> + <kbd>M</kbd>.</p>
+        <table class="links">
+          <tr><td>1</td><td><b>Вікторина-загадка</b> і своє ім'я</td></tr>
+          <tr><td>2</td><td><b>Відгадай загадку!</b> Взимку спить, а влітку вулики трусить.</td></tr>
+          <tr><td>3</td><td><b>Ой, ні! Спробуй ще раз</b></td></tr>
+          <tr><td>4</td><td><b>Так! Це ведмідь!</b> + картинка: <span class="menu">Вставити → Зображення → Пошук в Інтернеті</span></td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Намалюй кнопки</h3>
+        <ol>
+          <li><span class="menu">Вставити → Фігура → Фігури</span> → прямокутник.</li>
+          <li>Протягни мишею — <b>велику</b> кнопку.</li>
+          <li>Двічі клацни її й напиши текст.</li>
+        </ol>
+        <div class="flow g">
+          <div class="fl">
+            <div class="pop" style="margin-bottom:8px;">
+              <div><span class="ms">image</span>Зображення<span class="ms sub">arrow_right</span></div>
+              <div class="on"><span class="ms">category</span>Фігура<span class="ms sub">arrow_right</span></div>
+            </div>
+            <div class="shapes"><i></i><i class="r on"></i><i class="o"></i><i class="t"></i></div>
+          </div>
+          <div class="fl-arr"><span class="ms">arrow_forward</span></div>
+          <div class="fl"><div class="sl" data-sl="startSel"></div></div>
+        </div>
+        <div class="tip">Решту кнопок копіюй: <kbd>Ctrl</kbd> + <kbd>C</kbd>, <kbd>Ctrl</kbd> + <kbd>V</kbd>.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Під'єднай кнопки до слайдів</h3>
+        <ol>
+          <li>Клацни кнопку → <kbd>Ctrl</kbd> + <kbd>K</kbd>.</li>
+          <li><span class="menu">Слайди в цій презентації</span> → слайд, як на зразку (<span class="to-ex">→ N</span>).</li>
+          <li><span class="menu">Застосувати</span>.</li>
+        </ol>
+        <div class="flow g">
+          <div class="fl"><div class="sl" data-sl="riddleSel"></div></div>
+          <div class="fl-arr"><span class="ms">arrow_forward</span></div>
+          <div class="fl">
+            <div class="linkbox">
+              <div class="grp"><span class="ms">slideshow</span>Слайди в цій презентації</div>
+              <div class="it">Слайд 1: Вікторина-загадка</div>
+              <div class="it">Слайд 3: Ой, ні! Спробуй ще раз</div>
+              <div class="it on">Слайд 4: Так! Це ведмідь!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Грай!</h3>
+        <ol>
+          <li>Слайд 1 → <span class="menu">Слайд-шоу</span>.</li>
+          <li>Клацай кнопки. Вийти — <kbd>Esc</kbd>.</li>
+        </ol>
+        <div class="check-val">Готово, якщо всі 6 кнопок ведуть туди, куди треба.</div>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Вікторина-загадка» · 5 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script>
+/* Слайди-ілюстрації: однаковий вміст у зразку й кроках. to — позначка, куди веде кнопка; sel — виділена кнопка */
+const bt = (text, cls = '', extra = '')=>`<span class="bt ${cls}">${text}${extra}</span>`;
+const to = n=>`<span class="to">→ ${n}</span>`;
+const RIDDLE = '<div><h4>Відгадай загадку!</h4><p style="margin-top:3cqw;">Взимку спить, а влітку вулики трусить.</p></div>';
+const q2 = (a, b, c)=>`<div class="q2">${RIDDLE}<div class="col">${a}${b}${c}</div></div>`;
+const SLIDES = {
+  start:      `<h4>Вікторина-загадка</h4><p>Олена Коваль, 5-А клас</p>${bt('Почати ▶', '', to(2))}`,
+  startSel:   `<h4>Вікторина-загадка</h4><p>Олена Коваль, 5-А клас</p>${bt('Почати ▶', 'sel')}`,
+  riddle:     q2(bt('Ведмідь', '', to(4)), bt('Вовк', '', to(3)), bt('Лисиця', '', to(3))),
+  riddleSel:  q2(bt('Ведмідь', 'sel'), bt('Вовк'), bt('Лисиця')),
+  wrong:      `<div class="em">🤔</div><h4>Ой, ні! Спробуй ще раз 🙂</h4>${bt('← Назад', 'b2', to(2))}`,
+  right:      `<div class="row side"><div class="photo">🐻</div><div style="display:flex; flex-direction:column; gap:4cqw; align-items:center;"><h4>Так! Це ведмідь!</h4>${bt('Грати знову', 'b3', to(1))}</div></div>`,
+};
+document.querySelectorAll('[data-sl]').forEach(el=>{ el.innerHTML = SLIDES[el.dataset.sl]; });
+</script>
+</body>
+</html>
