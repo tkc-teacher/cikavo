@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Додавання зображень у текстовий документ — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  /* Гама «зимова фотографія»: фіолетовий і смарагдовий */
+  :root{
+    --accent:#6741D9; --accent-dark:#4C2FA8; --accent-soft:#EEEAFD;
+    --label:#0C8A6B;
+    --bg:#F7F6FC; --line:#E2DEF3;
+    --hud-bar:linear-gradient(90deg,#6741D9,#20C997);
+    /* інтерфейс Google */
+    --g-blue:#1A73E8; --g-ink:#1F1F1F; --g-soft:#444746; --g-line:#DADCE0; --g-bar:#EDF2FA; --g-canvas:#F9FBFD;
+  }
+
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:20px; line-height:1; display:inline-block; vertical-align:middle; letter-spacing:normal; text-transform:none; white-space:nowrap; direction:ltr; -webkit-font-smoothing:antialiased; font-feature-settings:'liga'; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20; overflow:hidden; width:1em;}
+  .kbd{display:inline-block; font-family:'Roboto',sans-serif; font-weight:500; font-size:.86em; line-height:1.2; padding:2px 7px; border:1px solid #C5C6DA; border-bottom-width:3px; border-radius:6px; background:#fff; color:var(--ink); white-space:nowrap;}
+  .menu-path{font-family:'Roboto',sans-serif; font-weight:500; font-size:.92em; background:#EEF1F6; border-radius:6px; padding:1px 7px; white-space:nowrap;}
+  .fb{font-size:14px; min-height:1.4em; margin-top:12px;}
+  .wrong-flash{background:#FDE6E1 !important; animation:shakeX .35s ease;}
+  .nb{display:inline-flex; align-items:center; justify-content:center; width:19px; height:19px; border-radius:50%; background:var(--label); color:#fff; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:12px; line-height:1; flex-shrink:0; margin:0 3px; vertical-align:middle;}
+  .task-card{display:flex; align-items:center; gap:14px; background:var(--accent-soft); border-radius:var(--radius-m); padding:14px 18px; margin-bottom:16px; min-height:64px;}
+  .task-card .tnum{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:13px; color:var(--accent-dark); white-space:nowrap;}
+  .task-card .ttext{font-weight:700; font-size:16px;}
+  .legend{list-style:none; padding:0 !important; margin:0 0 14px; display:grid; gap:7px;}
+  .legend li{display:flex; align-items:center; gap:9px; font-size:15px; margin:0 !important;}
+  .legend .ms{color:var(--g-soft); flex-shrink:0;}
+  .legend img{width:20px; height:20px; flex-shrink:0;}
+  .art{display:block; width:100%; height:100%;}
+
+  /* ---------- Вікно Google Документа (спільне) ---------- */
+  .gdoc{position:relative; border:1px solid var(--g-line); border-radius:var(--radius-m); background:var(--g-canvas); font-family:'Roboto',sans-serif; color:var(--g-ink); box-shadow:0 2px 10px rgba(0,0,0,.06);}
+  .gd-head{display:flex; align-items:center; gap:10px; padding:8px 12px 4px;}
+  .gd-head img{width:22px; height:30px;}
+  .gd-head > div{min-width:0; flex:1;}
+  .gd-title{font-size:16px;}
+  .gd-title .ms{font-size:18px; color:var(--g-soft); margin-left:6px;}
+  .gd-menu{display:flex; gap:4px; font-size:13px; white-space:nowrap; overflow:hidden; margin-left:-6px;}
+  .gd-menu span, .gd-menu button{padding:2px 6px; border-radius:4px; border:0; background:none; font:inherit; color:inherit;}
+  .gd-menu .on{background:#E1E5EA;}
+  .gd-menu button{cursor:pointer;}
+  .gd-menu button:hover{background:#E8EAED;}
+  .gd-tools{display:flex; align-items:center; gap:2px; margin:4px 10px 0; padding:4px 8px; background:var(--g-bar); border-radius:999px; white-space:nowrap; color:var(--g-soft); overflow:hidden;}
+  .gd-tools .ms{width:30px; text-align:center; font-size:19px;}
+  .gd-tools .tx{font-size:13px; padding:0 6px;}
+  .gd-tools .sep{width:1px; height:20px; background:#C7C7C7; margin:0 5px; flex-shrink:0;}
+
+  /* меню Google */
+  .gmenu{background:#fff; border-radius:8px; padding:6px 0; box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3); font-family:'Roboto',sans-serif; font-size:13.5px; color:var(--g-ink); min-width:210px;}
+  .gm-item{display:flex; align-items:center; gap:12px; width:100%; padding:7px 14px; border:0; background:none; font:inherit; color:inherit; text-align:left; white-space:nowrap;}
+  .gm-item .ms, .gm-item img{width:20px; height:20px; font-size:20px; color:var(--g-soft); flex-shrink:0;}
+  .gm-item .arr{margin-left:auto; color:var(--g-soft);}
+  .gm-item.hl{background:#E8EAED;}
+  .gm-item.dim{color:#5f6368;}
+  button.gm-item{cursor:pointer;}
+  button.gm-item:hover{background:#F1F3F4;}
+  .gm-sep{height:1px; background:var(--g-line); margin:5px 0;}
+
+  /* ---------- Крок 1: звідки взяти зображення ---------- */
+  .src-stage{display:flex; flex-wrap:wrap; gap:8px; align-items:flex-start; padding:10px 12px 16px; background:#fff; border-top:1px solid var(--g-line); border-radius:0 0 var(--radius-m) var(--radius-m); min-height:240px;}
+  .src-stage .gmenu.main{min-width:190px;}
+  .src-stage .gmenu.sub{margin-top:4px;}
+  .gm-item.good{background:#CDEFD6 !important;}
+  @media (max-width:560px){ .src-stage .gmenu.main{display:none;} .src-stage .gmenu.sub{flex:1;} }
+
+  /* ---------- Крок 2: маркери ---------- */
+  .sel-stage{height:250px; display:flex; align-items:center; justify-content:center; background:#fff; border:1px solid var(--g-line); border-radius:var(--radius-m); background-image:linear-gradient(#F1F3F6 1px, transparent 1px),linear-gradient(90deg,#F1F3F6 1px, transparent 1px); background-size:22px 22px; overflow:hidden;}
+  .selbox{position:relative; width:var(--w,230px); height:var(--h,144px); transform:rotate(var(--r,0deg)); transition:width .7s ease, height .7s ease, transform .7s ease; outline:1.5px solid var(--g-blue);}
+  .selbox.live{transition:none;}
+  .selbox svg{display:block; width:100%; height:100%;}
+  .hd{position:absolute; width:11px; height:11px; background:var(--g-blue); border:1.5px solid #fff; box-sizing:border-box; transform:translate(-50%,-50%); cursor:pointer; padding:0; z-index:2; touch-action:none;}
+  .hd::before{content:''; position:absolute; inset:-12px;}
+  .hd.rot{border-radius:50%; width:13px; height:13px;}
+  .hd.wrong-flash{background:#D93025 !important; animation:none; box-shadow:0 0 0 5px rgba(217,48,37,.25);}
+  .hd.good{background:#1E8E3E; box-shadow:0 0 0 5px rgba(30,142,62,.25);}
+  .rot-stem{position:absolute; left:50%; top:-22px; width:1.5px; height:22px; background:var(--g-blue); transform:translateX(-50%);}
+  .hd[data-h=nw]{left:0; top:0; cursor:nwse-resize;} .hd[data-h=n]{left:50%; top:0; cursor:ns-resize;} .hd[data-h=ne]{left:100%; top:0; cursor:nesw-resize;}
+  .hd[data-h=e]{left:100%; top:50%; cursor:ew-resize;} .hd[data-h=se]{left:100%; top:100%; cursor:nwse-resize;} .hd[data-h=s]{left:50%; top:100%; cursor:ns-resize;}
+  .hd[data-h=sw]{left:0; top:100%; cursor:nesw-resize;} .hd[data-h=w]{left:0; top:50%; cursor:ew-resize;}
+  .hd[data-h=rot]{left:50%; top:-24px; cursor:grab;}
+  .mk-legend{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:0 0 16px;}
+  .mk-card{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:12px 14px; font-size:14px;}
+  .mk-card b{display:block; font-family:'Baloo 2',sans-serif; font-size:16px; margin-bottom:2px;}
+  .mk-card svg{display:block; width:100%; height:62px; margin-bottom:6px;}
+  @media (max-width:620px){ .mk-legend{grid-template-columns:1fr;} .mk-card{display:grid; grid-template-columns:90px 1fr; gap:10px; align-items:center;} .mk-card svg{margin:0;} }
+
+  /* ---------- Крок 3: розташування відносно тексту ---------- */
+  .wrap-cards{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:12px 0 16px;}
+  .wrap-cards figure{margin:0; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:10px;}
+  .wrap-cards svg{display:block; width:100%; height:auto; background:#fff; border:1px solid var(--g-line); border-radius:4px;}
+  .wrap-cards figcaption{font-size:13px; color:var(--ink-soft); margin-top:7px; line-height:1.35;}
+  .wrap-cards figcaption b{display:flex; align-items:center; gap:5px; font-family:'Baloo 2',sans-serif; font-size:14.5px; color:var(--ink); line-height:1.2; margin-bottom:2px;}
+  .wrap-cards figcaption svg{width:20px; height:20px; border:0; background:none; flex-shrink:0;}
+  @media (max-width:720px){ .wrap-cards{grid-template-columns:repeat(2,1fr);} }
+  .wx-grid{display:grid; grid-template-columns:170px 1fr; gap:14px; align-items:start;}
+  .wx-target{background:var(--accent-soft); border-radius:var(--radius-m); padding:10px; text-align:center;}
+  .wx-target .cap{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px; color:var(--accent-dark); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px;}
+  .wx-target svg{display:block; width:100%; height:auto; background:#fff; border-radius:4px;}
+  .wpage{position:relative; background:#fff; border:1px solid var(--g-line); border-radius:4px; margin:8px 10px 12px; padding:16px 20px 54px; font-family:Arial,sans-serif; font-size:13px; line-height:1.55; color:#000; min-height:220px;}
+  .wpage p{margin:0 0 6px; font-size:inherit; line-height:inherit; color:inherit;}
+  .wpage .h{font-weight:700; font-size:15px;}
+  .wimg{width:104px; height:76px; outline:1.5px solid var(--g-blue); z-index:1;}
+  .wimg svg{display:block; width:100%; height:100%;}
+  .wimg.inline{display:inline-block; vertical-align:bottom; margin-right:4px;}
+  .wimg.wrap{float:left; margin:3px 12px 4px 0;}
+  .wimg.break{display:block; margin:4px 0 6px;}
+  .wimg.behind, .wimg.front{position:absolute; left:34%; top:58px; width:150px; height:110px;}
+  .wimg.behind{z-index:0; opacity:.55;}
+  .wimg.front{z-index:3;}
+  .wpage .txt{position:relative; z-index:1;}
+  .wrapbar{position:absolute; z-index:5; display:flex; gap:2px; background:#fff; border-radius:8px; padding:3px; box-shadow:0 1px 3px rgba(60,64,67,.3),0 4px 8px 3px rgba(60,64,67,.15);}
+  .wrapbar button{width:32px; height:30px; border:0; border-radius:4px; background:none; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; color:var(--g-soft);}
+  .wrapbar button:hover{background:#F1F3F4;}
+  .wrapbar button.on{background:#D3E3FD; color:#041E49;}
+  .wrapbar button svg{width:20px; height:20px;}
+  .wrapbar .more{width:22px; color:var(--g-soft); display:flex; align-items:center; justify-content:center;}
+  @media (max-width:620px){ .wx-grid{grid-template-columns:1fr;} .wx-target{max-width:220px;} }
+
+  /* ---------- Крок 4: параметри зображення ---------- */
+  .opt-wrap{display:grid; grid-template-columns:1fr 250px; gap:14px; align-items:start; margin-bottom:16px;}
+  .opt-panel{background:#fff; border:1px solid var(--g-line); border-radius:var(--radius-m); font-family:'Roboto',sans-serif; color:var(--g-ink); box-shadow:0 2px 10px rgba(0,0,0,.06); overflow:hidden;}
+  .op-head{display:flex; align-items:center; justify-content:space-between; padding:12px 14px 8px; font-size:15px;}
+  .op-head .ms{color:var(--g-soft);}
+  .op-sec{border-top:1px solid var(--g-line); padding:9px 14px; font-size:13.5px;}
+  .op-sec > div:first-child{display:flex; align-items:center; gap:6px; font-weight:500;}
+  .op-sec > div:first-child .ms{margin-left:auto; color:var(--g-soft);}
+  .op-sec.open > div:first-child .ms{transform:rotate(180deg);}
+  .op-row{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:12.5px; color:var(--g-soft);}
+  .op-row span:first-child{width:92px;}
+  .op-slider{flex:1; height:4px; border-radius:2px; background:linear-gradient(90deg,var(--g-blue) var(--v), #C4D7F7 var(--v)); position:relative;}
+  .op-slider::after{content:''; position:absolute; left:var(--v); top:50%; width:13px; height:13px; border-radius:50%; background:var(--g-blue); transform:translate(-50%,-50%);}
+  .op-note{display:flex; align-items:center; gap:8px; font-size:13.5px; color:var(--ink-soft); margin-top:10px;}
+  .op-note .ms{color:var(--g-soft);}
+  @media (max-width:620px){ .opt-wrap{grid-template-columns:1fr;} }
+  .ba{display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center; margin-bottom:12px;}
+  .ba > .ms{color:var(--ink-soft); font-size:26px;}
+  .ph{position:relative; height:118px; background:#fff; border:1px solid var(--g-line); border-radius:6px; overflow:hidden; display:flex; align-items:center; justify-content:center;}
+  .ph .cap{position:absolute; left:8px; top:5px; z-index:3; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:11.5px; color:var(--label); text-transform:uppercase; letter-spacing:.05em; background:rgba(255,255,255,.85); border-radius:4px; padding:0 5px;}
+  .ph .im{width:136px; height:85px;}
+  .ph .im svg{display:block; width:100%; height:100%;}
+  .ph .lines{position:absolute; inset:24px 14px 10px; z-index:2; display:flex; flex-direction:column; justify-content:space-between;}
+  .ph .lines i{display:block; height:5px; border-radius:3px; background:#3C4043;}
+  .ph .lines i:nth-child(3n){width:70%;}
+  .ph.behind .im{position:absolute; width:180px; height:112px;}
+  .opt-ico .ms{font-size:20px; color:var(--g-soft); margin-right:2px;}
+  @media (max-width:560px){ .ba{grid-template-columns:1fr;} .ba > .ms{transform:rotate(90deg); justify-self:center;} }
+
+  /* ---------- Крок 5: вікно малювання ---------- */
+  .dw{border:1px solid var(--g-line); border-radius:var(--radius-m); background:#fff; font-family:'Roboto',sans-serif; color:var(--g-ink); box-shadow:0 4px 18px rgba(0,0,0,.12); overflow:hidden; margin-bottom:12px;}
+  .dw-head{display:flex; align-items:center; gap:10px; padding:10px 14px; flex-wrap:wrap;}
+  .dw-head .t{font-size:17px;}
+  .dw-head .s{font-size:12px; color:var(--g-soft);}
+  .dw-save{margin-left:auto; background:var(--g-blue); color:#fff; border-radius:4px; font-size:13.5px; font-weight:500; padding:7px 14px;}
+  .dw-tools{display:flex; align-items:center; gap:2px; padding:4px 10px; border-top:1px solid var(--g-line); border-bottom:1px solid var(--g-line); color:var(--g-soft); flex-wrap:wrap;}
+  .dw-tools .ms{width:28px; text-align:center;}
+  .dw-tools .sep{width:1px; height:20px; background:#C7C7C7; margin:0 4px;}
+  .dw-canvas{height:170px; background-color:#fff; background-image:linear-gradient(45deg,#F1F3F4 25%,transparent 25%,transparent 75%,#F1F3F4 75%),linear-gradient(45deg,#F1F3F4 25%,transparent 25%,transparent 75%,#F1F3F4 75%); background-size:20px 20px; background-position:0 0,10px 10px; display:flex; align-items:center; justify-content:center;}
+  .dw-canvas svg{height:150px; width:auto; max-width:100%;}
+
+  /* ---------- Крок 6: емулятор ---------- */
+  .em-body{position:relative; display:flex; gap:0;}
+  .em-scroll{flex:1; min-width:0; position:relative;}
+  .em-page{position:relative; background:#fff; margin:10px 12px 14px; border:1px solid var(--g-line); border-radius:4px; box-shadow:0 1px 3px rgba(60,64,67,.15); padding:22px 26px 60px; font-family:Arial,sans-serif; font-size:14px; line-height:1.6; color:#000; min-height:300px; user-select:none; -webkit-user-select:none;}
+  .em-page p{margin:0 0 8px; font-size:inherit; line-height:inherit; color:inherit;}
+  .em-page .t{font-size:21px; font-weight:700; margin-bottom:10px;}
+  .em-page .cur{display:inline-block; width:1.5px; height:1.15em; background:#000; vertical-align:text-bottom; margin-right:-1.5px; animation:caret 1s steps(1) infinite;}
+  @keyframes caret{50%{opacity:0;}}
+  .em-img{position:relative; display:inline-block; vertical-align:bottom; touch-action:none; z-index:1; cursor:default;}
+  .em-img svg.art{pointer-events:none;}
+  .em-img.wrap{float:left; margin:2px 16px 6px 0;}
+  .em-img.wrap.right{float:right; margin:2px 0 6px 16px;}
+  .em-img.sel{outline:1.5px solid var(--g-blue); cursor:move;}
+  .em-img .hd, .em-img .rot-stem{display:none;}
+  .em-img.sel .hd, .em-img.sel .rot-stem{display:block;}
+  .em-img .hd{touch-action:none;}
+  .em-img.good{outline:3px solid #1E8E3E;}
+  .em-drop{position:absolute; left:2px; top:100%; z-index:8; display:flex; align-items:flex-start;}
+  .em-drop[hidden]{display:none;}
+  .em-drop .gmenu.sub{margin-top:4px;}
+  .em-side{width:250px; flex-shrink:0; border-left:1px solid var(--g-line); background:#fff; border-radius:0 0 var(--radius-m) 0; font-family:'Roboto',sans-serif; display:flex; flex-direction:column;}
+  .em-side[hidden]{display:none;}
+  .es-head{display:flex; align-items:center; justify-content:space-between; padding:10px 12px 6px; font-size:14.5px;}
+  .es-head .ms{color:var(--g-soft);}
+  .es-search{display:flex; align-items:center; gap:6px; margin:4px 12px 10px; border:1px solid var(--g-line); border-radius:6px; padding:6px 8px; font-size:13.5px;}
+  .es-search .ms{color:var(--g-soft); font-size:18px;}
+  .es-grid{display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:0 12px; flex:1; align-content:start;}
+  .es-tile{border:2px solid transparent; border-radius:6px; background:#F1F3F4; aspect-ratio:1; padding:4px; cursor:pointer;}
+  .es-tile:hover{border-color:#C4C7C5;}
+  .es-tile.on{border-color:var(--g-blue); background:#E8F0FE;}
+  .es-foot{display:flex; justify-content:flex-end; padding:10px 12px 12px;}
+  .es-ins{background:var(--g-blue); color:#fff; border:0; border-radius:4px; font:500 13.5px 'Roboto',sans-serif; padding:7px 16px; cursor:pointer;}
+  .es-ins:disabled{background:#E3E3E3; color:#9AA0A6; cursor:default;}
+  .em-bar{position:absolute; z-index:6;}
+  .em-bar[hidden]{display:none;}
+  @media (max-width:640px){
+    .em-side{position:absolute; right:6px; top:6px; bottom:6px; z-index:9; border:1px solid var(--g-line); border-radius:8px; box-shadow:0 4px 16px rgba(0,0,0,.2); width:min(240px,80%);}
+    .em-page{padding:16px 14px 60px; margin:8px;}
+    .em-drop{flex-direction:column;}
+  }
+</style>
+</head>
+<body data-lesson="lesson6-doc-images" data-hud="6 клас · Зображення в документі">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Текстові документи</div>
+      <h1>Картинка в документі</h1>
+      <p>Вставляємо зображення в Google Документи, змінюємо їхній розмір і вчимо текст уживатися з картинкою.</p>
+      <button class="btn-primary" onclick="document.getElementById('recap').scrollIntoView()">Почати</button>
+    </div>
+    <!-- Маскот: аркуш із виділеною картинкою -->
+    <svg class="mascot" viewBox="0 0 140 140" fill="none">
+      <circle cx="70" cy="72" r="56" fill="#EEEAFD"/>
+      <rect x="24" y="18" width="84" height="106" rx="10" fill="#fff" stroke="#6741D9" stroke-width="3"/>
+      <rect x="36" y="29" width="46" height="7" rx="3.5" fill="#4C2FA8"/>
+      <rect x="36" y="44" width="30" height="26" rx="2" fill="#BDE3FF"/>
+      <circle cx="59" cy="51" r="4" fill="#FFC93C"/>
+      <path d="M36 70 l10 -11 8 7 5 -5 7 9z" fill="#20C997"/>
+      <rect x="36" y="44" width="30" height="26" fill="none" stroke="#1A73E8" stroke-width="1.5"/>
+      <g fill="#1A73E8" stroke="#fff" stroke-width="1"><rect x="33" y="41" width="6" height="6"/><rect x="63" y="41" width="6" height="6"/><rect x="33" y="67" width="6" height="6"/><rect x="63" y="67" width="6" height="6"/></g>
+      <rect x="72" y="46" width="24" height="4" rx="2" fill="#D9D3F2"/><rect x="72" y="55" width="24" height="4" rx="2" fill="#D9D3F2"/><rect x="72" y="64" width="18" height="4" rx="2" fill="#D9D3F2"/>
+      <rect x="36" y="80" width="60" height="4" rx="2" fill="#D9D3F2"/><rect x="36" y="89" width="60" height="4" rx="2" fill="#D9D3F2"/><rect x="36" y="98" width="42" height="4" rx="2" fill="#D9D3F2"/>
+      <!-- сніговик-наліпка -->
+      <circle cx="112" cy="104" r="13" fill="#fff" stroke="#0C8A6B" stroke-width="2.5"/>
+      <circle cx="112" cy="84" r="9" fill="#fff" stroke="#0C8A6B" stroke-width="2.5"/>
+      <path d="M112 85 l7 2 -7 1z" fill="#FF8A3D"/>
+      <circle cx="109" cy="82" r="1.3" fill="#1F1F1F"/><circle cx="115" cy="82" r="1.3" fill="#1F1F1F"/>
+      <rect x="104" y="70" width="16" height="6" rx="1.5" fill="#6741D9"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" id="recap">
+    <div class="step-label recap">Повторення · Форматування списків</div>
+    <h2>Що ти вже знаєш</h2>
+    <p class="soft">Обери термін, а потім — його пояснення.</p>
+    <div class="exercise">
+      <div class="match-pool" id="recapPool"></div>
+      <div id="recapList"></div>
+      <div class="progress-line" id="recapProgress"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 1 · Звідки взяти зображення</div>
+    <h2>Вставлення → Зображення</h2>
+    <p>Зображення додають туди, де стоїть курсор. Команда <span class="menu-path">Вставлення → Зображення</span> пропонує обрати, звідки його взяти:</p>
+    <ul class="legend" id="srcLegend"></ul>
+    <div class="note">Ще простіше: перетягни файл картинки мишею просто в документ або встав скопійоване зображення клавішами <span class="kbd">Ctrl</span> + <span class="kbd">V</span>.</div>
+    <p class="soft">Прочитай ситуацію й обери потрібний пункт меню.</p>
+    <div class="exercise" id="srcEx">
+      <div class="task-card"><span class="tnum" id="srcNum"></span><span class="ttext" id="srcTask"></span></div>
+      <div class="gdoc">
+        <div class="gd-head">
+          <img src="../../assets/logos/docs.svg" alt="">
+          <div>
+            <div class="gd-title">Мій документ<span class="ms">star</span></div>
+            <div class="gd-menu"><span>Файл</span><span>Редагувати</span><span>Вигляд</span><span class="on">Вставлення</span><span>Формат</span><span>Інструменти</span></div>
+          </div>
+        </div>
+        <div class="src-stage" id="srcStage"></div>
+      </div>
+      <div class="fb" id="srcFb"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 2 · Маркери</div>
+    <h2>Клацни — і з'являться маркери</h2>
+    <p>Щоб змінити зображення, його спершу <b>виділяють</b>: клацають на ньому. Навколо з'являється синя рамка з маркерами.</p>
+    <div class="mk-legend" id="mkLegend"></div>
+    <p class="soft">Потягни потрібний маркер мишею чи пальцем.</p>
+    <div class="exercise" id="mkEx">
+      <div class="task-card"><span class="tnum" id="mkNum"></span><span class="ttext" id="mkTask"></span></div>
+      <div class="sel-stage"><div class="selbox" id="mkBox"></div></div>
+      <div class="fb" id="mkFb"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 3 · Текст і зображення</div>
+    <h2>Як зображення уживається з текстом</h2>
+    <p>Під виділеним зображенням з'являється панель із п'яти кнопок. Вони вирішують, де буде текст:</p>
+    <div class="wrap-cards" id="wrapCards"></div>
+    <p class="soft">Натискай кнопки на панелі під зображенням, щоб документ став таким, як на зразку.</p>
+    <div class="exercise" id="wxEx">
+      <div class="task-card"><span class="tnum" id="wxNum"></span><span class="ttext" id="wxTask">Зроби як на зразку</span></div>
+      <div class="wx-grid">
+        <div class="wx-target"><div class="cap">Зразок</div><div id="wxTarget"></div></div>
+        <div class="gdoc">
+          <div class="gd-head">
+            <img src="../../assets/logos/docs.svg" alt="">
+            <div class="gd-title">Наш сніговик</div>
+          </div>
+          <div class="wpage" id="wxPage"></div>
+        </div>
+      </div>
+      <div class="fb" id="wxFb"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 4 · Параметри зображення</div>
+    <h2>Прозоре, яскраве, обрізане</h2>
+    <p>Кнопка <b>«Параметри зображення»</b> на панелі інструментів (або правий клік на зображенні) відкриває праворуч панель:</p>
+    <div class="opt-wrap">
+      <ul>
+        <li><b>Розмір і обертання</b> — точна ширина й висота в сантиметрах, кут повороту.</li>
+        <li><b>Обтікання текстом</b> і <b>Положення</b> — те саме, що й кнопки під зображенням.</li>
+        <li><b>Коригування</b> — прозорість, яскравість, контрастність.</li>
+        <li><b>Перефарбування</b> — усе зображення в одному кольорі, наприклад чорно-біле.</li>
+      </ul>
+      <div class="opt-panel" id="optPanel"></div>
+    </div>
+    <p class="op-note"><span class="ms">crop</span><span><b>Обрізати зображення</b> — окрема кнопка на панелі інструментів (або подвійне клацання): прибирає зайві краї.</span></p>
+    <p class="soft" style="margin-top:14px">Що змінили в зображенні?</p>
+    <div id="optList"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 5 · Малюємо в документі</div>
+    <h2>Власний малюнок</h2>
+    <p>Схему, фігури чи напис можна намалювати просто в документі: <span class="menu-path">Вставлення → Малюнок → + Створити</span>. Відкриється вікно малювання.</p>
+    <div class="dw" id="dwWin"></div>
+    <ul class="legend">
+      <li><b class="nb">1</b><span class="ms">timeline</span>Лінія — пряма, стрілка, крива.</li>
+      <li><b class="nb">2</b><span class="ms">category</span>Фігура — коло, прямокутник, зірка, хмаринка…</li>
+      <li><b class="nb">3</b><span class="ms">text_fields</span>Текстове поле — напис усередині малюнка.</li>
+      <li><b class="nb">4</b><span class="ms">image</span>Зображення — картинка, яку можна доповнити фігурами.</li>
+    </ul>
+    <div class="note">Щоб змінити малюнок пізніше, виділи його в документі й натисни <b>«Редагувати»</b> під ним.</div>
+    <p class="soft">Як вставити власний малюнок? Обирай дії по черзі.</p>
+    <div class="exercise">
+      <ol class="seq-done" id="drawDone"></ol>
+      <div class="seq-q" id="drawQ"></div>
+      <div class="seq-opts" id="drawOpts"></div>
+      <div class="choice-feedback" id="drawFb"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 6 · Зимова листівка</div>
+    <h2>Спробуй у Google Документі</h2>
+    <p>Додай до листівки сніговика й налаштуй, як він стоїть серед тексту.</p>
+    <div class="exercise" id="emEx">
+      <div class="task-card"><span class="tnum" id="emNum"></span><span class="ttext" id="emTask"></span></div>
+      <div class="gdoc" id="emDoc">
+        <div class="gd-head">
+          <img src="../../assets/logos/docs.svg" alt="">
+          <div style="position:relative">
+            <div class="gd-title">Зимові канікули<span class="ms">star</span><span class="ms">cloud_done</span></div>
+            <div class="gd-menu"><span>Файл</span><span>Редагувати</span><span>Вигляд</span><button type="button" id="emInsert">Вставлення</button><span>Формат</span><span>Інструменти</span></div>
+            <div class="em-drop" id="emDrop" hidden></div>
+          </div>
+        </div>
+        <div class="gd-tools"><span class="ms">undo</span><span class="ms">redo</span><span class="ms">print</span><span class="sep"></span><span class="tx">100%</span><span class="sep"></span><span class="tx">Звичайний текст</span><span class="sep"></span><span class="tx">Arial</span><span class="sep"></span><span class="ms">format_bold</span><span class="ms">format_italic</span><span class="ms">format_underlined</span><span class="sep"></span><span class="ms">link</span><span class="ms">add_comment</span><span class="ms">image</span></div>
+        <div class="em-body">
+          <div class="em-scroll">
+            <div class="em-page" id="emPage">
+              <p class="t">Зимові канікули</p>
+              <p id="emP1"><span class="cur" id="emCur"></span>Канікули — найкращий час для зимових пригод. Ми катаємося на санках з гірки біля школи, ліпимо сніговиків і граємо в сніжки, аж поки не замерзнуть руки.</p>
+              <p>Удома п'ємо какао з корицею, читаємо книжки й дивимося улюблені мультфільми. А ще разом з батьками прикрашаємо ялинку й готуємо подарунки для друзів. А найбільше чекаємо на Різдво, коли вся родина збирається за святковим столом.</p>
+              <p>Нехай ці канікули будуть теплими, хоч надворі й мороз!</p>
+            </div>
+            <div class="wrapbar em-bar" id="emBar" hidden></div>
+          </div>
+          <div class="em-side" id="emSide" hidden></div>
+        </div>
+      </div>
+      <div class="fb" id="emFb"></div>
+    </div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Додавання зображень у текстовий документ» · 6 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script>
+const ms = i=>`<span class="ms">${i}</span>`;
+const flash = (el, cls = 'wrong-flash')=>{ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls), 650); };
+const DRIVE = '<img src="../../assets/logos/drive.svg" alt="">';
+
+/* ---------- Малюнки (плаский стиль) ---------- */
+function art(kind, { fit = 'xMidYMid meet', vb } = {}){
+  const A = {
+    land:['0 0 160 100', `<rect width="160" height="100" fill="#BDE3FF"/><circle cx="122" cy="26" r="13" fill="#FFC93C"/>
+      <path d="M0 70 Q40 42 80 66 T160 58 V100 H0z" fill="#7BD389"/><path d="M0 84 Q50 64 100 82 T160 80 V100 H0z" fill="#3FA65A"/>
+      <rect x="38" y="52" width="5" height="18" fill="#8B5A2B"/><circle cx="40.5" cy="46" r="12" fill="#2F8F4E"/>
+      <path d="M96 28 q6 -6 12 0 q6 -5 10 2 h-22z" fill="#fff"/><path d="M20 22 q6 -6 12 0 q6 -5 10 2 h-22z" fill="#fff"/>`],
+    snowman:['0 0 100 130', `<circle cx="50" cy="98" r="28" fill="#fff" stroke="#9DB3C8" stroke-width="2.5"/>
+      <circle cx="50" cy="58" r="20" fill="#fff" stroke="#9DB3C8" stroke-width="2.5"/>
+      <circle cx="50" cy="30" r="15" fill="#fff" stroke="#9DB3C8" stroke-width="2.5"/>
+      <path d="M33 56 L12 44 M16 46 l-6 0 M16 46 l-3 -5" stroke="#8B5A2B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M67 56 L88 44 M84 46 l6 0 M84 46 l3 -5" stroke="#8B5A2B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M50 31 L68 35 L50 36z" fill="#FF8A3D"/><circle cx="44" cy="26" r="2.2" fill="#263238"/><circle cx="56" cy="26" r="2.2" fill="#263238"/>
+      <path d="M43 38 q7 4 14 0" stroke="#263238" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M35 44 q15 7 30 0 v6 q-15 6 -30 0z" fill="#E03131"/><path d="M58 47 l4 14 l-7 1 l-1 -13z" fill="#C92A2A"/>
+      <circle cx="50" cy="54" r="2.4" fill="#263238"/><circle cx="50" cy="63" r="2.4" fill="#263238"/>
+      <path d="M38 17 L40 4 H60 L62 17z" fill="#6741D9"/><rect x="35" y="15" width="30" height="5" rx="2" fill="#4C2FA8"/>`],
+    tree:['0 0 100 120', `<rect x="44" y="96" width="12" height="16" fill="#8B5A2B"/>
+      <path d="M50 8 L80 48 H64 L88 78 H68 L92 100 H8 L32 78 H12 L36 48 H20z" fill="#2F9E44"/>
+      <circle cx="40" cy="60" r="4" fill="#E03131"/><circle cx="60" cy="72" r="4" fill="#FFC93C"/><circle cx="52" cy="40" r="4" fill="#4DABF7"/><circle cx="34" cy="88" r="4" fill="#FFC93C"/><circle cx="68" cy="90" r="4" fill="#E03131"/>
+      <path d="M50 0 l3 6 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1z" fill="#FFC93C"/>`],
+    flake:['0 0 100 100', `<g stroke="#4DABF7" stroke-width="6" stroke-linecap="round" fill="none">
+      <path d="M50 8 V92 M14 29 L86 71 M14 71 L86 29"/>
+      <path d="M40 16 L50 26 L60 16 M40 84 L50 74 L60 84 M18 42 L30 38 L26 26 M82 58 L70 62 L74 74 M18 58 L30 62 L26 74 M82 42 L70 38 L74 26"/></g>`],
+    sled:['0 0 120 80', `<path d="M10 60 H96 q14 0 14 -12" stroke="#495057" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M28 60 V46 M78 60 V46" stroke="#495057" stroke-width="5"/><rect x="18" y="34" width="72" height="14" rx="4" fill="#E8590C"/>
+      <rect x="18" y="34" width="72" height="4" rx="2" fill="#FF922B"/>`],
+    mitten:['0 0 100 120', `<path d="M30 100 V40 q0 -28 26 -28 q24 0 24 30 V100z" fill="#E03131"/><path d="M30 60 q-20 -6 -18 -24 q10 -6 22 8z" fill="#E03131"/>
+      <rect x="26" y="96" width="58" height="16" rx="5" fill="#fff" stroke="#DEE2E6" stroke-width="2"/>
+      <path d="M40 52 h28 M40 66 h28" stroke="#fff" stroke-width="5" stroke-dasharray="5 4"/>`],
+    forest:['0 0 160 100', `<rect width="160" height="100" fill="#DCEFFC"/><path d="M0 76 Q60 66 160 74 V100 H0z" fill="#fff"/>
+      ${[[18,72,1],[44,78,1.3],[76,70,.9],[104,80,1.4],[138,72,1.1]].map(([x, y, s])=>`<path d="M${x} ${y - 46 * s} l${16 * s} ${46 * s} h${-32 * s}z" fill="#2F9E44"/><path d="M${x} ${y - 46 * s} l${7 * s} ${16 * s} q${-7 * s} ${4 * s} ${-14 * s} 0z" fill="#fff"/>`).join('')}
+      ${[[30,14],[70,30],[120,12],[150,40],[96,46],[10,40]].map(([x, y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="#fff"/>`).join('')}`]
+  };
+  const [v, body] = A[kind];
+  return `<svg class="art" viewBox="${vb || v}" preserveAspectRatio="${fit}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+}
+
+/* ---------- Схеми розташування відносно тексту ---------- */
+const WRAPS = [
+  { k:'inline', name:'У тексті', d:'Зображення стоїть у рядку, як велика літера.' },
+  { k:'wrap', name:'Обтікання текстом', d:'Текст огинає зображення збоку.' },
+  { k:'break', name:'Розрив тексту', d:'Текст лише над і під зображенням.' },
+  { k:'behind', name:'За текстом', d:'Зображення під текстом, як фон.' },
+  { k:'front', name:'Перед текстом', d:'Зображення закриває текст.' }
+];
+const WNAME = Object.fromEntries(WRAPS.map(w=>[w.k, w.name]));
+function picRect(x, y, w, h, op = 1){
+  return `<g opacity="${op}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#B9A8F5"/><circle cx="${x + w * .72}" cy="${y + h * .3}" r="${h * .13}" fill="#FFC93C"/><path d="M${x} ${y + h} l${w * .35} ${-h * .5} ${w * .25} ${h * .3} ${w * .15} ${-h * .15} ${w * .25} ${h * .35}z" fill="#6741D9"/></g>`;
+}
+function wrapPic(mode){
+  const rows = [8, 18, 28, 38, 48, 58, 68, 78];
+  const line = (y, x1 = 6, x2 = 114)=>`<rect x="${x1}" y="${y}" width="${x2 - x1}" height="4" rx="2" fill="#9AA0A6"/>`;
+  let out = '';
+  if(mode === 'inline'){ out = rows.map(y=>y === 28 || y === 38 ? '' : y === 48 ? line(48, 42) : line(y)).join('') + picRect(6, 26, 32, 26); }
+  else if(mode === 'wrap'){ out = rows.map(y=>y >= 24 && y <= 56 ? line(y, 46) : line(y)).join('') + picRect(6, 24, 34, 34); }
+  else if(mode === 'break'){ out = rows.map(y=>y >= 24 && y <= 56 ? '' : line(y)).join('') + picRect(6, 24, 46, 34); }
+  else if(mode === 'behind'){ out = picRect(30, 16, 62, 52, .45) + rows.map(y=>line(y)).join(''); }
+  else { out = rows.map(y=>line(y)).join('') + picRect(30, 16, 62, 52); }
+  return `<svg viewBox="0 0 120 88" xmlns="http://www.w3.org/2000/svg">${out}</svg>`;
+}
+function wrapIco(mode){
+  const L = (y, x1 = 3, x2 = 21, c = 'currentColor')=>`<rect x="${x1}" y="${y}" width="${x2 - x1}" height="2" rx="1" fill="${c}"/>`;
+  const sq = (x, y, w, h, f = 'currentColor', op = 1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${f}" opacity="${op}"/>`;
+  const B = {
+    inline:L(4) + sq(3, 9, 8, 8) + L(15, 13) + L(20),
+    wrap:L(4) + sq(3, 8, 8, 8) + L(9, 13) + L(14, 13) + L(19),
+    break:L(4) + sq(3, 8, 9, 9) + L(20),
+    behind:sq(6, 5, 12, 14, 'currentColor', .35) + L(5) + L(10) + L(15) + L(20),
+    front:L(5) + L(10) + L(15) + L(20) + sq(7, 6, 11, 13)
+  };
+  return `<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">${B[mode]}</svg>`;
+}
+const wrapBarHTML = (on = '')=>WRAPS.map(w=>`<button type="button" data-w="${w.k}" title="${w.name}" class="${w.k === on ? 'on' : ''}">${wrapIco(w.k)}</button>`).join('') + `<span class="more">${ms('more_vert')}</span>`;
+const HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+const handlesHTML = ()=>HANDLES.map(h=>`<i class="hd" data-h="${h}"></i>`).join('') + '<i class="rot-stem"></i><i class="hd rot" data-h="rot"></i>';
+
+/* ---------- ПОВТОРЕННЯ ---------- */
+makeMatching('recapPool', 'recapList', [
+  { name:'Маркований список', desc:'Пункти зі значками на початку — коли порядок не важливий' },
+  { name:'Нумерований список', desc:'Пункти з номерами — коли важлива черговість' },
+  { name:'Контрольний список', desc:'Пункти з квадратиками для позначок' },
+  { name:'Tab', desc:'Робить пункт вкладеним, на рівень нижче' },
+  { name:'Shift + Tab', desc:'Повертає пункт на рівень вище' },
+  { name:'Бібліотека маркерів', desc:'Набір значків і стилів нумерації під стрілочкою біля кнопки' },
+  { name:'Enter у порожньому пункті', desc:'Закінчує список' }
+], 'recapProgress');
+
+/* ---------- КРОК 1: ЗВІДКИ ВЗЯТИ ЗОБРАЖЕННЯ ---------- */
+(function(){
+  const SRC = [
+    { k:'pc', ico:ms('upload'), name:'Завантажити з комп\'ютера', d:'файл з цього комп\'ютера чи флешки.' },
+    { k:'web', ico:ms('search'), name:'Пошук в Інтернеті', d:'знайти картинку, не виходячи з документа.' },
+    { k:'drive', ico:DRIVE, name:'Диск', d:'файл з твого Google Диска.' },
+    { k:'photos', ico:ms('photo_library'), name:'Фотографії', d:'знімок з Google Фото.' },
+    { k:'url', ico:ms('link'), name:'За URL-адресою', d:'вставити адресу картинки з сайту.' },
+    { k:'cam', ico:ms('photo_camera'), name:'Камера', d:'сфотографувати вебкамерою просто зараз.' }
+  ];
+  const BY = Object.fromEntries(SRC.map(s=>[s.k, s]));
+  document.getElementById('srcLegend').innerHTML = SRC.map(s=>`<li>${s.ico}<span><b>${s.name}</b> — ${s.d}</span></li>`).join('');
+  const ROUNDS = shuffle([
+    { k:'pc', t:'Марійка принесла малюнок на флешці й вставила її в ноутбук.' },
+    { k:'web', t:'До доповіді потрібна картинка лелеки, а своєї немає.' },
+    { k:'drive', t:'Тренер поділився з командою папкою зі знімками змагань у хмарному сховищі Google.' },
+    { k:'photos', t:'Телефон Андрія сам зберігає кожен знімок в акаунт Google, у галерею.' },
+    { k:'url', t:'На сайті музею Олег скопіював рядок, що починається з https:// і закінчується на .jpg.' },
+    { k:'cam', t:'Софійка хоче показати в документі свій виріб із пластиліну — ось він, біля ноутбука.' }
+  ]);
+  const $ = id=>document.getElementById(id);
+  const ex = $('srcEx'), stage = $('srcStage'), fb = $('srcFb');
+  const hit = trackTask(ex, ROUNDS.length, ROUNDS.length + 2);
+  stage.innerHTML = `<div class="gmenu main">
+      <div class="gm-item hl">${ms('image')}Зображення<span class="arr ms">arrow_right</span></div>
+      <div class="gm-item dim">${ms('table')}Таблиця<span class="arr ms">arrow_right</span></div>
+      <div class="gm-item dim">${ms('draw')}Малюнок<span class="arr ms">arrow_right</span></div>
+      <div class="gm-item dim">${ms('insert_chart')}Діаграма<span class="arr ms">arrow_right</span></div>
+      <div class="gm-item dim">${ms('horizontal_rule')}Горизонтальна лінія</div>
+      <div class="gm-item dim">${ms('mood')}Смайли</div>
+    </div>
+    <div class="gmenu sub">${SRC.map(s=>`<button type="button" class="gm-item" data-k="${s.k}">${s.ico}${s.name}</button>`).join('')}</div>`;
+  let r = 0, busy = false;
+  const show = ()=>{
+    if(r >= ROUNDS.length){ $('srcNum').textContent = '🎉'; $('srcTask').textContent = 'Усі способи знайдено!'; return; }
+    $('srcNum').textContent = `Ситуація ${r + 1} з ${ROUNDS.length}`;
+    $('srcTask').textContent = ROUNDS[r].t;
+  };
+  stage.addEventListener('click', e=>{
+    const b = e.target.closest('[data-k]');
+    if(!b || busy || r >= ROUNDS.length) return;
+    const R = ROUNDS[r];
+    if(b.dataset.k !== R.k){ flash(b); fb.textContent = `🤔 «${BY[b.dataset.k].name}» — це ${BY[b.dataset.k].d}`; return; }
+    busy = true; addNeurons(1); hit();
+    b.classList.add('good');
+    fb.textContent = `✓ ${BY[R.k].name}.`;
+    setTimeout(()=>{
+      b.classList.remove('good'); busy = false; r++;
+      if(r === ROUNDS.length){ addNeurons(2); fb.textContent = '🎉 Чудово! Ти знаєш усі шість способів.'; } else fb.textContent = '';
+      show();
+    }, 1100);
+  });
+  show();
+})();
+
+/* ---------- КРОК 2: МАРКЕРИ ---------- */
+(function(){
+  const card = (svg, name, d)=>`<div class="mk-card">${svg}<div><b>${name}</b>${d}</div></div>`;
+  const frame = (extra)=>`<svg viewBox="0 -8 120 66"><rect x="30" y="12" width="60" height="40" fill="#E8F0FE" stroke="#1A73E8" stroke-width="1.5"/>${extra}</svg>`;
+  const sq = (x, y, c = '#1A73E8')=>`<rect x="${x - 4}" y="${y - 4}" width="8" height="8" fill="${c}" stroke="#fff"/>`;
+  document.getElementById('mkLegend').innerHTML =
+      card(frame([[30, 12], [90, 12], [30, 52], [90, 52]].map(([x, y])=>sq(x, y, '#0C8A6B')).join('') + '<path d="M96 56 l10 6 M106 62 h-6 M106 62 v-6" stroke="#0C8A6B" stroke-width="2" fill="none"/>'),
+        'Кутові', 'Змінюють ширину й висоту разом — зображення не сплющується.')
+    + card(frame([[60, 12], [90, 32], [60, 52], [30, 32]].map(([x, y])=>sq(x, y, '#E8590C')).join('') + '<path d="M96 32 h14 M106 28 l4 4 -4 4" stroke="#E8590C" stroke-width="2" fill="none"/>'),
+        'Бічні', 'Змінюють лише ширину або лише висоту — зображення може сплющитись.')
+    + card(frame('<path d="M60 12 V2" stroke="#1A73E8" stroke-width="1.5"/><circle cx="60" cy="2" r="4.5" fill="#6741D9" stroke="#fff"/><path d="M70 4 a12 12 0 0 1 8 8 m0 0 l1 -5 m-1 5 l-5 -1" stroke="#6741D9" stroke-width="2" fill="none"/>'),
+        'Круглий угорі', 'Обертає зображення. А тягнути саме зображення — переміщувати його.');
+
+  const box = document.getElementById('mkBox');
+  box.innerHTML = art('land', { fit:'none' }) + handlesHTML();
+  const CORNER = ['nw', 'ne', 'se', 'sw'], SIDE_W = ['e', 'w'], SIDE_H = ['n', 's'];
+  const W0 = 230, H0 = 144, RATIO = H0 / W0;
+  // ok — правильні маркери; test(w, h, rot) — чи досягнуто мети; wrongWay — підказка, якщо тягнули не туди
+  const ROUNDS = [
+    { t:'Зроби картинку більшою, щоб вона не сплющилась', ok:CORNER, test:(w)=>w >= W0 * 1.12, wrongWay:'Тягни кутовий маркер назовні, від середини картинки.' },
+    { t:'Зроби картинку вужчою', ok:SIDE_W, test:(w)=>w <= W0 * .85, wrongWay:'Тягни бічний маркер до середини картинки.' },
+    { t:'Нахили картинку', ok:['rot'], test:(w, h, a)=>Math.abs(a) >= 8, wrongWay:'Тягни круглий маркер убік — ліворуч чи праворуч.' },
+    { t:'Зроби картинку нижчою', ok:SIDE_H, test:(w, h)=>h <= H0 * .85, wrongWay:'Тягни маркер зверху чи знизу до середини картинки.' },
+    { t:'Зменш картинку, щоб вона не сплющилась', ok:CORNER, test:(w)=>w <= W0 * .85, wrongWay:'Тягни кутовий маркер до середини картинки.' }
+  ];
+  const WHAT = h=>CORNER.includes(h) ? 'Кутовий маркер змінює ширину й висоту разом.'
+    : SIDE_W.includes(h) ? 'Цей маркер змінює лише ширину — картинка сплющується.'
+    : SIDE_H.includes(h) ? 'Цей маркер змінює лише висоту — картинка сплющується.' : 'Круглий маркер обертає зображення.';
+  const $ = id=>document.getElementById(id);
+  const ex = $('mkEx'), fb = $('mkFb'), stage = box.parentElement;
+  const hit = trackTask(ex, ROUNDS.length, ROUNDS.length + 2);
+  let r = 0, busy = false;
+  const set = (w, h, a)=>{ box.style.setProperty('--w', w + 'px'); box.style.setProperty('--h', h + 'px'); box.style.setProperty('--r', a + 'deg'); };
+  const reset = ()=>{ box.classList.remove('live'); ['--w', '--h', '--r'].forEach(p=>box.style.removeProperty(p)); };
+  const show = ()=>{
+    if(r >= ROUNDS.length){ $('mkNum').textContent = '🎉'; $('mkTask').textContent = 'Ти знаєш усі маркери!'; return; }
+    $('mkNum').textContent = `Завдання ${r + 1} з ${ROUNDS.length}`;
+    $('mkTask').textContent = ROUNDS[r].t + '.';
+  };
+  box.addEventListener('pointerdown', e=>{
+    const hd = e.target.closest('.hd');
+    if(!hd || busy || r >= ROUNDS.length) return;
+    e.preventDefault();
+    const k = hd.dataset.h, R = ROUNDS[r];
+    const x0 = e.clientX, y0 = e.clientY;
+    const br = box.getBoundingClientRect(), cx = br.left + br.width / 2, cy = br.top + br.height / 2;
+    const maxW = stage.clientWidth - 30, maxH = stage.clientHeight - 50;
+    let w = W0, h = H0, a = 0, moved = false;
+    box.classList.add('live');
+    const move = ev=>{
+      const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if(Math.hypot(dx, dy) > 4) moved = true;
+      if(!moved) return;
+      // картинка стоїть посередині, тож розмір змінюється в обидва боки
+      if(k === 'rot') a = Math.round(Math.atan2(ev.clientX - cx, cy - ev.clientY) * 180 / Math.PI);
+      else if(CORNER.includes(k)){
+        const sx = k.includes('e') ? 1 : -1, sy = k.includes('s') ? 1 : -1;
+        w = W0 + (2 * sx * dx + 2 * sy * dy / RATIO) / 2;
+        w = Math.max(60, Math.min(maxW, maxH / RATIO, w)); h = w * RATIO;
+      }
+      else if(SIDE_W.includes(k)) w = Math.max(40, Math.min(maxW, W0 + 2 * (k === 'e' ? dx : -dx)));
+      else h = Math.max(30, Math.min(maxH, H0 + 2 * (k === 's' ? dy : -dy)));
+      set(w, h, a);
+    };
+    const up = ()=>{
+      document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up);
+      if(!moved){ reset(); fb.textContent = '🙂 Маркер треба потягнути: натисни на нього й веди, не відпускаючи кнопку миші.'; return; }
+      if(!R.ok.includes(k)){
+        flash(hd); fb.textContent = '🤔 ' + WHAT(k);
+        busy = true; setTimeout(()=>{ reset(); busy = false; }, 700);
+        return;
+      }
+      if(!R.test(w, h, a)){
+        fb.textContent = '🤔 Маркер правильний! ' + R.wrongWay;
+        busy = true; setTimeout(()=>{ reset(); busy = false; }, 700);
+        return;
+      }
+      busy = true; addNeurons(1); hit();
+      hd.classList.add('good');
+      fb.textContent = '✓ ' + WHAT(k);
+      setTimeout(()=>{ reset(); }, 1300);
+      setTimeout(()=>{
+        hd.classList.remove('good'); busy = false; r++;
+        if(r === ROUNDS.length){ addNeurons(2); fb.textContent = '🎉 Чудово! Маркери тебе слухаються.'; } else fb.textContent = '';
+        show();
+      }, 2100);
+    };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  });
+  show();
+})();
+
+/* ---------- КРОК 3: РОЗТАШУВАННЯ ВІДНОСНО ТЕКСТУ ---------- */
+(function(){
+  document.getElementById('wrapCards').innerHTML = WRAPS.map(w=>`<figure>${wrapPic(w.k)}<figcaption><b>${wrapIco(w.k)}${w.name}</b>${w.d}</figcaption></figure>`).join('');
+
+  const $ = id=>document.getElementById(id);
+  const ex = $('wxEx'), page = $('wxPage'), fb = $('wxFb');
+  page.innerHTML = `<p class="h txt">Наш сніговик</p>
+    <p class="txt" id="wxP"><span class="wimg inline" id="wxImg">${art('land', { fit:'none' })}</span>Спершу скачали три снігові кулі: велику, середню й маленьку. Замість носа — морквина, замість очей — вуглинки, а на голову — старе відро. Тарас віддав свій шарф, і сніговик став найкращим на подвір'ї. Увечері ми фотографували його з ліхтариком.</p>
+    <div class="wrapbar" id="wxBar"></div>`;
+  const img = $('wxImg'), bar = $('wxBar'), P = $('wxP');
+  let mode = 'inline';
+  // перший зразок — не «У тексті», бо так уже є
+  let order = shuffle(WRAPS.map(w=>w.k));
+  while(order[0] === 'inline') order = shuffle(order);
+  const hit = trackTask(ex, order.length, order.length + 2);
+  let r = 0, busy = false;
+
+  const place = ()=>{
+    img.className = 'wimg ' + mode;
+    // зображення з обтіканням чи розривом стоїть перед абзацом-текстом, «у тексті» — всередині рядка
+    if(mode === 'inline' || mode === 'wrap') P.insertBefore(img, P.firstChild);
+    else page.insertBefore(img, P);
+    bar.innerHTML = wrapBarHTML(mode);
+    requestAnimationFrame(()=>{
+      const ir = img.getBoundingClientRect(), pr = page.getBoundingClientRect();
+      const left = Math.max(4, Math.min(ir.left - pr.left, pr.width - bar.offsetWidth - 4));
+      bar.style.left = left + 'px';
+      bar.style.top = Math.min(ir.bottom - pr.top + 6, pr.height - bar.offsetHeight - 6) + 'px';
+    });
+  };
+  const show = ()=>{
+    if(r >= order.length){ $('wxNum').textContent = '🎉'; $('wxTask').textContent = 'Усі п\'ять способів підкорено!'; $('wxTarget').innerHTML = wrapPic(mode); return; }
+    $('wxNum').textContent = `Зразок ${r + 1} з ${order.length}`;
+    $('wxTarget').innerHTML = wrapPic(order[r]);
+  };
+  bar.addEventListener('click', e=>{
+    const b = e.target.closest('[data-w]');
+    if(!b || busy || r >= order.length) return;
+    const k = b.dataset.w;
+    if(k === mode) return;
+    mode = k; place();
+    const btn = bar.querySelector(`[data-w="${k}"]`);
+    if(k !== order[r]){ flash(btn); fb.textContent = `🤔 Це «${WNAME[k]}» — порівняй зі зразком.`; return; }
+    busy = true; addNeurons(1); hit();
+    fb.textContent = `✓ «${WNAME[k]}».`;
+    setTimeout(()=>{
+      busy = false; r++;
+      if(r === order.length){ addNeurons(2); fb.textContent = '🎉 Чудово! Тепер ти керуєш текстом довкола зображення.'; } else fb.textContent = '';
+      show();
+    }, 1100);
+  });
+  window.addEventListener('resize', place);
+  place(); show();
+})();
+
+/* ---------- КРОК 4: ПАРАМЕТРИ ЗОБРАЖЕННЯ ---------- */
+(function(){
+  const sec = (name, open = '', body = '')=>`<div class="op-sec${open ? ' open' : ''}"><div>${name}<span class="ms">expand_more</span></div>${body}</div>`;
+  const sl = (name, v)=>`<div class="op-row"><span>${name}</span><span class="op-slider" style="--v:${v}%"></span><span>${v} %</span></div>`;
+  document.getElementById('optPanel').innerHTML = `<div class="op-head">Параметри зображення<span class="ms">close</span></div>`
+    + sec('Розмір і обертання') + sec('Обтікання текстом') + sec('Положення') + sec('Перефарбування')
+    + sec('Коригування', true, sl('Прозорість', 0) + sl('Яскравість', 50) + sl('Контрастність', 50));
+
+  const im = (style = '', opts)=>`<div class="im" style="${style}">${art('land', opts)}</div>`;
+  const lines = '<div class="lines">' + '<i></i>'.repeat(6) + '</div>';
+  const ph = (cap, inner, cls = '')=>`<div class="ph ${cls}"><span class="cap">${cap}</span>${inner}</div>`;
+  const ba = (before, after, cls = '')=>`<div class="ba">${ph('Було', before, cls)}${ms('arrow_forward')}${ph('Стало', after, cls)}</div>`;
+  const O = [['opacity', 'Прозорість'], ['brightness_6', 'Яскравість'], ['contrast', 'Контрастність'], ['palette', 'Перефарбування'], ['crop', 'Обрізання'], ['rotate_right', 'Обертання']]
+    .map(([i, n])=>`<span class="opt-ico">${ms(i)}</span>${n}`);
+  const I = { op:0, br:1, ct:2, rc:3, crop:4, rot:5 };
+  makeClassify('optList', [
+    { pre:ba(im() + lines, im('opacity:.3') + lines, 'behind'), text:'Зображення стоїть за текстом. Що змінили?', correct:I.op, why:'Зображення стало прозорим — тепер текст на ньому добре видно.' },
+    { pre:ba(im(), im('filter:brightness(.55)')), text:'Що змінили?', correct:I.br, why:'Зображення стало темнішим — зменшили яскравість.' },
+    { pre:ba(im(), im('filter:grayscale(1)')), text:'Що змінили?', correct:I.rc, why:'Кольори зникли — зображення перефарбували в сірі відтінки.' },
+    { pre:ba(im(), `<div class="im" style="width:60px; height:66px">${art('land', { vb:'12 22 70 78', fit:'none' })}</div>`), text:'Що змінили?', correct:I.crop, why:'Лишилося тільки дерево — краї обрізали.' },
+    { pre:ba(im(), im('filter:contrast(2.1) saturate(1.3)')), text:'Що змінили?', correct:I.ct, why:'Світле стало світлішим, а темне — темнішим: це контрастність.' },
+    { pre:ba(im(), im('transform:rotate(90deg) scale(.66)')), text:'Що змінили?', correct:I.rot, why:'Зображення повернули на 90°.' }
+  ], O);
+})();
+
+/* ---------- КРОК 5: МАЛЮЄМО В ДОКУМЕНТІ ---------- */
+document.getElementById('dwWin').innerHTML = `
+  <div class="dw-head"><span class="t">Малюнок</span><span class="s">Усі зміни збережено</span><span class="dw-save">Зберегти та закрити</span></div>
+  <div class="dw-tools">${ms('undo')}${ms('redo')}${ms('zoom_in')}<span class="sep"></span>${ms('arrow_selector_tool')}<b class="nb">1</b>${ms('timeline')}<b class="nb">2</b>${ms('category')}<b class="nb">3</b>${ms('text_fields')}<b class="nb">4</b>${ms('image')}</div>
+  <div class="dw-canvas"><svg viewBox="0 0 260 150">
+    <path d="M70 18 l13 27 30 4 -22 21 6 30 -27 -15 -27 15 6 -30 -22 -21 30 -4z" fill="#FFC93C" stroke="#E8A33D" stroke-width="3"/>
+    <path d="M128 76 C150 40 182 40 196 62" stroke="#6741D9" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M196 62 l-12 -2 m12 2 l-2 -12" stroke="#6741D9" stroke-width="4" stroke-linecap="round"/>
+    <rect x="132" y="84" width="124" height="40" rx="8" fill="#EEEAFD" stroke="#6741D9" stroke-width="2"/>
+    <text x="194" y="109" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="700" fill="#4C2FA8">Ура, канікули!</text>
+  </svg></div>`;
+makeSequence('drawDone', 'drawQ', 'drawOpts', 'drawFb', [
+  'Поставити курсор туди, де має бути малюнок',
+  'Відкрити меню «Вставлення»',
+  'Обрати «Малюнок → + Створити»',
+  'Намалювати фігури, лінії й написи',
+  'Натиснути «Зберегти та закрити»'
+], 'Малюнок з\'явився в документі. Змінити його можна кнопкою «Редагувати».');
+
+/* ---------- КРОК 6: ЕМУЛЯТОР «ЗИМОВА ЛИСТІВКА» ---------- */
+(function(){
+  const TASKS = [
+    { k:'insert', t:'Встав сніговика: Вставлення → Зображення → Пошук в Інтернеті.' },
+    { k:'wrap', t:'Клацни сніговика й обери на панелі під ним «Обтікання текстом».' },
+    { k:'move', t:'Перетягни сніговика до правого краю — хай текст огинає його зліва.' },
+    { k:'size', t:'Зменш сніговика: потягни кутовий маркер до середини зображення.' },
+    { k:'rot', t:'Нахили сніговика трохи вбік круглим маркером угорі.' }
+  ];
+  const $ = id=>document.getElementById(id);
+  const ex = $('emEx'), page = $('emPage'), drop = $('emDrop'), side = $('emSide'), bar = $('emBar'), fb = $('emFb');
+  const hit = trackTask(ex, TASKS.length, TASKS.length + 2);
+  const W0 = 110, RATIO = 1.3, CORNER = ['nw', 'ne', 'se', 'sw'];
+  const S = { mode:'inline', right:false, w:W0, h:W0 * RATIO, rot:0, sel:false };
+  let i = 0, busy = false, img = null, pick = null;
+  const T = ()=>TASKS[i] ? TASKS[i].k : '';
+  const tell = (msg, el)=>{ if(el) flash(el); fb.textContent = msg; };
+
+  const show = ()=>{
+    if(i >= TASKS.length){ $('emNum').textContent = '🎉'; $('emTask').textContent = 'Листівка готова!'; return; }
+    $('emNum').textContent = `Завдання ${i + 1} з ${TASKS.length}`;
+    $('emTask').textContent = TASKS[i].t;
+  };
+  const done = ()=>{
+    busy = true; addNeurons(1); hit();
+    fb.textContent = '✓ Готово!';
+    if(img) img.classList.add('good');
+    setTimeout(()=>{
+      if(img) img.classList.remove('good');
+      busy = false; i++;
+      if(i === TASKS.length){ addNeurons(2); fb.textContent = '🎉 Чудова листівка! Сніговик стоїть саме там, де треба.'; } else fb.textContent = '';
+      show(); layout();
+    }, 1000);
+  };
+
+  /* Меню «Вставлення» */
+  const SUB = [['pc', ms('upload'), 'Завантажити з комп\'ютера'], ['web', ms('search'), 'Пошук в Інтернеті'], ['drive', DRIVE, 'Диск'], ['photos', ms('photo_library'), 'Фотографії'], ['url', ms('link'), 'За URL-адресою'], ['cam', ms('photo_camera'), 'Камера']];
+  drop.innerHTML = `<div class="gmenu main">
+      <button type="button" class="gm-item" data-m="image">${ms('image')}Зображення<span class="arr ms">arrow_right</span></button>
+      <button type="button" class="gm-item" data-m="x">${ms('table')}Таблиця<span class="arr ms">arrow_right</span></button>
+      <button type="button" class="gm-item" data-m="x">${ms('draw')}Малюнок<span class="arr ms">arrow_right</span></button>
+      <button type="button" class="gm-item" data-m="x">${ms('insert_chart')}Діаграма<span class="arr ms">arrow_right</span></button>
+      <button type="button" class="gm-item" data-m="x">${ms('horizontal_rule')}Горизонтальна лінія</button>
+    </div><div class="gmenu sub" id="emSub" hidden>${SUB.map(([k, ico, n])=>`<button type="button" class="gm-item" data-s="${k}">${ico}${n}</button>`).join('')}</div>`;
+  const sub = $('emSub');
+  const closeMenu = ()=>{ drop.hidden = true; sub.hidden = true; $('emInsert').classList.remove('on'); drop.querySelector('[data-m="image"]').classList.remove('hl'); };
+  $('emInsert').addEventListener('click', e=>{
+    e.stopPropagation();
+    if(!drop.hidden) return closeMenu();
+    drop.hidden = false; $('emInsert').classList.add('on');
+  });
+  drop.addEventListener('click', e=>{
+    e.stopPropagation();
+    const m = e.target.closest('[data-m]'), s = e.target.closest('[data-s]');
+    if(m){
+      if(m.dataset.m === 'image'){ sub.hidden = false; m.classList.add('hl'); }
+      else tell('🤔 Потрібен пункт «Зображення».', m);
+      return;
+    }
+    if(!s || busy) return;
+    if(T() !== 'insert'){ closeMenu(); return tell('🙂 Сніговик уже в документі.'); }
+    if(s.dataset.s !== 'web') return tell('🤔 Сніговика на комп\'ютері немає — пошукай його в Інтернеті.', s);
+    closeMenu(); openSide();
+  });
+  document.addEventListener('click', e=>{ if(!drop.hidden && !drop.contains(e.target)) closeMenu(); });
+
+  /* Панель пошуку */
+  const PICS = shuffle(['snowman', 'tree', 'flake', 'sled', 'mitten', 'forest']);
+  const openSide = ()=>{
+    pick = null;
+    side.innerHTML = `<div class="es-head">Пошук зображень у Google<span class="ms" data-close style="cursor:pointer">close</span></div>
+      <div class="es-search"><span class="ms">search</span>зима</div>
+      <div class="es-grid">${PICS.map(k=>`<div class="es-tile" data-pic="${k}">${art(k)}</div>`).join('')}</div>
+      <div class="es-foot"><button type="button" class="es-ins" disabled>Вставити</button></div>`;
+    side.hidden = false;
+    fb.textContent = 'Обери сніговика й натисни «Вставити».';
+  };
+  side.addEventListener('click', e=>{
+    if(e.target.closest('[data-close]')){ side.hidden = true; return; }
+    const t = e.target.closest('[data-pic]');
+    if(t){ side.querySelectorAll('.es-tile').forEach(x=>x.classList.toggle('on', x === t)); pick = t.dataset.pic; side.querySelector('.es-ins').disabled = false; return; }
+    const ins = e.target.closest('.es-ins');
+    if(!ins || ins.disabled || busy) return;
+    if(pick !== 'snowman') return tell('🤔 Це не сніговик 🙂 Обери іншу картинку.', side.querySelector('.es-tile.on'));
+    side.hidden = true; insertImg(); done();
+  });
+
+  /* Зображення */
+  const insertImg = ()=>{
+    $('emCur').remove();
+    img = document.createElement('span');
+    img.className = 'em-img';
+    img.innerHTML = art('snowman') + handlesHTML();
+    $('emP1').insertBefore(img, $('emP1').firstChild);
+    bindImg(); layout();
+  };
+  const layout = ()=>{
+    if(!img) return;
+    img.className = 'em-img' + (S.mode === 'wrap' ? ' wrap' : '') + (S.mode === 'wrap' && S.right ? ' right' : '') + (S.sel ? ' sel' : '');
+    img.style.width = S.w + 'px'; img.style.height = S.h + 'px';
+    img.style.transform = S.rot ? `rotate(${S.rot}deg)` : '';
+    bar.hidden = !S.sel;
+    if(S.sel){
+      bar.innerHTML = wrapBarHTML(S.mode);
+      const ir = img.getBoundingClientRect(), pr = page.parentElement.getBoundingClientRect();
+      bar.style.left = Math.max(4, Math.min(ir.left - pr.left, pr.width - bar.offsetWidth - 4)) + 'px';
+      bar.style.top = (ir.bottom - pr.top + 8) + 'px';
+    }
+  };
+  window.addEventListener('resize', layout);
+  page.addEventListener('pointerdown', e=>{ if(img && S.sel && !img.contains(e.target)){ S.sel = false; layout(); } });
+
+  bar.addEventListener('click', e=>{
+    const b = e.target.closest('[data-w]');
+    if(!b || busy) return;
+    const k = b.dataset.w;
+    if(T() === 'wrap'){
+      if(k !== 'wrap') return tell(`🤔 Це «${WNAME[k]}». Потрібно, щоб текст огинав сніговика збоку.`, b);
+      S.mode = 'wrap'; layout(); done(); return;
+    }
+    if(k !== S.mode) fb.textContent = '🙂 «Обтікання текстом» уже обрано — залиш так.';
+  });
+
+  const bindImg = ()=>{
+    img.addEventListener('pointerdown', e=>{
+      if(busy || i >= TASKS.length) return;
+      e.preventDefault();
+      const h = e.target.closest('.hd');
+      if(!S.sel){ S.sel = true; layout(); if(!h) return; }
+      if(h) startHandle(e, h.dataset.h);
+      else startMove(e);
+    });
+  };
+  const track = (e, onMove, onUp)=>{
+    const move = ev=>onMove(ev);
+    const up = ev=>{ document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); onUp(ev); };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+  };
+
+  // Переміщення: лише з обтіканням; відпустили — сніговик стає ближче до лівого чи правого краю
+  const startMove = e=>{
+    const x0 = e.clientX, y0 = e.clientY;
+    let moved = false;
+    track(e, ev=>{
+      const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if(!moved && Math.hypot(dx, dy) < 6) return;
+      moved = true;
+      if(S.mode !== 'wrap') return;
+      bar.hidden = true;
+      img.style.transform = `translate(${dx}px, ${dy}px)` + (S.rot ? ` rotate(${S.rot}deg)` : '');
+    }, ev=>{
+      if(!moved) return;
+      if(S.mode !== 'wrap'){ fb.textContent = '🙂 «У тексті» зображення стоїть у рядку, як літера, — так його не перетягнеш. Спершу виконай поточне завдання.'; return; }
+      const r = img.getBoundingClientRect(), p = page.getBoundingClientRect();
+      S.right = (r.left + r.width / 2) > (p.left + p.width / 2);
+      layout();
+      if(T() === 'move'){ if(S.right) done(); else fb.textContent = '🤔 Сніговик досі ліворуч. Тягни його далі, за середину сторінки.'; }
+    });
+  };
+
+  // Маркери: кутові — пропорційно, бічні — сплющують (і повертаються назад), круглий — обертає
+  const startHandle = (e, k)=>{
+    const need = k === 'rot' ? 'rot' : 'size';
+    if(TASKS.findIndex(t=>t.k === need) > i){ fb.textContent = '🙂 До цього ще дійдемо — спершу виконай поточне завдання.'; return; }
+    const x0 = e.clientX, y0 = e.clientY, w0 = S.w, h0 = S.h, rot0 = S.rot;
+    const r = img.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let changed = false;
+    bar.hidden = true;
+    track(e, ev=>{
+      const dx = ev.clientX - x0, dy = ev.clientY - y0;
+      if(Math.hypot(dx, dy) > 3) changed = true;
+      if(k === 'rot'){ S.rot = Math.round(Math.atan2(ev.clientX - cx, cy - ev.clientY) * 180 / Math.PI); }
+      else if(CORNER.includes(k)){
+        const sx = k.includes('e') ? 1 : -1, sy = k.includes('s') ? 1 : -1;
+        const d = (sx * dx + sy * dy / RATIO) / 2;
+        S.w = Math.max(40, Math.min(240, w0 + d)); S.h = S.w * RATIO;
+      }
+      else if(k === 'e' || k === 'w'){ S.w = Math.max(30, Math.min(260, w0 + (k === 'e' ? dx : -dx))); }
+      else { S.h = Math.max(30, Math.min(300, h0 + (k === 's' ? dy : -dy))); }
+      layout(); bar.hidden = true;
+    }, ()=>{
+      layout();
+      if(!changed) return;
+      if(k === 'rot'){
+        if(T() !== 'rot') return;
+        const a = Math.abs(S.rot);
+        if(a >= 8 && a <= 60) return done();
+        if(a < 8) return void (fb.textContent = '🤔 Майже непомітно. Нахили ще трохи.');
+        flash(img); fb.textContent = '🤔 Забагато — сніговик ось-ось упаде! Поверни менше.';
+        return;
+      }
+      if(!CORNER.includes(k)){
+        flash(img);
+        fb.textContent = '🤔 Сніговик сплющився! Бічний маркер змінює лише один розмір. Бери кутовий.';
+        setTimeout(()=>{ S.w = w0; S.h = h0; layout(); }, 700);
+        return;
+      }
+      if(T() !== 'size') return;
+      if(S.w <= W0 * .8) return done();
+      fb.textContent = S.w > W0 ? '🤔 Сніговик став більшим. Тягни кутовий маркер до середини зображення.' : '🤔 Ще трохи менше.';
+    });
+  };
+
+  show();
+})();
+
+/* ---------- ФІНАЛЬНИЙ ТЕСТ ---------- */
+makeFinalQuiz('finalQuiz', [
+  { q:'Як додати зображення в Google Документ?', opts:['Вставлення → Зображення', 'Формат → Абзац', 'Файл → Нова вкладка'], correct:0 },
+  { q:'Фото лежить на флешці, вставленій у комп\'ютер. Який спосіб обрати?', opts:['Камера', 'Завантажити з комп\'ютера', 'За URL-адресою'], correct:1 },
+  { q:'Як збільшити зображення так, щоб воно не сплющилось?', opts:['Потягнути бічний маркер', 'Потягнути кутовий маркер', 'Потягнути круглий маркер угорі'], correct:1 },
+  { q:'Текст має бути збоку від фото, а не лише над і під ним. Що обрати?', opts:['Обтікання текстом', 'Розрив тексту', 'Перед текстом'], correct:0 },
+  { q:'Картинка має стати блідим фоном, на якому добре видно текст. Що зробити?', opts:['Обрати «Перед текстом» і обрізати', 'Обрати «За текстом» і збільшити прозорість', 'Обрати «У тексті» й повернути'], correct:1 },
+  { q:'Що робить «Обрізати зображення»?', opts:['Прибирає зайві краї зображення', 'Робить зображення чорно-білим', 'Видаляє зображення з документа'], correct:0 },
+  { q:'Як намалювати власну схему просто в документі?', opts:['Вставлення → Зображення → Камера', 'Вставлення → Малюнок → + Створити', 'Параметри зображення → Перефарбування'], correct:1 }
+], {summary:'Тепер ти вмієш вставляти зображення, змінювати їхній розмір і вигляд та розташовувати їх серед тексту.'});
+</script>
+
+</body>
+</html>
