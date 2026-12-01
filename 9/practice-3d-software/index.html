@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Сходинки в Tinkercad — 3D-моделі</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#5B3FD1,#12A39A); --accent:#5B3FD1; --accent-dark:#3C2896; --accent-soft:#EEEAFB; --bg:#F6F5FC; --line:#E2DEF3; --hl:#F2643D; }
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:18px; line-height:1; display:inline-block; vertical-align:middle; white-space:nowrap; direction:ltr; font-feature-settings:'liga'; overflow:hidden; width:1em;}
+  .h1-ico{height:1.3em; width:auto; vertical-align:-.2em; margin-right:.15em;}
+  .v3d{display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none;}
+  .v3d.grab{cursor:grab; touch-action:none;}
+
+  /* Що має вийти */
+  .result{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:center; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-l); padding:12px 18px;}
+  @media (max-width:600px){ .result{grid-template-columns:1fr;} }
+  .result ul{margin:0; padding-left:20px; font-size:15px;}
+
+  /* Клавіші */
+  .key{display:inline-block; min-width:22px; text-align:center; font:600 13px 'Roboto',sans-serif; color:#1F2937; background:#fff; border:1px solid #B9C1CF; border-bottom-width:3px; border-radius:5px; padding:1px 6px; margin:0 1px; white-space:nowrap;}
+  .keys{display:flex; flex-wrap:wrap; gap:8px 18px; margin:8px 0;}
+  .keys > div{display:flex; align-items:center; gap:6px; font-size:14.5px;}
+  .keys .ax{font:800 14px 'Baloo 2',sans-serif;}
+
+  /* Підсвітка того, що треба натиснути: рамка + курсор */
+  .hl{outline:2.5px solid var(--hl); outline-offset:2px; border-radius:6px; position:relative; z-index:2; animation:hlp 1.6s ease-in-out infinite;}
+  .hl::after{content:''; position:absolute; right:-9px; bottom:-15px; width:18px; height:22px; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 22'%3E%3Cpath d='M2 1v17l4.5-4 3 7 3-1.3-3-6.8H16z' fill='white' stroke='black' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;}
+  @keyframes hlp{50%{outline-color:rgba(242,100,61,.3);}}
+
+  /* Вікно редактора Tinkercad */
+  .tcw{border:1px solid #CBD3E1; border-radius:10px; overflow:hidden; background:#fff; font-family:'Roboto',sans-serif; font-size:12.5px; color:#1F2937; margin:10px 0 6px; box-shadow:0 2px 10px rgba(20,40,90,.06);}
+  .tcw-top{display:flex; align-items:center; gap:10px; height:42px; padding:0 10px; border-bottom:1px solid #E3E8F0;}
+  .tc-logo{display:grid; grid-template-columns:repeat(3,8px); gap:1.5px; flex-shrink:0;}
+  .tc-logo i{width:8px; height:8px; border-radius:1.5px; background:#1477D1;}
+  .tc-logo i:nth-child(3n+2){background:#F2643D;} .tc-logo i:nth-child(4n){background:#2FA84F;} .tc-logo i:nth-child(5){background:#F4C542;}
+  .tcw-name{font-size:14px; padding:3px 6px; border-radius:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tcw-act{margin-left:auto; display:flex; gap:6px; align-items:center;}
+  .tb{border:1px solid #CBD3E1; border-radius:4px; padding:3px 10px; background:#fff; font-size:12px; white-space:nowrap; color:#1F2937;}
+  .tb.pri{background:#1477D1; color:#fff; border-color:#1477D1;}
+  @media (max-width:560px){ .tcw-act .tb:not(.pri){display:none;} }
+  .tcw-tools{display:flex; align-items:center; gap:2px; height:34px; padding:0 8px; border-bottom:1px solid #E3E8F0;}
+  .ti{min-width:28px; height:26px; display:flex; align-items:center; justify-content:center; gap:4px; border-radius:4px; color:#3F4B5E; padding:0 3px;}
+  .grow{flex:1;}
+  .tcw-main{display:grid; grid-template-columns:46px 1fr 150px;}
+  @media (max-width:600px){ .tcw-main{grid-template-columns:40px 1fr 100px;} }
+  .tcw-left{display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 0;}
+  .vcube{width:36px; height:36px;}
+  .rb{width:24px; height:24px; border-radius:50%; border:1px solid #CBD3E1; display:flex; align-items:center; justify-content:center; background:#fff; color:#3F4B5E;}
+  .rb .ms{font-size:15px;}
+  .tcw-scene{position:relative; min-height:200px;}
+  .tcw-snap{position:absolute; right:8px; bottom:6px; font-size:11px; color:#5B6578; background:rgba(255,255,255,.85); border-radius:4px; padding:1px 5px;}
+  .tcw-right{border-left:1px solid #E3E8F0; padding:8px;}
+  .tcw-sel{border:1px solid #CBD3E1; border-radius:4px; padding:3px 6px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;}
+  .shp{display:grid; grid-template-columns:1fr 1fr; gap:4px;}
+  .shp div{text-align:center; font-size:10.5px; border-radius:6px; padding:2px 0 3px; color:#3F4B5E;}
+  .shp svg{width:100%; height:auto; display:block;}
+  /* Панель фігури (інспектор) */
+  .insp{position:absolute; top:8px; right:8px; width:156px; background:#fff; border:1px solid #CBD3E1; border-radius:6px; box-shadow:0 4px 14px rgba(0,0,0,.14); padding:6px 8px 8px; z-index:2;}
+  .insp-h{display:flex; justify-content:space-between; align-items:center; font-weight:500; margin-bottom:6px;}
+  .insp-h .ms{font-size:15px; color:#5B6578;}
+  .insp-row{display:flex; gap:6px;}
+  .insp-b{flex:1; border:1px solid #CBD3E1; border-radius:4px; padding:4px 2px; display:flex; align-items:center; gap:5px; justify-content:center; font-size:12px;}
+  .sw{width:14px; height:14px; border-radius:3px; border:1px solid rgba(0,0,0,.2);}
+  .sw.hole{background:repeating-linear-gradient(45deg,#C3C8D2 0 3px,#fff 3px 5px);}
+  .pal{display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin-top:7px;}
+  .pal i{aspect-ratio:1; border-radius:3px; border:1px solid rgba(0,0,0,.12);}
+  /* Поле введення розміру на сцені */
+  .dimin{position:absolute; z-index:3; font:500 12px 'Roboto',sans-serif; background:#fff; border:1.5px solid #1477D1; box-shadow:0 0 0 3px #D6E8FB; border-radius:3px; padding:1px 6px;}
+  .dimin::after{content:'|'; color:#1477D1; animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+</style>
+</head>
+<body data-hud="9 клас · Практична · Сходинки в Tinkercad">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 9 клас · 3D-моделі</div>
+    <h1><svg class="h1-ico" id="h1Ico" viewBox="0 0 100 100" aria-hidden="true"></svg> Сходинки в Tinkercad</h1>
+    <p>Зроби одну сходинку точного розміру, а решту Tinkercad «добудує» сам за допомогою копіювання з повтором.</p>
+    <div class="meta"><span>⏱ 20 хв</span><span>🧊 Tinkercad (tinkercad.com)</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="result">
+      <div id="resultView"></div>
+      <ul>
+        <li><b>5 сходинок</b> з однакових брусків.</li>
+        <li>Кожен брусок — <b>60 × 20 × 10 мм</b>.</li>
+        <li>Кожна наступна сходинка — на 20 мм далі й на 10 мм вище.</li>
+        <li>Сходинки згруповано в один об'єкт і розфарбовано.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи нову модель</h3>
+        <ol>
+          <li>Відкрий <b>tinkercad.com</b> і увійди шкільним акаунтом — так само, як минулого разу.</li>
+          <li><span class="menu">Create → 3D Design</span>.</li>
+          <li>Клацни випадкову назву вгорі ліворуч і напиши: <b>Сходинки — Прізвище</b>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Зроби першу сходинку</h3>
+        <ol>
+          <li>Перетягни <b>Box</b> з <span class="menu">Basic Shapes</span> на робочу площину.</li>
+          <li>Наведи мишу на білий квадратик у куті куба — з'являться розміри.</li>
+          <li>Клацни число, введи нове й натисни <span class="key">Enter</span>:
+            <ul>
+              <li>довжина (вздовж X) — <b>60</b>;</li>
+              <li>ширина (вздовж Y) — <b>20</b>;</li>
+              <li>висота (вздовж Z) — <b>10</b>. Її число з'являється біля верхнього квадратика.</li>
+            </ul>
+          </li>
+        </ol>
+        <div class="tcw" id="ed2"></div>
+        <div class="check-val">Перевір себе: брусок довгий і плаский, розміри 60.00, 20.00 і 10.00.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Зроби копію й постав її вище</h3>
+        <ol>
+          <li>Брусок виділено? Натисни <span class="key">Ctrl</span>+<span class="key">D</span> — з'явиться копія на тому самому місці.</li>
+          <li>Не клацаючи деінде, посунь копію клавішами:
+            <div class="keys">
+              <div><span class="key">Shift</span>+<span class="key">↑</span> ×2 <span>— на 20 мм назад (вісь <span class="ax" style="color:#1F9D63">Y</span>)</span></div>
+              <div><span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">↑</span> <span>— на 10 мм вгору (вісь <span class="ax" style="color:#2F6FE0">Z</span>)</span></div>
+            </div>
+          </li>
+        </ol>
+        <div class="tcw" id="ed3"></div>
+        <div class="tip">Стрілка без Shift посуває на 1 мм, з <span class="key">Shift</span> — одразу на 10 мм. <span class="key">Ctrl</span> разом зі стрілкою вгору чи вниз піднімає й опускає фігуру. На Mac замість <span class="key">Ctrl</span> — <span class="key">⌘</span>.</div>
+        <div class="tip">Копія поїхала не туди? <span class="key">Ctrl</span>+<span class="key">Z</span> скасує останню дію.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Добудуй сходинки повтором</h3>
+        <ol>
+          <li>Натисни <span class="key">Ctrl</span>+<span class="key">D</span> ще <b>3 рази</b>.</li>
+        </ol>
+        <p>Tinkercad пам'ятає, куди ти посунув попередню копію, і кожну нову ставить так само: на 20 мм далі й на 10 мм вище. Це називається <b>Duplicate and repeat</b> — копіювання з повтором.</p>
+        <div class="tcw" id="ed4"></div>
+        <div class="check-val">Перевір себе: 5 однакових сходинок, кожна на сходинку вище за попередню.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Розфарбуй</h3>
+        <ol>
+          <li>Клацни сходинку — з'явиться панель фігури <span class="menu">Shape</span>.</li>
+          <li>Клацни квадратик кольору біля <span class="menu">Solid</span> і обери колір.</li>
+          <li>Розфарбуй усі сходинки: можна однаково, можна через одну, можна веселкою.</li>
+        </ol>
+        <div class="tcw" id="ed5"></div>
+        <div class="tip">Щоб розфарбувати всі разом, спершу виділи їх усі: <span class="key">Ctrl</span>+<span class="key">A</span>.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">6</div>
+      <div>
+        <h3>Згрупуй у одну модель</h3>
+        <ol>
+          <li>Виділи всі сходинки: <span class="key">Ctrl</span>+<span class="key">A</span>.</li>
+          <li><span class="menu">Group</span> на панелі інструментів (або <span class="key">Ctrl</span>+<span class="key">G</span>).</li>
+        </ol>
+        <div class="tcw" id="ed6"></div>
+        <div class="tip">Після групування сходинки рухаються й змінюють розмір разом, як одна фігура. Якщо всі стали одного кольору — у панелі <span class="menu">Shape</span> обери <b>Multicolor</b>, щоб повернути свої кольори.</div>
+        <div class="check-val">Перевір себе: розміри всієї групи — 60.00, 100.00 і 50.00.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">7</div>
+      <div>
+        <h3>Роздивися з усіх боків</h3>
+        <ol>
+          <li>Затисни <b>праву кнопку</b> миші й потягни — подивись на сходинки збоку й ззаду.</li>
+          <li>Клацни на ViewCube грань <b>FRONT</b>, потім <b>RIGHT</b>: збоку сходинки мають бути рівною «драбинкою».</li>
+          <li>Кнопка <span class="ms">home</span> поверне звичайний вигляд.</li>
+        </ol>
+        <p>Спробуй тут — потягни сходинки мишею чи пальцем:</p>
+        <div class="tcw" id="ed7"></div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">8</div>
+      <div>
+        <h3>Поділись моделлю з учителем</h3>
+        <ol>
+          <li>Клацни логотип Tinkercad → на картці сходинок <span class="ms">settings</span> → <span class="menu">Properties</span>.</li>
+          <li><span class="menu">Privacy</span> → <b>Shareable</b> → <span class="menu">Save changes</span>.</li>
+          <li>Скопіюй посилання на модель і додай його в завдання Google Classroom: <span class="menu">Додати або створити → Посилання</span> → <span class="menu">Здати</span>.</li>
+        </ol>
+        <div class="tip">Так само, як із будиночком у минулій практичній.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Програми для 3D-моделювання. Види 3D-моделей» · 9 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script src="../../assets/mini3d.js"></script>
+<script>
+/* ---------- Сходинки (1 одиниця = 10 мм; Y Tinkercad — «від нас» = −z рушія) ---------- */
+const RED='#E8433A', GREEN='#2FA84F', YELLOW='#F4C542', BLUE='#3D7FE0', ORANGE='#F29A2E', PURPLE='#8E5BD9';
+const WOOD='#C98B4F', RAINBOW=[RED,ORANGE,YELLOW,GREEN,BLUE];
+// Сходинка i: брусок 6 × 1 × 2, на 2 далі й на 1 вище за попередню; сходи по центру площини
+const stepBox=(i,c)=>box(0, i+0.5, 4-2*i, 6, 1, 2, c);
+function stairs(n, colors){
+  const m=mdl();
+  for(let i=0;i<n;i++) m.add(stepBox(i, Array.isArray(colors)?colors[i%colors.length]:colors));
+  return m;
+}
+const ms=n=>`<span class="ms">${n}</span>`;
+const LOGO='<div class="tc-logo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+const thumbs={
+  Box:()=>{const m=mdl(); m.add(box(0,1,0,2,2,2,RED)); return m;},
+  Cylinder:()=>{const m=mdl(); m.add(prism(ngon(1,24),'y',0,2,ORANGE)); return m;},
+  Sphere:()=>{const m=mdl(); m.add({ball:true,c:[0,1,0],r:1.05,color:BLUE}); return m;},
+  Roof:()=>{const m=mdl(); m.add(prism([[-1,0],[1,0],[0,2]],'z',-1,1,GREEN)); return m;}
+};
+const svgOf=(m,o)=>`<svg viewBox="0 0 ${o.W} ${o.H}">${render3d(m, Object.assign({yaw:0.6,pitch:0.42,mode:'render',oy:1},o))}</svg>`;
+
+/* Вікно редактора. cfg: tool — підсвічена кнопка; shape — підсвічена фігура; insp — панель фігури;
+   scene — {m, marks, yaw, pitch, S, drag}; dim — поле введення розміру {text, left, top} */
+function editor(id, cfg){
+  const el=document.getElementById(id), h=k=>cfg.tool===k?' hl':'';
+  const tools=[['copy','content_copy'],['paste','content_paste'],['dup','library_add'],['del','delete'],['undo','undo'],['redo','redo']]
+    .map(([k,i])=>`<span class="ti${h(k)}">${ms(i)}</span>`).join('');
+  const right=[['align','align_horizontal_center','Align'],['mirror','flip',''],['group','join','Group']]
+    .map(([k,i,t])=>`<span class="ti${h(k)}">${ms(i)}${t?`<span style="font-size:12px">${t}</span>`:''}</span>`).join('');
+  const shapes=Object.keys(thumbs).map(k=>`<div class="${cfg.shape===k?'hl':''}">${svgOf(thumbs[k](),{W:60,H:52,S:11,oy:1.1})}${k}</div>`).join('');
+  let insp='';
+  if(cfg.insp){ const c=cfg.insp;
+    insp=`<div class="insp"><div class="insp-h">${c.title||'Shape'} <span>${ms('lightbulb')} ${ms('lock_open')}</span></div>
+      <div class="insp-row"><div class="insp-b${c.hlSolid?' hl':''}"><span class="sw" style="background:${c.color}"></span>${c.multi?'Multicolor':'Solid'}</div><div class="insp-b"><span class="sw hole"></span>Hole</div></div>
+      ${c.palette?`<div class="pal">${['#E8433A','#F29A2E','#F4C542','#2FA84F','#3D7FE0','#8E5BD9','#EC6AA8','#8B5A2B','#FFFFFF','#9AA3B2','#4B5563','#111827'].map(x=>`<i style="background:${x}"${x===c.pick?' class="hl"':''}></i>`).join('')}</div>`:''}</div>`;
+  }
+  const dim=cfg.dim?`<span class="dimin" style="left:${cfg.dim.left};top:${cfg.dim.top}">${cfg.dim.text}</span>`:'';
+  el.innerHTML=`<div class="tcw-top">${LOGO}<span class="tcw-name">Сходинки — Прізвище</span>
+      <div class="tcw-act">${ms('person_add')}<span class="tb">Import</span><span class="tb">Export</span><span class="tb pri">Send To</span></div></div>
+    <div class="tcw-tools">${tools}<span class="grow"></span>${right}</div>
+    <div class="tcw-main">
+      <div class="tcw-left">
+        <svg class="vcube" viewBox="0 0 40 40"><path d="M20 4l15 8-15 8-15-8z" fill="#EEF2F8" stroke="#8A97AD"/><path d="M5 12l15 8v16L5 28z" fill="#DCE3EE" stroke="#8A97AD"/><path d="M20 20l15-8v16l-15 8z" fill="#C9D3E3" stroke="#8A97AD"/><text x="20" y="14" font-size="5" text-anchor="middle" fill="#5B6578" font-family="Roboto">TOP</text><text x="12" y="27" font-size="4.2" text-anchor="middle" fill="#5B6578" font-family="Roboto" transform="rotate(27 12 27)">FRONT</text><text x="28" y="27" font-size="4.2" text-anchor="middle" fill="#5B6578" font-family="Roboto" transform="rotate(-27 28 27)">RIGHT</text></svg>
+        <span class="rb">${ms('home')}</span><span class="rb">${ms('fit_screen')}</span><span class="rb">${ms('add')}</span><span class="rb">${ms('remove')}</span></div>
+      <div class="tcw-scene">${insp}${dim}<span class="tcw-snap">Snap Grid 1.0 mm ▾</span></div>
+      <div class="tcw-right"><div class="tcw-sel">Basic Shapes ${ms('arrow_drop_down')}</div><div class="shp">${shapes}</div></div>
+    </div>`;
+  const s=cfg.scene||{};
+  viewer(el.querySelector('.tcw-scene'), s.m||mdl(), {W:480,H:300,S:s.S||16,yaw:s.yaw??0.6,pitch:s.pitch??0.5,oy:s.oy??2.2,dy:6,mode:'render',grid:{n:6},marks:s.marks||[],drag:!!s.drag,minP:0.1,maxP:1.4});
+}
+
+/* Ручки виділення бруска чи групи: x0..x1, y0..y1 (висота), z0..z1 */
+const handles=(x0,x1,y0,y1,z0,z1,labels)=>[
+  ...[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([x,z])=>({p:[x,y0,z],kind:'handle'})),
+  {p:[(x0+x1)/2,y1,(z0+z1)/2],kind:'top'}, {p:[(x0+x1)/2,y1+0.8,(z0+z1)/2],kind:'lift'},
+  ...(labels?[{p:[(x0+x1)/2,y0,z1+1.1],kind:'label',text:labels[0]},{p:[x1+1.4,y0,(z0+z1)/2],kind:'label',text:labels[1]},{p:[x1+1.4,y1,z1],kind:'label',text:labels[2]}]:[])
+];
+
+/* ---------- Ілюстрації ---------- */
+document.getElementById('h1Ico').innerHTML=render3d(stairs(5, RAINBOW), {W:100,H:100,S:8.5,yaw:0.7,pitch:0.4,oy:2.5,mode:'render'});
+viewer(document.getElementById('resultView'), stairs(5, RAINBOW), {W:320,H:230,S:17,yaw:0.7,pitch:0.4,oy:2.4,mode:'render',grid:{n:6},drag:false,spin:0.4});
+editor('ed2', {shape:'Box', scene:{m:stairs(1, RED), S:21, oy:0.1, marks:handles(-3,3,0,1,3,5,['60.00','20.00','10.00'])}});
+(function(){ const m=stairs(1, RED); m.add(stepBox(1, RED));
+  editor('ed3', {scene:{m, S:21, oy:1, marks:handles(-3,3,1,2,1,3)}}); })();
+editor('ed4', {tool:'dup', scene:{m:stairs(5, RED), marks:handles(-3,3,4,5,-5,-3)}});
+(function(){ const m=stairs(5, [WOOD,RED,WOOD,RED,WOOD]);
+  editor('ed5', {insp:{color:RED, palette:true, hlSolid:true, pick:RED}, scene:{m, yaw:0.35, marks:handles(-3,3,3,4,-3,-1)}}); })();
+editor('ed6', {tool:'group', insp:{title:'Group', color:'conic-gradient(#E8433A,#F4C542,#2FA84F,#3D7FE0,#E8433A)', multi:true}, scene:{m:stairs(5, RAINBOW), yaw:0.35, marks:handles(-3,3,0,5,-5,5,['60.00','100.00','50.00'])}});
+editor('ed7', {scene:{m:stairs(5, RAINBOW), drag:true}});
+</script>
+</body>
+</html>

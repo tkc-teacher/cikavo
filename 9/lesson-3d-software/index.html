@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Програми для 3D-моделювання. Види 3D-моделей — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  /* Гама «майстерня»: фіолетовий + бірюзовий */
+  :root{
+    --pri:#5B3FD1; --pri-dark:#3C2896; --tea:#12A39A; --tea-dark:#0B7770;
+    --accent:var(--pri); --accent-dark:var(--pri-dark); --accent-soft:#EEEAFB;
+    --label:var(--tea-dark);
+    --bg:#F6F5FC; --ink:#1D1B3A; --ink-soft:#5A5878; --line:#E2DEF3; --surface:#FFFFFF;
+    --note:var(--pri); --note-soft:#EEEAFB; --note-ink:var(--pri-dark);
+    --sun:var(--tea); --sun-soft:#E2F6F4; --sun-ink:var(--tea-dark);
+    --hud-bar:linear-gradient(90deg,var(--pri),var(--tea));
+    --ax:#D63B3B; --ay:#1F9D63; --az:#2F6FE0;
+  }
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:18px; line-height:1; display:inline-block; vertical-align:middle; white-space:nowrap; direction:ltr; font-feature-settings:'liga'; overflow:hidden; width:1em;}
+
+  /* Переглядач 3D-моделей (SVG) */
+  .v3d{display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none;}
+  .v3d.grab{cursor:grab; touch-action:none;}
+  .v3d.grab:active{cursor:grabbing;}
+  .stage{position:relative; background:linear-gradient(180deg,#FFFFFF,#F0EEFA); border:1.5px solid var(--line); border-radius:var(--radius-m); overflow:hidden;}
+  .stage .hint3d{position:absolute; right:10px; bottom:8px; font:700 12.5px 'Baloo 2',sans-serif; color:var(--ink-soft); background:rgba(255,255,255,.85); border-radius:999px; padding:2px 10px; pointer-events:none; transition:opacity .4s;}
+  .stage .hint3d.gone{opacity:0;}
+
+  /* Крок 1: програми */
+  .apps{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px 0 16px;}
+  @media (max-width:760px){ .apps{grid-template-columns:1fr;} }
+  .app{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); overflow:hidden; display:flex; flex-direction:column;}
+  .app .stage{border:0; border-radius:0; border-bottom:1.5px solid var(--line);}
+  .app .txt{padding:10px 14px 14px;}
+  .app h3{margin:0 0 4px; font:700 19px 'Baloo 2',sans-serif; color:var(--pri-dark);}
+  .app p{margin:0 0 8px; font-size:14.5px;}
+  .tags{display:flex; flex-wrap:wrap; gap:5px;}
+  .tag{font:700 12.5px 'Nunito Sans',sans-serif; border-radius:999px; padding:2px 9px; background:var(--accent-soft); color:var(--pri-dark);}
+  .tag.t{background:var(--sun-soft); color:var(--tea-dark);}
+
+  /* Крок 2: осі */
+  .axes-task{display:grid; grid-template-columns:1.35fr 1fr; gap:16px; align-items:start;}
+  @media (max-width:760px){ .axes-task{grid-template-columns:1fr;} }
+  .axes-legend{display:flex; flex-wrap:wrap; gap:6px 14px; margin:10px 0 14px; padding:0; list-style:none;}
+  .axes-legend li{display:flex; align-items:center; gap:7px; font-size:15px;}
+  .axes-legend i{width:26px; height:5px; border-radius:3px; display:inline-block;}
+  .ax-goal{font:700 16px 'Baloo 2',sans-serif; background:var(--sun-soft); color:var(--sun-ink); border-radius:var(--radius-m); padding:8px 14px; margin-bottom:10px;}
+  .ax-goal.ok{background:#E3F5EC; color:#146B44;}
+  .coord{display:grid; grid-template-columns:auto repeat(3,1fr); gap:4px 6px; align-items:center; font:700 15px 'Baloo 2',sans-serif; margin-bottom:12px;}
+  .coord span{text-align:center; border-radius:8px; padding:2px 0; background:#F3F2F9;}
+  .coord .h{background:none; font-size:13px;}
+  .coord .lx{color:var(--ax);} .coord .ly{color:var(--ay);} .coord .lz{color:var(--az);}
+  .coord .hit{background:#E3F5EC; color:#146B44;}
+  .ax-btns{display:grid; grid-template-columns:repeat(3,1fr); gap:6px;}
+  .ax-btn{font:800 16px 'Baloo 2',sans-serif; border:2px solid; border-radius:var(--radius-s); padding:6px 0; cursor:pointer; background:#fff; transition:background .15s;}
+  .ax-btn.x{border-color:var(--ax); color:var(--ax);} .ax-btn.x:hover{background:#FCECEC;}
+  .ax-btn.y{border-color:var(--ay); color:var(--ay);} .ax-btn.y:hover{background:#E6F5EE;}
+  .ax-btn.z{border-color:var(--az); color:var(--az);} .ax-btn.z:hover{background:#E8F0FD;}
+  .ax-btn:disabled{opacity:.4; cursor:default;}
+  .ax-btn.wrong-flash{animation:shakeX .35s ease; background:#FDECEC;}
+  .ax-fb{min-height:22px; font-size:14px; color:#B3261E; margin:8px 0 0;}
+  @keyframes shakeX{25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+
+  /* Крок 3: види моделей */
+  .kinds{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:12px 0 18px;}
+  @media (max-width:760px){ .kinds{grid-template-columns:1fr;} }
+  .kind{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); overflow:hidden;}
+  .kind .stage{border:0; border-radius:0; border-bottom:1.5px solid var(--line);}
+  .kind .txt{padding:10px 14px 14px;}
+  .kind h3{margin:0 0 4px; font:700 18px 'Baloo 2',sans-serif; color:var(--pri-dark);}
+  .kind p{margin:0 0 6px; font-size:14.5px;}
+  .kind .where{font-size:13.5px; color:var(--ink-soft);}
+  .props{display:flex; flex-wrap:wrap; gap:2px 12px; background:#F7F5FE; border-bottom:1.5px solid var(--line); padding:6px 14px; font-size:12.5px; line-height:1.4;}
+  .props b{color:var(--pri-dark);}
+  .sort-buckets{grid-template-columns:repeat(3,1fr);}
+  @media (max-width:640px){ .sort-buckets{grid-template-columns:1fr;} }
+
+  /* Крок 4: вікно Tinkercad */
+  .tcw{border:1px solid #CBD3E1; border-radius:10px; overflow:hidden; background:#fff; font-family:'Roboto',sans-serif; font-size:12.5px; color:#1F2937; margin:10px 0 6px; box-shadow:0 2px 10px rgba(20,40,90,.06);}
+  .tcw-top{display:flex; align-items:center; gap:10px; height:42px; padding:0 10px; border-bottom:1px solid #E3E8F0;}
+  .tc-logo{display:grid; grid-template-columns:repeat(3,8px); gap:1.5px; flex-shrink:0;}
+  .tc-logo i{width:8px; height:8px; border-radius:1.5px; background:#1477D1;}
+  .tc-logo i:nth-child(3n+2){background:#F2643D;} .tc-logo i:nth-child(4n){background:#2FA84F;} .tc-logo i:nth-child(5){background:#F4C542;}
+  .tcw-name{font-size:14px; padding:3px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tcw-act{margin-left:auto; display:flex; gap:6px; align-items:center;}
+  .tb{border:1px solid #CBD3E1; border-radius:4px; padding:3px 10px; background:#fff; font-size:12px; white-space:nowrap; color:#1F2937;}
+  .tb.pri{background:#1477D1; color:#fff; border-color:#1477D1;}
+  @media (max-width:560px){ .tcw-act .tb:not(.pri){display:none;} }
+  .tcw-tools{display:flex; align-items:center; gap:2px; height:34px; padding:0 8px; border-bottom:1px solid #E3E8F0;}
+  .ti{min-width:28px; height:26px; display:flex; align-items:center; justify-content:center; gap:4px; border-radius:4px; color:#3F4B5E; padding:0 3px;}
+  .grow{flex:1;}
+  .tcw-main{display:grid; grid-template-columns:46px 1fr 150px;}
+  @media (max-width:600px){ .tcw-main{grid-template-columns:40px 1fr 100px;} }
+  .tcw-left{display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 0;}
+  .vcube{width:36px; height:36px;}
+  .rb{width:24px; height:24px; border-radius:50%; border:1px solid #CBD3E1; display:flex; align-items:center; justify-content:center; background:#fff; color:#3F4B5E;}
+  .rb .ms{font-size:15px;}
+  .tcw-scene{position:relative; min-height:200px;}
+  .tcw-snap{position:absolute; right:8px; bottom:6px; font-size:11px; color:#5B6578; background:rgba(255,255,255,.85); border-radius:4px; padding:1px 5px;}
+  .tcw-right{border-left:1px solid #E3E8F0; padding:8px;}
+  .tcw-sel{border:1px solid #CBD3E1; border-radius:4px; padding:3px 6px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;}
+  .shp{display:grid; grid-template-columns:1fr 1fr; gap:4px;}
+  .shp div{text-align:center; font-size:10.5px; border-radius:6px; padding:2px 0 3px; color:#3F4B5E;}
+  .shp svg{width:100%; height:auto; display:block;}
+  /* Частини вікна, які можна клацати */
+  .zone{cursor:pointer; transition:box-shadow .15s, background .15s;}
+  .zone:hover{box-shadow:inset 0 0 0 2.5px rgba(91,63,209,.55); background-color:rgba(91,63,209,.04);}
+  .zone.good{box-shadow:inset 0 0 0 3px #1F9D63; background-color:rgba(31,157,99,.08);}
+  .zone.wrong-flash{box-shadow:inset 0 0 0 3px #E5484D; background-color:rgba(229,72,77,.08);}
+  .parts{list-style:none; padding:0; margin:10px 0 14px; display:grid; grid-template-columns:1fr 1fr; gap:8px 16px;}
+  @media (max-width:640px){ .parts{grid-template-columns:1fr;} }
+  .parts li{display:flex; gap:10px; align-items:flex-start; font-size:15px;}
+  .parts .ms{width:auto; font-size:22px; color:var(--pri); flex-shrink:0; margin-top:1px;}
+  .find-q{font:700 17px 'Baloo 2',sans-serif; background:var(--accent-soft); color:var(--pri-dark); border-radius:var(--radius-m); padding:8px 14px; margin-top:12px;}
+  .find-q.ok{background:#E3F5EC; color:#146B44;}
+  .find-fb{min-height:22px; font-size:14px; color:#B3261E; margin-top:6px;}
+
+  /* Крок 5: миша */
+  .mice{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0 16px;}
+  @media (max-width:700px){ .mice{grid-template-columns:repeat(2,1fr);} }
+  .mice figure{margin:0; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:10px 8px; text-align:center;}
+  .mice svg{width:64px; height:80px;}
+  .mice figcaption{font:700 15px 'Baloo 2',sans-serif; color:var(--pri-dark); line-height:1.25;}
+  .mice small{display:block; font:600 13px 'Nunito Sans',sans-serif; color:var(--ink-soft); margin-top:2px;}
+</style>
+</head>
+<body data-lesson="lesson9-3d-software" data-hud="9 клас · Програми для 3D">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Тривимірне моделювання</div>
+      <h1>Програми для 3D і види 3D-моделей</h1>
+      <p>Познайомимося з трьома популярними 3D-редакторами, навчимося орієнтуватися за осями X, Y, Z і з'ясуємо, якими бувають 3D-моделі.</p>
+      <button class="btn-primary" onclick="document.getElementById('recap').scrollIntoView()">Почати</button>
+    </div>
+    <!-- Маскот: вежа з базових фігур (куб, циліндр, куля) з обличчям -->
+    <svg class="mascot" viewBox="0 0 140 140" fill="none">
+      <circle cx="70" cy="70" r="56" fill="#EEEAFB"/>
+      <ellipse cx="70" cy="118" rx="38" ry="7" fill="#D9D3F3"/>
+      <path d="M40 84l30-14 30 14-30 14z" fill="#8E78F0"/>
+      <path d="M40 84l30 14v20l-30-14z" fill="#5B3FD1"/>
+      <path d="M70 98l30-14v20l-30 14z" fill="#3C2896"/>
+      <path d="M40 84l30-14 30 14v20l-30 14-30-14z" stroke="#1D1B3A" stroke-width="2.5" stroke-linejoin="round"/>
+      <rect x="54" y="52" width="32" height="26" fill="#12A39A"/>
+      <ellipse cx="70" cy="78" rx="16" ry="6" fill="#0B7770"/>
+      <ellipse cx="70" cy="52" rx="16" ry="6" fill="#5FD3CA" stroke="#1D1B3A" stroke-width="2"/>
+      <path d="M54 52v26M86 52v26" stroke="#1D1B3A" stroke-width="2"/><path d="M54 78a16 6 0 0 0 32 0" stroke="#1D1B3A" stroke-width="2"/>
+      <circle cx="70" cy="34" r="15" fill="#FFC93C" stroke="#1D1B3A" stroke-width="2.5"/>
+      <circle cx="65" cy="32" r="2.4" fill="#1D1B3A"/><circle cx="75" cy="32" r="2.4" fill="#1D1B3A"/>
+      <path d="M64 38q6 5 12 0" stroke="#1D1B3A" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="62" cy="65" r="3" fill="#fff"/><circle cx="78" cy="65" r="3" fill="#fff"/>
+      <circle cx="62.5" cy="65.5" r="1.4" fill="#1D1B3A"/><circle cx="78.5" cy="65.5" r="1.4" fill="#1D1B3A"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <!-- ПОВТОРЕННЯ -->
+  <section class="block" id="recap">
+    <div class="step-label">Повторення · Галузі й етапи 3D</div>
+    <h2>Що ми вже знаємо про 3D</h2>
+    <p>Минулого уроку ми дізналися, що таке 3D-модель, де її використовують і які етапи проходить тривимірне зображення. Пригадаймо головні терміни.</p>
+    <p class="soft">Обери термін, а потім клацни пояснення, яке йому відповідає.</p>
+    <div class="exercise">
+      <div class="match-pool" id="recapPool"></div>
+      <div id="recapList"></div>
+      <div class="progress-line" id="recapProgress"></div>
+    </div>
+  </section>
+
+  <!-- КРОК 1 -->
+  <section class="block" data-guide>
+    <div class="step-label">Крок 1 · Програми для 3D-моделювання</div>
+    <h2>Три популярні 3D-редактори</h2>
+    <p>3D-моделі створюють у спеціальних програмах — 3D-редакторах. Вони різні: одні прості й працюють у браузері, інші мають сотні інструментів для професіоналів.</p>
+    <div class="apps">
+      <div class="app"><div class="stage" id="appTink"></div><div class="txt">
+        <h3>Tinkercad</h3>
+        <p>Простий вебдодаток для початківців: модель складають із готових фігур — кубів, циліндрів, куль.</p>
+        <div class="tags"><span class="tag">безкоштовний</span><span class="tag t">у браузері</span><span class="tag">для новачків</span></div>
+      </div></div>
+      <div class="app"><div class="stage" id="appSketch"></div><div class="txt">
+        <h3>SketchUp</h3>
+        <p>Зручна програма для швидкого моделювання будинків, кімнат і меблів. Нею користуються архітектори й дизайнери.</p>
+        <div class="tags"><span class="tag t">у браузері або на комп'ютері</span><span class="tag">архітектура й дизайн</span></div>
+      </div></div>
+      <div class="app"><div class="stage" id="appBlender"></div><div class="txt">
+        <h3>Blender</h3>
+        <p>Потужна програма з відкритим кодом: моделювання, «ліплення» форм (скульптинг), рендеринг і анімація.</p>
+        <div class="tags"><span class="tag">безкоштовний</span><span class="tag t">встановлюють на комп'ютер</span><span class="tag">від новачків до профі</span></div>
+      </div></div>
+    </div>
+    <div class="note">Професіонали працюють і в інших програмах: Autodesk Maya та 3ds Max — для кіно й ігор, Fusion — для інженерних деталей. Більшість із них платні. Ми працюватимемо в Tinkercad.</div>
+  </section>
+
+  <!-- КРОК 2 -->
+  <section class="block">
+    <div class="step-label">Крок 2 · Три осі простору</div>
+    <h2>X, Y і Z: де що в 3D-просторі</h2>
+    <p>Будь-який 3D-редактор будує модель у просторі з трьома осями. Їхні кольори майже всюди однакові:</p>
+    <ul class="axes-legend">
+      <li><i style="background:var(--ax)"></i><b style="color:var(--ax)">X</b> — зліва направо (довжина)</li>
+      <li><i style="background:var(--ay)"></i><b style="color:var(--ay)">Y</b> — вперед-назад (глибина)</li>
+      <li><i style="background:var(--az)"></i><b style="color:var(--az)">Z</b> — вгору-вниз (висота)</li>
+    </ul>
+    <p>Місце кожної точки задають три числа — <b>координати</b> (X; Y; Z). Точка, з якої виходять осі, має координати (0; 0; 0).</p>
+
+    <h3>Постав кубик на місце</h3>
+    <p class="soft">Переміщуй кубик кнопками, доки він не стане на пунктирний контур. Сцену можна обертати мишею чи пальцем.</p>
+    <div class="exercise axes-task" id="axTask">
+      <div class="stage" id="axView"><div class="hint3d">↻ потягни, щоб повернути</div></div>
+      <div>
+        <div class="ax-goal" id="axGoal"></div>
+        <div class="coord">
+          <span class="h"></span><span class="h lx">X</span><span class="h ly">Y</span><span class="h lz">Z</span>
+          <span class="h">Кубик</span><span id="cx">0</span><span id="cy">0</span><span id="cz">0</span>
+          <span class="h">Ціль</span><span id="tx">0</span><span id="ty">0</span><span id="tz">0</span>
+        </div>
+        <div class="ax-btns">
+          <button class="ax-btn x" data-a="0" data-d="-1">X −1</button>
+          <button class="ax-btn y" data-a="1" data-d="-1">Y −1</button>
+          <button class="ax-btn z" data-a="2" data-d="-1">Z −1</button>
+          <button class="ax-btn x" data-a="0" data-d="1">X +1</button>
+          <button class="ax-btn y" data-a="1" data-d="1">Y +1</button>
+          <button class="ax-btn z" data-a="2" data-d="1">Z +1</button>
+        </div>
+        <div class="ax-fb" id="axFb"></div>
+        <div class="progress-line" id="axProgress"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- КРОК 3 -->
+  <section class="block">
+    <div class="step-label">Крок 3 · Види 3D-моделей</div>
+    <h2>Фізичні, інформаційні, схематичні</h2>
+    <p>3D-моделі різняться тим, що саме вони зберігають про об'єкт: лише форму, ще й властивості матеріалів чи тільки загальну будову.</p>
+    <div class="kinds">
+      <div class="kind"><div class="stage" id="kPhys"></div><div class="txt">
+        <h3>Фізична модель</h3>
+        <p>Повторює форму й розміри предмета — без відомостей про матеріал.</p>
+        <div class="where">Де: у навчанні, в архітектурі — перші форми будівель.</div>
+      </div></div>
+      <div class="kind"><div class="stage" id="kInfo"></div><div class="props"><span><b>Матеріал:</b> цегла</span><span><b>Маса:</b> 2,4 т</span><span><b>Тримає тепло:</b> добре</span><span><b>Витримує:</b> 60 т</span></div><div class="txt">
+        <h3>Інформаційна модель</h3>
+        <p>Крім форми, зберігає параметри: матеріали, текстури, масу, міцність, теплопровідність.</p>
+        <div class="where">Де: у будівництві, виробництві, інженерії — щоб перевірити, чи витримає конструкція.</div>
+      </div></div>
+      <div class="kind"><div class="stage" id="kSchema"></div><div class="txt">
+        <h3>Схематична модель</h3>
+        <p>Спрощено показує загальну будову чи процес — без дрібних деталей.</p>
+        <div class="where">Де: у плануванні, технічній документації, навчанні — щоб пояснити принцип роботи.</div>
+      </div></div>
+    </div>
+
+    <h3>Розклади моделі за видами</h3>
+    <p class="soft">Перетягни картку в кошик або клацни картку, а потім кошик.</p>
+    <div class="exercise">
+      <div class="sort-buckets">
+        <div class="bucket" id="bPhys"><div class="bucket-title">🪑 Фізична</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bInfo"><div class="bucket-title">📋 Інформаційна</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bSchema"><div class="bucket-title">〰️ Схематична</div><div class="bucket-items"></div></div>
+      </div>
+      <div class="sort-pool" id="kindPool"></div>
+      <div class="progress-line" id="kindProgress"></div>
+    </div>
+  </section>
+
+  <!-- КРОК 4 -->
+  <section class="block">
+    <div class="step-label">Крок 4 · Вікно Tinkercad</div>
+    <h2>З чого складається вікно 3D-редактора</h2>
+    <p>Вікна різних 3D-редакторів схожі: посередині — простір для моделі, довкола — панелі з інструментами. Розгляньмо вікно Tinkercad.</p>
+    <ul class="parts">
+      <li><span class="ms">badge</span><div><b>Верхня панель</b> — назва проєкту (клацни, щоб перейменувати), кнопки Import і Export.</div></li>
+      <li><span class="ms">construction</span><div><b>Панель інструментів</b> — копіювати, вставити, видалити, скасувати й повторити дію.</div></li>
+      <li><span class="ms">3d_rotation</span><div><b>ViewCube і кнопки виду</b> — повернути вид (згори, спереду, збоку) і змінити масштаб.</div></li>
+      <li><span class="ms">grid_on</span><div><b>Робоча площина</b> (Workplane) — сітка, на якій будують модель.</div></li>
+      <li><span class="ms">category</span><div><b>Панель фігур</b> (Basic Shapes) — готові фігури, які перетягують на площину.</div></li>
+    </ul>
+    <div class="exercise" id="findTask">
+      <div class="find-q" id="findQ"></div>
+      <div class="tcw" id="tcw"></div>
+      <div class="find-fb" id="findFb"></div>
+      <div class="progress-line" id="findProgress"></div>
+    </div>
+  </section>
+
+  <!-- КРОК 5 -->
+  <section class="block">
+    <div class="step-label">Крок 5 · Керування видом</div>
+    <h2>Як роздивитися модель з усіх боків</h2>
+    <p>У 3D-редакторі доводиться постійно крутити «камеру», щоб бачити модель з різних боків. У Tinkercad для цього є миша:</p>
+    <div class="mice">
+      <figure><svg viewBox="0 0 64 80"><rect x="10" y="6" width="44" height="68" rx="22" fill="#fff" stroke="#1D1B3A" stroke-width="2.5"/><path d="M10 34h44M32 6v28" stroke="#1D1B3A" stroke-width="2"/><path d="M12 28V25a20 20 0 0 1 18-18v27H12z" fill="#5B3FD1"/><rect x="29" y="13" width="6" height="11" rx="3" fill="#fff" stroke="#1D1B3A" stroke-width="1.6"/></svg>
+        <figcaption>Ліва кнопка<small>клацання — виділити фігуру</small></figcaption></figure>
+      <figure><svg viewBox="0 0 64 80"><rect x="10" y="6" width="44" height="68" rx="22" fill="#fff" stroke="#1D1B3A" stroke-width="2.5"/><path d="M10 34h44M32 6v28" stroke="#1D1B3A" stroke-width="2"/><path d="M52 28V25a20 20 0 0 0-18-18v27h18z" fill="#12A39A"/><rect x="29" y="13" width="6" height="11" rx="3" fill="#fff" stroke="#1D1B3A" stroke-width="1.6"/><path d="M8 54q-6-8 0-16M4 40l4-3 2 5" stroke="#12A39A" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+        <figcaption>Права кнопка + рух<small>обернути вид</small></figcaption></figure>
+      <figure><svg viewBox="0 0 64 80"><rect x="10" y="6" width="44" height="68" rx="22" fill="#fff" stroke="#1D1B3A" stroke-width="2.5"/><path d="M10 34h44M32 6v28" stroke="#1D1B3A" stroke-width="2"/><path d="M52 28V25a20 20 0 0 0-18-18v27h18z" fill="#12A39A"/><rect x="29" y="13" width="6" height="11" rx="3" fill="#fff" stroke="#1D1B3A" stroke-width="1.6"/><rect x="2" y="46" width="22" height="14" rx="3" fill="#FFC93C" stroke="#1D1B3A" stroke-width="1.5"/><text x="13" y="56" font-size="7.5" font-weight="800" text-anchor="middle" fill="#1D1B3A" font-family="Roboto, sans-serif">Shift</text></svg>
+        <figcaption>Shift + права кнопка + рух<small>посунути вид убік</small></figcaption></figure>
+      <figure><svg viewBox="0 0 64 80"><rect x="10" y="6" width="44" height="68" rx="22" fill="#fff" stroke="#1D1B3A" stroke-width="2.5"/><path d="M10 34h44M32 6v28" stroke="#1D1B3A" stroke-width="2"/><rect x="29" y="11" width="6" height="15" rx="3" fill="#5B3FD1" stroke="#1D1B3A" stroke-width="1.6"/><path d="M42 12l4-4 4 4M42 24l4 4 4-4" stroke="#5B3FD1" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        <figcaption>Коліщатко<small>наблизити чи віддалити</small></figcaption></figure>
+    </div>
+    <div class="note">Повернути вид можна й кубиком ViewCube у лівому куті: клацни його грань TOP — і побачиш модель згори. Кнопка з будиночком повертає звичайний вид.</div>
+
+    <h3>Що зробити мишею?</h3>
+    <p class="soft">Обери дію миші, яка допоможе в кожній ситуації.</p>
+    <div class="exercise" id="mouseList"></div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Програми для 3D-моделювання. Види 3D-моделей» · 9 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/mini3d.js"></script>
+<script>
+/* ============ ПОВТОРЕННЯ ============ */
+makeMatching('recapPool', 'recapList', [
+  { name:'3D-моделювання', desc:'Створення цифрової моделі об\'єкта з шириною, висотою й глибиною' },
+  { name:'Модель', desc:'Спрощене уявлення реального чи вигаданого об\'єкта' },
+  { name:'Візуалізація', desc:'Перетворення математичної моделі на зображення, яке можна побачити' },
+  { name:'Віртуальний світ', desc:'Штучне цифрове середовище, зібране з 3D-моделей' },
+  { name:'Технічне завдання', desc:'Перший етап: записують розміри, матеріали й креслення' },
+  { name:'Рендеринг', desc:'Програма обчислює готове реалістичне зображення з відблисками й тінями' },
+  { name:'Експорт', desc:'Збереження моделі у файл для перегляду чи 3D-принтера' }
+], 'recapProgress');
+
+/* ============ МОДЕЛІ ============ */
+function addHouse(m, x, z, w, d, h, wall, roof){
+  const b=m.add(box(x,h/2,z,w,h,d,wall));
+  const ov=0.12, rh=h*0.6;
+  m.add(prism([[x-w/2-ov,h],[x+w/2+ov,h],[x,h+rh]],'z',z-d/2-ov,z+d/2+ov,roof,{tex:'tile'}), b.top);
+  const zf=z+d/2;
+  dec(b.front, rect(x-w*0.11,0,x+w*0.11,h*0.6).map(([u,vv])=>[u,vv,zf]), '#7A4A2A');
+  [-1,1].forEach(s=>dec(b.front, rect(x+s*w*0.31-w*0.09,h*0.42,x+s*w*0.31+w*0.09,h*0.68).map(([u,vv])=>[u,vv,zf]), '#BFE3FF'));
+  return b;
+}
+// Tinkercad: вежа з базових фігур
+function blocksModel(){
+  const m=mdl();
+  const b=m.add(box(0,0.5,0,2,1,2,'#E8433A'));
+  const c=m.add(prism(ngon(0.7,24),'y',1,2,'#F29A2E'), b.top);
+  m.add(prism([[-0.75,2],[0.75,2],[0,2.9]],'z',-0.5,0.5,'#2FA84F'), c.cap1);
+  m.add({ball:true, c:[1.45,0.45,0.6], r:0.45, color:'#3D7FE0'});
+  return m;
+}
+// SketchUp: будинок із ганком
+function sketchModel(){
+  const m=mdl();
+  const g=m.add(box(0,-0.05,0,3.4,0.1,2.8,'#C7D9B0',{under:true}));
+  addHouse(m,-0.2,-0.1,2.2,1.6,1.3,'#F1E3C6','#7A6FB8');
+  m.add(box(1.25,0.35,0.35,0.7,0.7,0.9,'#D9C29C'));
+  return m;
+}
+// Blender: «виліплений» персонаж
+function blobModel(){
+  const m=mdl(), C='#F0A35E', L='#FFE0C2';
+  m.add({ball:true, c:[0,0,0], r:1, color:C});
+  [-1,1].forEach(s=>m.add({ball:true, c:[s*0.95,0.55,-0.1], r:0.38, color:C}));
+  m.add({ball:true, c:[0,-0.18,0.55], r:0.55, color:L});
+  [-1,1].forEach(s=>{ m.add({ball:true, c:[s*0.33,0.28,0.82], r:0.2, color:'#FFFFFF'}); m.add({ball:true, c:[s*0.33,0.28,1.0], r:0.09, color:'#2B2340'}); });
+  return m;
+}
+const mini=(id,m,o)=>viewer(document.getElementById(id), m, Object.assign({W:300,H:170,drag:false,spin:0.6,pitch:0.32}, o));
+mini('appTink', blocksModel(), {S:40, oy:1.3, mode:'render'});
+mini('appSketch', sketchModel(), {S:46, oy:0.7, pitch:0.45});
+mini('appBlender', blobModel(), {S:52, pitch:0.15, spin:0.5, minP:-1, mode:'render'});
+
+/* ============ КРОК 2: ОСІ ============ */
+(function(){
+  const AX='#D63B3B', AY='#1F9D63', AZ='#2F6FE0';
+  // Координати уроку (X — праворуч, Y — від нас, Z — вгору) → координати рушія (x, y-вгору, z-до нас)
+  const W=([X,Y,Z])=>[X+0.5, Z+0.5, -(Y+0.5)];
+  const TARGETS=[[2,0,0],[2,2,0],[-1,2,2],[0,-2,1]];
+  const MIN=[-3,-3,0], MAX=[2,2,2];
+  const pos=[0,0,0];
+  let t=0, busy=false;
+  const task=document.getElementById('axTask'), goal=document.getElementById('axGoal'), fb=document.getElementById('axFb'), prog=document.getElementById('axProgress');
+  const btns=[...task.querySelectorAll('.ax-btn')];
+  const hit=trackTask(task, TARGETS.length, TARGETS.length+2);
+
+  function cube(p,color){ const c=W(p); return box(c[0],c[1],c[2],0.96,0.96,0.96,color); }
+  function model(){
+    const m=mdl();
+    m.add({stick:true, a:[0,0.01,0], b:[3.3,0.01,0], w:0.07, color:AX}); m.add({ball:true, c:[3.3,0.01,0], r:0.13, color:AX});
+    m.add({stick:true, a:[0,0.01,0], b:[0,0.01,-3.3], w:0.07, color:AY}); m.add({ball:true, c:[0,0.01,-3.3], r:0.13, color:AY});
+    m.add({stick:true, a:[0,0.01,0], b:[0,3.2,0], w:0.07, color:AZ}); m.add({ball:true, c:[0,3.2,0], r:0.13, color:AZ});
+    m.add({ball:true, c:[0,0.01,0], r:0.11, color:'#1D1B3A'});
+    if(pos[2]>0){ const c=W(pos); m.add({stick:true, a:[c[0],0.02,c[2]], b:[c[0],c[1]-0.5,c[2]], w:0.03, color:'#8A8FA3'}); }
+    m.add(cube(pos,'#8E78F0'));
+    return m;
+  }
+  const ghost=()=>{ const m=mdl(); m.add(cube(TARGETS[t],'#000')); return m; };
+  const view=viewer(document.getElementById('axView'), model, {W:400,H:300,S:46,yaw:0.55,pitch:0.5,oy:0.9,dy:10,grid:{n:3},minP:0.08,maxP:1.4});
+  const set=(id,v,ok)=>{ const e=document.getElementById(id); e.textContent=v; e.classList.toggle('hit',ok); };
+  function show(){
+    const T=TARGETS[t];
+    ['x','y','z'].forEach((k,i)=>{ set('c'+k,pos[i],pos[i]===T[i]); set('t'+k,T[i],false); });
+    view.v.ghost=ghost(); view.draw();
+    prog.textContent=`Готово: ${t} з ${TARGETS.length}`;
+  }
+  function round(){
+    goal.className='ax-goal';
+    goal.textContent=`Ціль ${t+1} з ${TARGETS.length}: постав кубик у точку (${TARGETS[t].join('; ')})`;
+    fb.textContent=''; show();
+  }
+  btns.forEach(b=>b.addEventListener('click',()=>{
+    if(busy || t>=TARGETS.length) return;
+    const a=+b.dataset.a, d=+b.dataset.d, T=TARGETS[t], nv=pos[a]+d;
+    if(nv<MIN[a] || nv>MAX[a] || Math.abs(nv-T[a])>Math.abs(pos[a]-T[a])){
+      b.classList.remove('wrong-flash'); void b.offsetWidth; b.classList.add('wrong-flash');
+      const name=['X','Y','Z'][a];
+      fb.textContent = pos[a]===T[a]
+        ? `За віссю ${name} кубик уже на місці: у цілі ${name} = ${T[a]}.`
+        : `Так кубик віддаляється від цілі. Зараз ${name} = ${pos[a]}, а треба ${T[a]}.`;
+      return;
+    }
+    fb.textContent=''; pos[a]=nv; show();
+    if(pos.every((v,i)=>v===T[i])){
+      busy=true; addNeurons(1); hit();
+      goal.className='ax-goal ok'; goal.textContent=`✓ Кубик у точці (${T.join('; ')})!`;
+      t++;
+      if(t===TARGETS.length){ addNeurons(2); view.v.ghost=null; view.draw(); prog.textContent='Усі цілі досягнуто ✓'; btns.forEach(x=>x.disabled=true); return; }
+      setTimeout(()=>{ busy=false; round(); }, 1100);
+    }
+  }));
+  round();
+})();
+
+/* ============ КРОК 3: ВИДИ МОДЕЛЕЙ ============ */
+function chairModel(){
+  const m=mdl(), C='#C98B4F';
+  const seat=m.add(box(0,1,0,1.4,0.16,1.3,C,{tex:'wood'}));
+  [[-0.58,-0.52],[0.58,-0.52],[-0.58,0.52],[0.58,0.52]].forEach(([x,z])=>m.add(box(x,0.46,z,0.14,0.92,0.14,C), seat.bottom));
+  [-0.58,0.58].forEach(x=>m.add(box(x,1.55,-0.58,0.14,0.95,0.14,C), seat.top));
+  m.add(box(0,1.82,-0.58,1.3,0.4,0.1,C,{tex:'wood'}));
+  return m;
+}
+function wallModel(){
+  const m=mdl();
+  const w=m.add(box(0,0.9,0,2.8,1.8,0.5,'#C8553D',{tex:'tile'}));
+  dec(w.front, rect(-0.45,0.6,0.45,1.35).map(([u,vv])=>[u,vv,0.25]), '#BFE3FF', {flat:true});
+  dec(w.back, rect(-0.45,0.6,0.45,1.35).map(([u,vv])=>[u,vv,-0.25]), '#BFE3FF', {flat:true});
+  m.add(box(0,1.88,0,3,0.16,0.7,'#8E98A8'), w.top);
+  return m;
+}
+function pipesModel(){
+  const m=mdl(), H='#E5484D', Cc='#2F6FE0';
+  m.add(box(0,-0.04,0,4,0.08,3,'#E7E4F3',{under:true}));
+  const pts=[[-1.6,0.3,1.1],[-1.6,0.3,-1.1],[1.6,0.3,-1.1],[1.6,0.3,1.1]];
+  const pts2=pts.map(p=>[p[0]+0.25,0.15,p[2]+0.25]);
+  for(let i=0;i<3;i++){ m.add({stick:true,a:pts[i],b:pts[i+1],w:0.07,color:H}); m.add({stick:true,a:pts2[i],b:pts2[i+1],w:0.07,color:Cc}); }
+  m.add(box(-1.45,0.45,1.25,0.6,0.9,0.6,'#9AA3B2'));
+  [[-0.2,-1.1],[1.6,0]].forEach(([x,z])=>m.add({ball:true,c:[x,0.3,z],r:0.18,color:'#FFC93C'}));
+  return m;
+}
+mini('kPhys', chairModel(), {S:50, oy:1.05, mode:'clay', pitch:0.3});
+mini('kInfo', wallModel(), {S:40, oy:0.95, pitch:0.3, spin:0.45});
+mini('kSchema', pipesModel(), {S:42, oy:0.4, pitch:0.6, spin:0.4});
+
+makeSortBoard('kindPool', {phys:'bPhys', info:'bInfo', schema:'bSchema'}, [
+  { text:'Стілець, щоб роздивитися його форму з усіх боків', bucket:'phys' },
+  { text:'Перший обрис майбутньої школи — стіни й дах без деталей', bucket:'phys' },
+  { text:'Фігурка дракона з куль і циліндрів на уроці', bucket:'phys' },
+  { text:'Міст, де для кожної балки вказано марку сталі й навантаження', bucket:'info' },
+  { text:'Деталь двигуна з точним матеріалом і масою', bucket:'info' },
+  { text:'Будинок, де про кожну стіну відомо, як вона тримає тепло', bucket:'info' },
+  { text:'Маршрут вентиляційних труб у будівлі лініями', bucket:'schema' },
+  { text:'Рух електронів у колі — кульками й стрілками', bucket:'schema' },
+  { text:'Шлях води від котла до батарей — лише лінії й стрілки', bucket:'schema' }
+], 'kindProgress');
+
+/* ============ КРОК 4: ВІКНО TINKERCAD ============ */
+(function(){
+  const ms=n=>`<span class="ms">${n}</span>`;
+  const shapes={
+    Box:()=>{const m=mdl(); m.add(box(0,1,0,2,2,2,'#E8433A')); return m;},
+    Cylinder:()=>{const m=mdl(); m.add(prism(ngon(1,24),'y',0,2,'#F29A2E')); return m;},
+    Sphere:()=>{const m=mdl(); m.add({ball:true,c:[0,1,0],r:1.05,color:'#3D7FE0'}); return m;},
+    Roof:()=>{const m=mdl(); m.add(prism([[-1,0],[1,0],[0,2]],'z',-1,1,'#2FA84F')); return m;}
+  };
+  const svgOf=(m,o)=>`<svg viewBox="0 0 ${o.W} ${o.H}">${render3d(m, Object.assign({yaw:0.6,pitch:0.42,mode:'render',oy:1},o))}</svg>`;
+  const el=document.getElementById('tcw');
+  el.innerHTML=`<div class="tcw-top zone" data-z="top"><div class="tc-logo">${'<i></i>'.repeat(9)}</div><span class="tcw-name">Мій будиночок</span>
+      <div class="tcw-act">${ms('person_add')}<span class="tb">Import</span><span class="tb">Export</span><span class="tb pri">Send To</span></div></div>
+    <div class="tcw-tools zone" data-z="tools">${[['content_copy'],['content_paste'],['library_add'],['delete'],['undo'],['redo']].map(([i])=>`<span class="ti">${ms(i)}</span>`).join('')}<span class="grow"></span>
+      <span class="ti">${ms('align_horizontal_center')}<span style="font-size:12px">Align</span></span><span class="ti">${ms('flip')}</span><span class="ti">${ms('join')}<span style="font-size:12px">Group</span></span></div>
+    <div class="tcw-main">
+      <div class="tcw-left zone" data-z="view">
+        <svg class="vcube" viewBox="0 0 40 40"><path d="M20 4l15 8-15 8-15-8z" fill="#EEF2F8" stroke="#8A97AD"/><path d="M5 12l15 8v16L5 28z" fill="#DCE3EE" stroke="#8A97AD"/><path d="M20 20l15-8v16l-15 8z" fill="#C9D3E3" stroke="#8A97AD"/><text x="20" y="14" font-size="5" text-anchor="middle" fill="#5B6578" font-family="Roboto">TOP</text></svg>
+        <span class="rb">${ms('home')}</span><span class="rb">${ms('fit_screen')}</span><span class="rb">${ms('add')}</span><span class="rb">${ms('remove')}</span></div>
+      <div class="tcw-scene zone" data-z="plane"><span class="tcw-snap">Snap Grid 1.0 mm ▾</span></div>
+      <div class="tcw-right zone" data-z="shapes"><div class="tcw-sel">Basic Shapes ${ms('arrow_drop_down')}</div>
+        <div class="shp">${Object.keys(shapes).map(k=>`<div>${svgOf(shapes[k](),{W:60,H:52,S:11,oy:1.1})}${k}</div>`).join('')}</div></div>
+    </div>`;
+  const house=mdl(); const hb=house.add(box(0,1,0,2,2,2,'#F4C542')); house.add(prism([[-1,2],[1,2],[0,3.6]],'z',-1,1,'#E8433A'), hb.top);
+  viewer(el.querySelector('.tcw-scene'), house, {W:480,H:300,S:44,yaw:0.55,pitch:0.5,oy:1.6,dy:6,mode:'render',grid:{n:3},drag:false});
+
+  const Q=[
+    { q:'Де взяти циліндр, щоб поставити його в модель?', z:'shapes' },
+    { q:'Де будують модель і переставляють фігури?', z:'plane' },
+    { q:'Чим повернути вид, щоб глянути на модель згори?', z:'view' },
+    { q:'Де скасувати дію, якщо випадково видалив фігуру?', z:'tools' },
+    { q:'Де змінити назву проєкту?', z:'top' },
+    { q:'Де зберегти модель у файл для 3D-принтера?', z:'top' }
+  ];
+  const WHY={ top:'Це верхня панель: назва проєкту, Import і Export.', tools:'Це панель інструментів: копіювати, вставити, видалити, скасувати.',
+    view:'Це ViewCube і кнопки виду — вони повертають і масштабують вид.', plane:'Це робоча площина — тут стоїть сама модель.', shapes:'Це панель фігур — звідси беруть готові фігури.' };
+  const task=document.getElementById('findTask'), qEl=document.getElementById('findQ'), fb=document.getElementById('findFb'), prog=document.getElementById('findProgress');
+  const hit=trackTask(task, Q.length, Q.length+2);
+  let i=0, busy=false;
+  const ask=()=>{ qEl.className='find-q'; qEl.textContent=`${i+1} з ${Q.length}. ${Q[i].q}`; prog.textContent=`Знайдено: ${i} з ${Q.length}`; };
+  el.querySelectorAll('.zone').forEach(z=>z.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(busy || i>=Q.length) return;
+    if(z.dataset.z===Q[i].z){
+      busy=true; fb.textContent=''; z.classList.add('good'); addNeurons(1); hit();
+      qEl.className='find-q ok'; qEl.textContent='✓ '+WHY[z.dataset.z];
+      i++;
+      setTimeout(()=>{ z.classList.remove('good'); busy=false;
+        if(i===Q.length){ addNeurons(2); qEl.textContent='✓ Усі частини вікна знайдено!'; prog.textContent=`Знайдено: ${Q.length} з ${Q.length}`; i=Q.length; busy=true; return; }
+        ask(); }, 1300);
+    } else {
+      z.classList.remove('wrong-flash'); void z.offsetWidth; z.classList.add('wrong-flash');
+      setTimeout(()=>z.classList.remove('wrong-flash'), 600);
+      fb.textContent='Не тут. '+WHY[z.dataset.z];
+    }
+  }));
+  ask();
+})();
+
+/* ============ КРОК 5: МИША ============ */
+makeClassify('mouseList', [
+  { text:'Модель дуже маленька — хочеться роздивитися дрібну деталь зблизька.', correct:3 },
+  { text:'Треба глянути на будиночок ззаду, щоб перевірити, чи є там двері.', correct:1 },
+  { text:'Модель «втекла» до краю екрана — її треба повернути в центр, не змінюючи кута огляду.', correct:2 },
+  { text:'Потрібно обрати дах, щоб змінити його колір.', correct:0 },
+  { text:'Уся сцена не вміщається на екрані — хочеться побачити її всю.', correct:3 }
+], ['Клацання лівою', 'Права кнопка + рух', 'Shift + права кнопка + рух', 'Коліщатко']);
+
+/* ============ ФІНАЛЬНИЙ ТЕСТ ============ */
+makeFinalQuiz('finalQuiz', [
+  { q:'Яка програма працює в браузері й складає модель із готових фігур?', opts:['Tinkercad', 'Blender', '3ds Max', 'Paint'], correct:0 },
+  { q:'Яка безкоштовна програма з відкритим кодом уміє моделювати, «ліпити» форми й анімувати?', opts:['Blender', 'Tinkercad', 'SketchUp', 'Google Таблиці'], correct:0 },
+  { q:'Де найчастіше використовують SketchUp?', opts:['В архітектурі й дизайні', 'У медицині для аналізів', 'Для монтажу відео', 'Для набору тексту'], correct:0 },
+  { q:'Яка вісь вертикальна й задає висоту об\'єкта?', opts:['Z — синя', 'X — червона', 'Y — зелена', 'Такої осі немає'], correct:0 },
+  { q:'Кубик перемістили з точки (0; 0; 0) у точку (3; 0; 0). Куди він посунувся?', opts:['Праворуч, уздовж осі X', 'Угору, уздовж осі Z', 'Вперед, уздовж осі Y', 'Нікуди не посунувся'], correct:0 },
+  { q:'Модель повторює лише форму й розміри предмета, без відомостей про матеріал. Це модель…', opts:['фізична', 'інформаційна', 'схематична', 'віртуальна'], correct:0 },
+  { q:'Інженери перевіряють, чи витримає балка вантаж, тож у моделі є марка сталі й маса. Це модель…', opts:['інформаційна', 'фізична', 'схематична', 'плаский малюнок'], correct:0 },
+  { q:'Спрощена модель показує лише маршрут труб у будівлі, без деталей. Це модель…', opts:['схематична', 'інформаційна', 'фізична', 'реалістична'], correct:0 },
+  { q:'Як у Tinkercad обернути вид довкола моделі?', opts:['Тягнути з натиснутою правою кнопкою миші', 'Клацнути лівою кнопкою', 'Натиснути Delete', 'Покрутити коліщатко'], correct:0, why:'Коліщатко змінює масштаб, а ліва кнопка виділяє фігуру.' }
+], {summary:'Тепер ти знаєш програми для 3D-моделювання, орієнтуєшся за осями X, Y, Z, розрізняєш фізичні, інформаційні й схематичні моделі та знаєш, як влаштоване вікно Tinkercad.'});
+</script>
+
+</body>
+</html>
