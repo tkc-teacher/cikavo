@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Путівник Сонячною системою — Стилі й зміст</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#0B7285,#C2255C); --accent:#0B7285; --accent-dark:#095964; --accent-soft:#E3F4F7; --bg:#F4F9FA; --line:#D5E8EC; }
+  .p-hero p{max-width:none;}
+  .ms{font-family:'Material Symbols Outlined'; font-weight:normal; font-style:normal; line-height:1; display:inline-block; -webkit-font-smoothing:antialiased;}
+  .ms.ic{font-size:19px; vertical-align:-5px; color:#444746; background:#EDF2FA; border-radius:4px; padding:1px;}
+  .kbd{display:inline-block; font-family:'Roboto',sans-serif; font-weight:500; font-size:.86em; line-height:1.2; padding:1px 6px; border:1px solid #C5C6DA; border-bottom-width:3px; border-radius:6px; background:#fff; white-space:nowrap;}
+  .planets{display:block; width:100%; height:auto; margin:14px 0 4px;}
+
+  /* Що має вийти: аркуші, розміри — частки ширини аркуша */
+  .page-wrap{background:#E8EAED; border-radius:var(--radius-m); padding:18px; display:flex; flex-direction:column; align-items:center; gap:14px;}
+  .page-box{width:100%; max-width:580px; container-type:inline-size;}
+  .page{position:relative; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.25); padding:7% 9% 7% 17%; font-family:Arial,sans-serif; color:#000; font-size:2.3cqw; line-height:1.4; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+  .page p{margin:0 0 .3em; position:relative;}
+  .page .pn{position:absolute; bottom:2.5%; right:5%; font-size:.85em; color:#888;}
+  .page .tt{font-size:2.3em; line-height:1.1;}
+  .page .sub{font-size:1.3em; color:#666; margin-bottom:.6em;}
+  .page .h1{font-family:'Montserrat',sans-serif; font-weight:700; font-size:1.6em; color:#1C3D7A; margin-top:.8em;}
+  .page .h2{font-family:'Montserrat',sans-serif; font-weight:700; font-size:1.25em; color:#C2255C; margin-top:.5em;}
+  .page .lnk{color:#1155CC; text-decoration:underline;}
+  .page .toc{position:relative; margin:.4em 0 .8em; padding:.4em 0; border-top:1px dashed #DADCE0; border-bottom:1px dashed #DADCE0;}
+  .page .toc p{margin:0 0 .1em; color:#1155CC; text-decoration:underline;}
+  .page .toc .l2{padding-left:1.8em;}
+  .page .mine{background:#FFF3BF; border-radius:.2em; padding:0 .2em; color:#8A6D00; text-decoration:none;}
+  /* бирки стилів на полі ліворуч */
+  .page [data-s]::before{content:attr(data-s); position:absolute; right:calc(100% + 1.2em); top:.15em; white-space:nowrap; font-family:'Roboto',sans-serif; font-weight:500; font-size:clamp(8px,1.45cqw,11px); line-height:1.3; color:#fff; background:#F76707; border-radius:.35em; padding:.1em .45em; text-decoration:none;}
+  .page .toc[data-s]::before{background:#1A73E8;}
+  .legend-row{display:flex; flex-wrap:wrap; gap:8px 16px; font-size:13px; color:var(--ink-soft); margin-top:2px;}
+  .legend-row i{display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:5px;}
+
+  .copy-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:6px 0 4px;}
+  .copy-btn{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; background:var(--accent); color:#fff; border:0; border-radius:999px; padding:8px 18px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;}
+  .copy-btn:hover{background:var(--accent-dark);}
+  .copy-msg{font-size:13.5px; font-weight:700;}
+  .look{display:grid; grid-template-columns:auto 1fr; gap:4px 14px; align-items:baseline; background:#fff; border:1.5px solid var(--line); border-radius:var(--radius-s); padding:10px 14px; margin:8px 0; font-size:14px;}
+  .look .a{font-family:'Montserrat',sans-serif; font-weight:700; font-size:18px; color:#1C3D7A;}
+  .look .b{font-family:'Montserrat',sans-serif; font-weight:700; font-size:15px; color:#C2255C;}
+  .idea{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:8px 0;}
+  .idea div{background:#fff; border:1.5px solid var(--line); border-radius:var(--radius-s); padding:8px 10px; font-size:13.5px;}
+  .idea b{display:block; font-family:'Baloo 2',sans-serif; font-size:15px; color:var(--accent-dark);}
+  @media (max-width:560px){ .idea{grid-template-columns:1fr;} }
+</style>
+</head>
+<body data-hud="7 клас · Практична · Путівник Сонячною системою">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 7 клас · Стилі й зміст</div>
+    <h1>Путівник Сонячною системою</h1>
+    <p>Перетвори «сирий» текст про вісім планет на справжній путівник: зі стилями, автоматичним змістом і посиланнями. А наприкінці відкрий власну планету!</p>
+    <div class="meta"><span>⏱ 30 хв</span><span><img src="../../assets/logos/docs.svg" alt="">Google Документи</span></div>
+    <svg class="planets" viewBox="0 0 640 90" aria-hidden="true">
+      <circle cx="-30" cy="45" r="70" fill="#FFC93C"/><circle cx="-30" cy="45" r="80" fill="#FFC93C" opacity=".25"/>
+      <circle cx="78" cy="45" r="7" fill="#A8A29E"/>
+      <circle cx="118" cy="45" r="12" fill="#F2C57C"/>
+      <circle cx="164" cy="45" r="13" fill="#3B82F6"/><path d="M156 40q6-4 10 2t6 6" stroke="#22C55E" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="206" cy="45" r="9" fill="#E8590C"/>
+      <circle cx="282" cy="45" r="33" fill="#E0A96D"/><path d="M252 36h60M250 50h64" stroke="#B9774A" stroke-width="5"/><ellipse cx="292" cy="56" rx="7" ry="4" fill="#C2410C"/>
+      <ellipse cx="392" cy="45" rx="50" ry="10" fill="none" stroke="#D6B26B" stroke-width="4"/><circle cx="392" cy="45" r="26" fill="#F1D18A"/><path d="M366 45a26 8 0 0 0 52 0" stroke="#D6B26B" stroke-width="4" fill="none"/>
+      <circle cx="486" cy="45" r="19" fill="#7DD3E0"/><path d="M486 20v50" stroke="#B5E6EE" stroke-width="3"/>
+      <circle cx="562" cy="45" r="18" fill="#3B5BDB"/><path d="M548 40q14-6 28 2" stroke="#748FFC" stroke-width="3" fill="none"/>
+      <g fill="#FFC93C"><path d="M616 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M626 64l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/></g>
+    </svg>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="page-wrap" id="sample">
+      <div class="page-box"><div class="page">
+        <p class="tt" data-s="Назва">Путівник Сонячною системою</p>
+        <p class="sub" data-s="Підзаголовок">Вісім планет за одну подорож</p>
+        <p>Сонячна система — це Сонце і все, що обертається навколо нього: планети, їхні супутники, астероїди й комети. Більше фото — на сайті <span class="lnk">NASA</span>.</p>
+        <div class="toc" data-s="Зміст">
+          <p>Планети земної групи</p><p class="l2">Меркурій</p><p class="l2">Венера</p><p class="l2">Земля</p><p class="l2">Марс</p>
+          <p>Планети-гіганти</p><p class="l2">Юпітер</p><p class="l2">Сатурн</p><p class="l2">Уран</p><p class="l2">Нептун</p>
+          <p>Моя планета</p><p class="l2"><span class="mine">Назва твоєї планети</span></p>
+        </div>
+        <p class="h1" data-s="Заголовок 1">Планети земної групи</p>
+        <p>Ці планети невеликі, тверді й кам'янисті.</p>
+        <p class="h2" data-s="Заголовок 2">Меркурій</p>
+        <p>Найменша планета й найближча до Сонця. Рік на ній триває лише 88 земних діб. Хоч Меркурій найближчий до Сонця, найгарячіша планета — <span class="lnk">Венера</span>.</p>
+        <p class="h2" data-s="Заголовок 2">Венера</p>
+        <p>Найгарячіша планета: понад 460 °C. Густа атмосфера тримає тепло, як ковдра.</p>
+        <span class="pn">1</span>
+      </div></div>
+      <div class="page-box"><div class="page">
+        <p class="h2" data-s="Заголовок 2">Земля</p>
+        <p>Єдина відома планета, де є життя. Понад дві третини її поверхні вкриває вода.</p>
+        <p class="h2" data-s="Заголовок 2">Марс</p>
+        <p>«Червона планета»: колір дає іржавий пил. Тут найвища гора Сонячної системи — Олімп.</p>
+        <p class="h1" data-s="Заголовок 1">Планети-гіганти</p>
+        <p>Величезні кулі з газу й льоду. Твердої поверхні, на яку можна стати, у них немає.</p>
+        <p class="h2" data-s="Заголовок 2">Юпітер</p>
+        <p>Найбільша планета. Велика червона пляма на ній — буря, більша за всю Землю.</p>
+        <p class="h2">Сатурн</p><p>…</p>
+        <p class="h2">Уран</p><p>…</p>
+        <p class="h2">Нептун</p><p>…</p>
+        <p class="h1" data-s="Заголовок 1">Моя планета</p>
+        <p class="h2" data-s="Заголовок 2"><span class="mine">Назва твоєї планети</span></p>
+        <p><span class="mine">Яка вона, хто там живе, яка там погода — 2–3 речення.</span></p>
+        <span class="pn">2</span>
+      </div></div>
+    </div>
+    <div class="legend-row"><span><i style="background:#F76707"></i>стиль абзацу</span><span><i style="background:#1A73E8"></i>автоматичний зміст</span><span><i style="background:#FFF3BF"></i>твоє</span><span><i style="background:#1155CC"></i>посилання</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи документ</h3>
+        <p>Обери один зі способів:</p>
+        <div class="variants">
+          <div class="variant">
+            <div class="v-title">🎓 Через Google Classroom</div>
+            <ol>
+              <li>Відкрий завдання → <span class="menu">Переглянути вказівки</span>.</li>
+              <li>У блоці «Ваша робота»: <span class="menu">Додати або створити → Документи</span>.</li>
+            </ol>
+          </div>
+          <div class="variant">
+            <div class="v-title">📁 Через Google Диск</div>
+            <ol>
+              <li><span class="menu">Створити → Google Документи</span> → <span class="menu">Порожній документ</span>.</li>
+              <li>Назви файл: <b>Путівник Сонячною системою</b>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Встав текст</h3>
+        <div class="copy-row"><button type="button" class="copy-btn" id="copyBtn"><span class="ms" style="font-size:18px">content_copy</span>Скопіювати текст</button><span class="copy-msg" id="copyMsg"></span></div>
+        <ul>
+          <li>Встав у документ: <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">V</span>.</li>
+          <li>Увесь текст — однаковий, «Звичайний текст». Так і має бути.</li>
+        </ul>
+        <div class="check-val">Перевір себе: у документі 23 абзаци, останній — про Нептун.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Признач стилі</h3>
+        <p>Клацни в абзаці й обери стиль у списку <span class="menu">Звичайний текст ▾</span> на панелі:</p>
+        <ul>
+          <li>Перший рядок → <b>Назва</b>, другий → <b>Підзаголовок</b>.</li>
+          <li>«Планети земної групи», «Планети-гіганти» → <b>Заголовок 1</b> (<span class="kbd">Ctrl</span> + <span class="kbd">Alt</span> + <span class="kbd">1</span>).</li>
+          <li>Назви восьми планет → <b>Заголовок 2</b> (<span class="kbd">Ctrl</span> + <span class="kbd">Alt</span> + <span class="kbd">2</span>).</li>
+        </ul>
+        <div class="tip">Відкрий структуру документа: <span class="menu">Вигляд → Показати структуру документа</span>. Вона росте з кожним заголовком.</div>
+        <div class="check-val">Перевір себе: у структурі — 2 розділи, під кожним по 4 планети з відступом.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Дай заголовкам «космічний» вигляд</h3>
+        <ol>
+          <li>Виділи «Планети земної групи» і зміни шрифт, розмір і колір. Наприклад, так:
+            <div class="look"><span class="a">Заголовок 1</span><span>Montserrat, 20, жирний, темно-синій</span><span class="b">Заголовок 2</span><span>Montserrat, 15, жирний, малиновий</span></div>
+          </li>
+          <li>Список стилів → <span class="menu">Заголовок 1 → Оновити «Заголовок 1» відповідно до виділеного</span>.</li>
+          <li>Те саме зроби з «Меркурієм» і <b>Заголовком 2</b>.</li>
+        </ol>
+        <div class="tip">Можеш обрати свої шрифти й кольори. Головне — змінювати стиль, а не кожен заголовок окремо.</div>
+        <div class="check-val">Перевір себе: змінив лише 2 заголовки, а змінились усі 10.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Встав зміст</h3>
+        <ol>
+          <li>Постав курсор у кінець абзацу про Сонячну систему й натисни <span class="kbd">Enter</span>.</li>
+          <li><span class="menu">Вставлення → Зміст → Із синіми посиланнями</span>.</li>
+          <li>Клацни в змісті «Юпітер» — документ перенесе до нього.</li>
+        </ol>
+        <div class="check-val">Перевір себе: у змісті 10 рядків, назви планет — з відступом.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">6</div>
+      <div>
+        <h3>Відкрий власну планету</h3>
+        <ol>
+          <li>У кінці документа натисни <span class="kbd">Enter</span>, напиши <b>Моя планета</b> → <b>Заголовок 1</b>.</li>
+          <li>Нижче — назва твоєї вигаданої планети → <b>Заголовок 2</b>.</li>
+          <li>Під нею 2–3 речення звичайним текстом. Ідеї:</li>
+        </ol>
+        <div class="idea">
+          <div><b>🌈 Вигляд</b>Якого вона кольору? Чи має кільця, супутники?</div>
+          <div><b>👽 Мешканці</b>Хто там живе й чим займається?</div>
+          <div><b>🌪️ Погода</b>Дощ із лимонаду? Сніг угору?</div>
+        </div>
+        <p>Глянь на зміст: твоєї планети там ще немає. Клацни в змісті й натисни <span class="ms ic">sync</span> <b>Оновити зміст</b>.</p>
+        <div class="check-val">Перевір себе: у змісті 12 рядків, останній — назва твоєї планети.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">7</div>
+      <div>
+        <h3>Додай посилання</h3>
+        <ol>
+          <li><b>Внутрішнє.</b> В абзаці про Меркурій виділи останнє слово «Венера» → <span class="kbd">Ctrl</span> + <span class="kbd">K</span> → у списку <span class="menu">Заголовки та закладки</span> обери «Венера».</li>
+          <li><b>Зовнішнє.</b> На початку виділи слово «NASA» → <span class="kbd">Ctrl</span> + <span class="kbd">K</span> → встав адресу <b>https://science.nasa.gov/solar-system/</b> → <span class="menu">Застосувати</span>.</li>
+        </ol>
+        <div class="check-val">Перевір себе: клацнув «Венера» — перейшов до розділу про Венеру; клацнув «NASA» — відкрився сайт.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Форматування текстових документів за допомогою стилів. Автоматизоване формування змісту документа» · 7 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script>
+  // Зразок: без виділення, копіювання й контекстного меню
+  const sample = document.getElementById('sample');
+  ['copy', 'cut', 'selectstart', 'contextmenu', 'dragstart'].forEach(t=>sample.addEventListener(t, e=>e.preventDefault()));
+
+  const TEXT = [
+    'Путівник Сонячною системою',
+    'Вісім планет за одну подорож',
+    'Сонячна система — це Сонце і все, що обертається навколо нього: планети, їхні супутники, астероїди й комети. Більше фото — на сайті NASA.',
+    'Планети земної групи',
+    'Ці планети невеликі, тверді й кам\'янисті.',
+    'Меркурій',
+    'Найменша планета й найближча до Сонця. Рік на ній триває лише 88 земних діб. Хоч Меркурій найближчий до Сонця, найгарячіша планета — Венера.',
+    'Венера',
+    'Найгарячіша планета: понад 460 °C. Густа атмосфера тримає тепло, як ковдра.',
+    'Земля',
+    'Єдина відома планета, де є життя. Понад дві третини її поверхні вкриває вода.',
+    'Марс',
+    '«Червона планета»: колір дає іржавий пил. Тут найвища гора Сонячної системи — Олімп.',
+    'Планети-гіганти',
+    'Величезні кулі з газу й льоду. Твердої поверхні, на яку можна стати, у них немає.',
+    'Юпітер',
+    'Найбільша планета. Велика червона пляма на ній — буря, більша за всю Землю.',
+    'Сатурн',
+    'Має найкращі кільця в Сонячній системі. Вони складаються з крижинок і каміння.',
+    'Уран',
+    'Обертається, ніби лежить на боці. Тому на полюсах по 42 роки триває день, а потім стільки ж — ніч.',
+    'Нептун',
+    'Найдальша планета. Тут дмуть найсильніші вітри — понад 2000 км/год.'
+  ].join('\n');
+
+  const msg = document.getElementById('copyMsg');
+  document.getElementById('copyBtn').addEventListener('click', async ()=>{
+    let ok = false;
+    try{ await navigator.clipboard.writeText(TEXT); ok = true; }
+    catch(e){
+      const ta = document.createElement('textarea');
+      ta.value = TEXT; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ ok = document.execCommand('copy'); }catch(_){}
+      ta.remove();
+    }
+    msg.style.color = ok ? '#137333' : '#B3261E';
+    msg.textContent = ok ? '✓ Скопійовано! Тепер встав у документ.' : 'Не вдалося скопіювати — спробуй ще раз.';
+  });
+</script>
+</body>
+</html>
