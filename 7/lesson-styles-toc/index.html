@@ -316,7 +316,7 @@
     <p>Google Документи самі будують <b>структуру документа</b> (схему) з усіх заголовків. Клацнув пункт — перейшов до потрібного місця.</p>
     <ul>
       <li>Заголовок 2 стоїть у структурі з відступом — під своїм заголовком 1.</li>
-      <li>Немає панелі — <b>Вигляд → Показати структуру документа</b> або значок <span class="ms" style="color:var(--g-soft)">list_alt</span> ліворуч від сторінки.</li>
+      <li>Немає панелі — <b>Вигляд → Показати структуру</b> або значок <span class="ms" style="color:var(--g-soft)">list_alt</span> ліворуч від сторінки.</li>
     </ul>
     <div class="trivia">Великий жирний текст — це ще не заголовок! У структуру й зміст потрапляє лише текст зі <b>стилем заголовка</b>.</div>
     <div id="outlineList"></div>
@@ -327,7 +327,7 @@
     <h2>Налаштуй один — зміняться всі</h2>
     <p>Вигляд стилю можна змінити за зразком: оформи один заголовок, як подобається, а тоді онови стиль.</p>
     <div class="isteps" id="updSteps"></div>
-    <div class="note">Щоб нові документи одразу мали такі стилі: список стилів → <b>Параметри → Зберегти як стилі за замовчуванням</b>. А у Word можна ще й створити стиль із власною назвою.</div>
+    <div class="note">Щоб нові документи одразу мали такі стилі: <b>Формат → Стилі абзацу → Опції → Зберегти як стилі за умовчанням</b>. А у Word можна ще й створити стиль із власною назвою.</div>
     <p class="soft">Як змінити вигляд усіх заголовків 1? Обирай дії по черзі.</p>
     <div class="exercise">
       <ol class="seq-done" id="updDone"></ol>
@@ -371,9 +371,9 @@
     <ol>
       <li>Оформи заголовки стилями «Заголовок 1», «Заголовок 2»…</li>
       <li>Постав курсор туди, де буде зміст.</li>
-      <li><b>Вставлення → Зміст</b> і обери вигляд.</li>
+      <li><b>Вставити → Елементи сторінки → Зміст</b> і обери вигляд.</li>
     </ol>
-    <div class="note">Змінився текст — зміст сам не оновлюється. Клацни в ньому й натисни <span class="ms" style="color:var(--g-soft)">sync</span> <b>«Оновити зміст»</b>.</div>
+    <div class="note">Змінився текст — зміст сам не оновлюється. Клацни в ньому й натисни значок <span class="ms" style="color:var(--g-soft)">sync</span> <b>«Оновити»</b>.</div>
     <p class="soft">Спробуй у документі.</p>
     <div class="exercise" id="tocEx">
       <div class="task-card"><span class="tnum" id="tocNum">1 з 3</span><span class="ttext" id="tocTask"></span></div>
@@ -448,7 +448,7 @@ const DOC = [
 
 // Шапка Google Документа: назва, меню, панель інструментів (styl — розмітка кнопки стилів)
 function gdHead(name, { menuAct = '', styl = '' } = {}){
-  const menu = ['Файл', 'Редагувати', 'Вигляд', 'Вставлення', 'Формат', 'Інструменти', 'Розширення', 'Довідка']
+  const menu = ['Файл', 'Редагувати', 'Вигляд', 'Вставити', 'Формат', 'Інструменти', 'Розширення', 'Довідка']
     .map(m=>`<span${menuAct ? ` class="act" data-m="${m}"` : ''}>${m}</span>`).join('');
   return `<div class="gd-top"><img src="${LOGO}" alt=""><div class="nm">${name}${ms('star')}${ms('cloud_done')}</div><div class="share">${ms('lock')}Надати доступ</div></div>
     <div class="gd-menu">${menu}</div>
@@ -578,10 +578,10 @@ const ISTEPS = [
   ['Зміни його шрифт, розмір і колір на панелі',
     itools({ font:'Montserrat', size:22, hi:'font' }) + ipage(['h1x sel', ''])
     + `<div class="pal">${PAL.map(c=>`<i style="background:${c}"${c === '#C2255C' ? ' class="on"' : ''}></i>`).join('')}</div>` + PTR('calc(100% - 66px)', '58px')],
-  ['Відкрий список стилів, наведи на «Заголовок 1» і натисни «Оновити «Заголовок 1» відповідно до виділеного»',
+  ['Відкрий список стилів, наведи на «Заголовок 1» і натисни «Замінити «Заголовок 1» на»',
     itools({ style:'Заголовок 1', font:'Montserrat', size:22, hi:'style' }) + ipage(['h1x sel', ''])
     + `<div class="dd" style="left:8px">${ORDER.map(st=>`<div${st === 'h1' ? ' class="on"' : ''}><span class="s-${st}" style="margin:0; font-size:${{ title:16, subtitle:13, h1:15, h2:13.5, h3:12.5 }[st] || 11.5}px">${STY[st]}</span>${ms('arrow_right')}</div>`).join('')}</div>`
-    + `<div class="dd dd2"><div>Застосувати «Заголовок 1»</div><div class="on">Оновити «Заголовок 1» відповідно до виділеного</div></div>` + PTR('calc(100% - 60px)', '150px')],
+    + `<div class="dd dd2"><div>Застосувати «Заголовок 1»</div><div class="on">Замінити «Заголовок 1» на</div></div>` + PTR('calc(100% - 60px)', '150px')],
   ['Готово: усі заголовки 1 у документі стали такими самими',
     itools({ font:'Montserrat', size:22 }) + ipage(['h1x flash1', 'h1x flash1'])]
 ];
@@ -590,7 +590,7 @@ makeSequence('updDone', 'updQ', 'updOpts', 'updFb', [
   'Виділити один заголовок 1',
   'Змінити його шрифт, розмір чи колір',
   'Відкрити список стилів і навести на «Заголовок 1»',
-  'Натиснути «Оновити «Заголовок 1» відповідно до виділеного»'
+  'Натиснути «Замінити «Заголовок 1» на»'
 ], 'Готово: усі заголовки 1 у документі змінились разом!');
 
 /* ---------- КРОК 5: ЕМУЛЯТОР «ЗМІСТ» ---------- */
@@ -602,7 +602,7 @@ makeSequence('updDone', 'updQ', 'updOpts', 'updFb', [
   const paras = DOC.map(([t, s])=>({ t, s }));
   const NEW = [['Водоспади', 'h1'], ['Шипіт', 'h2'], ['Водоспад у Карпатах, що спадає каскадами серед букового лісу.', 'normal']];
   const TASKS = [
-    'Встав зміст <u>із синіми посиланнями</u> — курсор уже стоїть під вступом.',
+    'Встав зміст <u>з посиланнями</u> — курсор уже стоїть під вступом.',
     'Клацни у змісті «Олеський замок» — перейди до цього місця.',
     'Автор дописав розділ «Водоспади». Зміст про нього ще не знає — онови зміст.'
   ];
@@ -616,7 +616,7 @@ makeSequence('updDone', 'updQ', 'updOpts', 'updFb', [
   let snapshot = null;
   const drawToc = ()=>{
     const slot = $('tocSlot');
-    slot.innerHTML = `<div class="toc" id="toc"><button class="rf" id="tocRf" title="Оновити зміст">${ms('sync')}</button>${snapshot.map(([p, i])=>`<a class="l${p.s.slice(1)}" data-i="${i}">${p.t}</a>`).join('')}</div>`;
+    slot.innerHTML = `<div class="toc" id="toc"><button class="rf" id="tocRf" title="Оновити">${ms('sync')}</button>${snapshot.map(([p, i])=>`<a class="l${p.s.slice(1)}" data-i="${i}">${p.t}</a>`).join('')}</div>`;
     $('tocRf').addEventListener('click', refresh);
     slot.querySelectorAll('a').forEach(a=>a.addEventListener('click', ()=>follow(a)));
   };
@@ -645,8 +645,8 @@ makeSequence('updDone', 'updQ', 'updOpts', 'updFb', [
     snapshot = tocItems(); drawToc(); pageEl.scrollTop = 0; glow($('toc'), 'fresh', 1200);
     if(step === 2){ step = 3; addNeurons(1); hit(); addNeurons(2); fb.textContent = 'Зміст оновлено — «Водоспади» й «Шипіт» на місці!'; $('tocTask').innerHTML = 'Усе готово ✓'; }
   };
-  // меню «Вставлення»
-  const MAIN = [['image', 'Зображення', 1], ['table_chart', 'Таблиця', 1], ['draw', 'Малюнок', 1], ['insert_chart', 'Діаграма', 1], ['horizontal_rule', 'Горизонтальна лінія'], ['mood', 'Емодзі'], '-', ['link', 'Посилання'], ['bookmark', 'Закладка'], ['toc', 'Зміст', 1, 'toc']];
+  // меню «Вставити» → «Елементи сторінки» → «Зміст»
+  const MAIN = [['image', 'Зображення', 1], ['table_chart', 'Таблиця', 1], ['draw', 'Малюнок', 1], ['insert_chart', 'Діаграма', 1], ['horizontal_rule', 'Горизонтальна лінія'], ['mood', 'Емодзі'], '-', ['link', 'Посилання'], ['bookmark', 'Закладка'], '-', ['article', 'Елементи сторінки', 1, 'pe']];
   const closeAll = ()=>{ drop.classList.remove('show'); drop.innerHTML = ''; em.querySelectorAll('.gd-menu span').forEach(s=>s.classList.remove('open')); };
   const openInsert = sp=>{
     sp.classList.add('open');
@@ -654,22 +654,32 @@ makeSequence('updDone', 'updQ', 'updOpts', 'updFb', [
     drop.classList.add('show');
     drop.querySelectorAll('#insMain .it').forEach(it=>it.addEventListener('click', e=>{
       e.stopPropagation();
-      if(it.dataset.k !== 'toc'){ flash(it); fb.textContent = 'Зміст — у самому низу цього меню.'; return; }
-      drop.querySelectorAll('.it').forEach(x=>x.style.background = ''); it.style.background = '#E8F0FE';
+      if(it.dataset.k !== 'pe'){ flash(it); fb.textContent = 'Зміст — серед елементів сторінки, у самому низу меню.'; return; }
+      drop.querySelectorAll('#insMain .it').forEach(x=>x.style.background = ''); it.style.background = '#E8F0FE';
+      drop.querySelector('#peMenu')?.remove(); drop.querySelector('.tocopts')?.remove();
+      const pe = document.createElement('div');
+      pe.className = 'gpop'; pe.id = 'peMenu';
+      pe.innerHTML = `<div class="it">${ms('toc')}Зміст<span class="ms arr">arrow_right</span></div>`;
+      drop.appendChild(pe);
+      pe.querySelector('.it').addEventListener('click', e2=>{ e2.stopPropagation(); pe.querySelector('.it').style.background = '#E8F0FE'; openTocOpts(); });
+    }));
+  };
+  const openTocOpts = ()=>{
       drop.querySelector('.tocopts')?.remove();
       const sub = document.createElement('div');
       sub.className = 'gpop tocopts';
       const ln = (w, n, l2)=>`<div class="l${l2 ? ' l2' : ''}"><i style="width:${w}px"></i>${n ? `<i class="dots"></i><b>${n}</b>` : ''}</div>`;
-      sub.innerHTML = `<div class="tocopt" data-o="num"><div class="t">З номерами сторінок</div>${ln(56, 1)}${ln(44, 1, 1)}${ln(60, 2)}</div>`
-        + `<div class="tocopt blue" data-o="blue"><div class="t">Із синіми посиланнями</div>${ln(56)}${ln(44, 0, 1)}${ln(60)}</div>`;
+      const ln2 = (w, n, l2)=>`<div class="l${l2 ? ' l2' : ''}"><i style="width:${w}px"></i>${n ? `<b style="margin-left:auto">${n}</b>` : ''}</div>`;
+      sub.innerHTML = `<div class="tocopt" data-o="plain">${ln2(56, 1)}${ln2(44, 1, 1)}${ln2(60, 2)}</div>`
+        + `<div class="tocopt" data-o="dots">${ln(56, 1)}${ln(44, 1, 1)}${ln(60, 2)}</div>`
+        + `<div class="tocopt blue" data-o="blue" title="Посилання">${ln(56)}${ln(44, 0, 1)}${ln(60)}</div>`;
       drop.appendChild(sub);
       sub.querySelectorAll('.tocopt').forEach(o=>o.addEventListener('click', ev=>{
         ev.stopPropagation();
-        if(o.dataset.o !== 'blue'){ flash(o); fb.textContent = 'Потрібен зміст із синіми посиланнями.'; return; }
+        if(o.dataset.o !== 'blue'){ flash(o); fb.textContent = 'Потрібен зміст з посиланнями — сині рядки без номерів сторінок.'; return; }
         closeAll(); snapshot = tocItems(); drawToc(); $('tocCaret').classList.remove('cur'); glow($('toc'), 'fresh', 1200);
         addNeurons(1); hit(); step = 1; setTask(); fb.textContent = 'Зміст з\'явився ✓ Наведи на нього — побачиш кнопку оновлення.';
       }));
-    }));
   };
   em.querySelectorAll('.gd-menu span.act').forEach(sp=>sp.addEventListener('click', e=>{
     e.stopPropagation();
@@ -677,7 +687,7 @@ makeSequence('updDone', 'updQ', 'updOpts', 'updFb', [
     if(was) return;
     if(step > 2) return;
     if(step > 0){ fb.textContent = step === 1 ? 'Тепер клацни пункт у змісті.' : 'Кнопка оновлення — біля змісту.'; return; }
-    if(sp.dataset.m === 'Вставлення') openInsert(sp);
+    if(sp.dataset.m === 'Вставити') openInsert(sp);
     else { flash(sp); fb.textContent = 'Зміст вставляють через інше меню.'; }
   }));
   document.addEventListener('click', e=>{ if(!drop.contains(e.target)) closeAll(); });
@@ -700,8 +710,8 @@ makeFinalQuiz('finalQuiz', [
   { q:'Чим найзручніші стилі?', opts:['Змінив стиль — змінились усі абзаци, де він застосований', 'Вони роблять текст жирним', 'Вони перевіряють правопис', 'Без них не можна друкувати'], correct:0 },
   { q:'Назви розділів мають потрапити в зміст. Як їх оформити?', opts:['Збільшити розмір і зробити жирними', 'Стилем «Заголовок 1»', 'Стилем «Звичайний текст»', 'Підкреслити'], correct:1 },
   { q:'Який стиль застосує <span class="kbd">Ctrl</span>+<span class="kbd">Alt</span>+<span class="kbd">2</span>?', opts:['Звичайний текст', 'Заголовок 1', 'Заголовок 2', 'Назва'], correct:2 },
-  { q:'Де в Google Документах вставити зміст?', opts:['Формат → Стилі абзацу', 'Вставлення → Зміст', 'Інструменти → Структура', 'Файл → Завантажити'], correct:1 },
-  { q:'Ти дописав новий розділ, а в змісті його немає. Що зробити?', opts:['Вписати рядок у зміст вручну', 'Видалити зміст і забути про нього', 'Клацнути в змісті й натиснути «Оновити зміст»', 'Нічого — він з\'явиться завтра'], correct:2 },
+  { q:'Де в Google Документах вставити зміст?', opts:['Формат → Стилі абзацу', 'Вставити → Елементи сторінки → Зміст', 'Інструменти → Структура', 'Файл → Завантажити'], correct:1 },
+  { q:'Ти дописав новий розділ, а в змісті його немає. Що зробити?', opts:['Вписати рядок у зміст вручну', 'Видалити зміст і забути про нього', 'Клацнути в змісті й натиснути значок «Оновити»', 'Нічого — він з\'явиться завтра'], correct:2 },
   { q:'Що показує структура документа ліворуч від сторінки?', opts:['Усі заголовки, по яких можна переходити', 'Список усіх зображень', 'Історію змін', 'Коментарі читачів'], correct:0 },
   { q:'Посилання на сайт музею в тексті документа — це…', opts:['внутрішнє посилання', 'зовнішнє посилання', 'заголовок', 'закладка'], correct:1 }
 ], { html:true, summary:'Тепер ти вмієш оформлювати документ стилями, будувати зміст автоматично й оновлювати його.' });
