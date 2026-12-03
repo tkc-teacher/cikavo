@@ -201,7 +201,7 @@
       <div class="o-sub" id="offSub"></div>
       <div class="o-bar" id="offBar" hidden><span></span></div>
     </div>
-    <button class="o-btn" id="offInstall" type="button" hidden>Встановити як застосунок</button>
+    <button class="o-btn" id="offInstall" type="button" hidden>Встановити</button>
   </div>
 </div>
 
@@ -230,41 +230,45 @@
 </script>
 
 <script>
-  // Без інтернету: стан збереження сайту на пристрої й кнопка «Встановити» (події шле assets/app.js)
+  // Без інтернету (assets/app.js): у браузері — запрошення встановити застосунок, у застосунку — стан збереження уроків
   (()=>{
     const box = document.getElementById('offline');
     const $ = id => document.getElementById(id);
     const ICO = {
       save:'<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1 0 8"/><path d="M12 11v9M9 17l3 3 3-3"/></svg>',
-      ready:'<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 7.97"/><path d="M9 15l2.5 2.5L16 13"/></svg>'
+      ready:'<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 7.97"/><path d="M9 15l2.5 2.5L16 13"/></svg>',
+      app:'<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/></svg>'
     };
-    const standalone = matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches || navigator.standalone;
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    function render(){
-      const st = window.cikavoApp?.status;
-      if(!st) return;
+    function show(icon, title, sub, {bar = null, ready = false, button = false} = {}){
       box.hidden = false;
-      const ready = st.state === 'ready', pct = Math.round(st.done / st.total * 100);
       box.classList.toggle('ready', ready);
-      $('offIco').innerHTML = ready ? ICO.ready : ICO.save;
-      $('offBar').hidden = st.state !== 'saving';
-      $('offBar').firstElementChild.style.width = pct + '%';
-      if(ready){
-        $('offTitle').textContent = 'Уроки працюють і без інтернету';
-        $('offSub').textContent = standalone ? 'Усе збережено на цьому пристрої.'
-          : ios ? 'Усе збережено на цьому пристрої. Щоб додати значок на екран: Safari → «Поділитися» → «На початковий екран».'
-          : 'Усе збережено на цьому пристрої — відкривай сайт навіть без мережі.';
-      }else if(st.state === 'saving'){
-        $('offTitle').textContent = `Зберігаємо уроки на цей пристрій… ${pct}%`;
-        $('offSub').textContent = 'Після цього сайт відкриватиметься й без інтернету. Можна вже вчитися — збереження йде фоном.';
-      }else{
-        $('offTitle').textContent = `Збережено ${pct}% уроків`;
-        $('offSub').textContent = 'Решта збережеться, коли знову відкриєш сайт з інтернетом.';
+      $('offIco').innerHTML = ICO[icon];
+      $('offTitle').textContent = title;
+      $('offSub').textContent = sub;
+      $('offBar').hidden = bar === null;
+      if(bar !== null) $('offBar').firstElementChild.style.width = bar + '%';
+      $('offInstall').hidden = !button;
+    }
+    function render(){
+      const A = window.cikavoApp;
+      if(!A || !/^https?:$/.test(location.protocol)) return;
+      if(A.mode === 'browser'){
+        // сайт у браузері лише онлайн; запрошуємо встановити, якщо браузер це вміє
+        if(A.prompt) show('app', 'Уроки без інтернету', 'Встанови застосунок cikavo.me — він збереже всі уроки на пристрої, і вони відкриватимуться навіть без мережі.', {button:true});
+        else if(A.ios) show('app', 'Уроки без інтернету', 'Додай застосунок cikavo.me: «Поділитися» → «На початковий екран». Він збереже всі уроки на пристрої, і вони відкриватимуться навіть без мережі.');
+        else box.hidden = true;
+        return;
       }
-      $('offInstall').hidden = !window.cikavoApp.prompt;
+      const st = A.status;
+      if(!st) return;
+      const pct = Math.round(st.done / st.total * 100);
+      if(st.state === 'ready') show('ready', 'Уроки працюють і без інтернету', 'Усе збережено на цьому пристрої.', {ready:true});
+      else if(st.state === 'saving') show('save', `Зберігаємо уроки на пристрій… ${pct}%`, 'Можна вже вчитися — збереження йде фоном.', {bar:pct});
+      else show('save', `Збережено ${pct}% уроків`, 'Решта збережеться, коли застосунок знову відкриють з інтернетом.');
     }
     document.addEventListener('cikavo-offline', render);
     document.addEventListener('cikavo-install', render);
+    addEventListener('load', render);
     $('offInstall').addEventListener('click', () => window.cikavoApp.install());
   })();
 </script>

@@ -10,7 +10,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '2236644343e5';
+const VERSION = '78f05ca49e14';
 const FILES = {
   "1/index.html": "3619b88cbfbd",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -314,8 +314,8 @@ const FILES = {
   "9/practice-db-queries/index.html": "930c9cab6e8c",
   "9/practice-sort-filter-pivot/index.html": "a05bcffc229f",
   "9/practice-sql-query/index.html": "84e457311077",
-  "about/index.html": "513e269f57b0",
-  "assets/app.js": "013c62101dfe",
+  "about/index.html": "38ef3f3546f3",
+  "assets/app.js": "46ae10985cae",
   "assets/app/apple-touch-icon.png": "b074c794285f",
   "assets/app/icon-192.png": "1ac7401e6668",
   "assets/app/icon-512.png": "a688a139a7b1",
@@ -395,7 +395,7 @@ const FILES = {
   "assets/topic-icons.js": "a16dda910dcb",
   "assets/topics.css": "ea7fe709f184",
   "assets/topics.js": "f2385758220e",
-  "index.html": "338e8099f7b6",
+  "index.html": "ae958caeae71",
   "labs/avatar-maker/index.html": "d69159521977",
   "labs/avatar-maker/logo.svg": "9dea4c88ab3a",
   "labs/frog-jump/index.html": "296fc4955ae2",
@@ -411,7 +411,7 @@ const FILES = {
   "labs/typing-race/logo.svg": "7e88b8307ad5",
   "labs/word-builder/index.html": "9fdbc84b4540",
   "labs/word-builder/logo.svg": "b0a431dd4c9f",
-  "manifest.webmanifest": "a6a4aa3e9bc3",
+  "manifest.webmanifest": "38fe96b21171",
   "python/index.html": "858324ed8bca",
   "python/lesson-arithmetic/index.html": "c8e22a95544e",
   "python/lesson-conditions/index.html": "0683a4a6e030",
