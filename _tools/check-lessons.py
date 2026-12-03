@@ -59,6 +59,8 @@ def main():
         print(f"{mark} {name}: блоків {r['blocks']} (випадково пройдено {r['finished']}), нейрончиків {r['neurons']}, посилання {r.get('link', '—')} симв.")
         for p in problems:
             print(f'    · {p}')
+    # офлайн-режим (sw.js): після змін сайту список файлів треба оновити — нагадуємо, але не провалюємо перевірку
+    subprocess.run([sys.executable, str(ROOT / '_tools' / 'build-offline.py'), '--check'])
     return 1 if failed else 0
 
 

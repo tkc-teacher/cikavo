@@ -28,6 +28,8 @@ footer .copy a.about-link:hover{background:currentColor;}
 footer .copy a.about-link:hover span{color:var(--surface,#fff);}`;
 
   const src   = document.currentScript ? document.currentScript.src : location.href;
+  // офлайн-режим і встановлення як застосунку — assets/app.js, підвантажується разом із футером на кожній сторінці
+  if(!window.cikavoApp) document.head.appendChild(Object.assign(document.createElement('script'), {src:new URL('app.js', src).href}));
   const about = new URL('../about/index.html', src);
   const dir   = u => u.pathname.replace(/index\.html$/, '');
   const onAbout = dir(new URL(location.href)) === dir(about);   // на самій сторінці «Про проєкт» — без посилання на себе
