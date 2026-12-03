@@ -51,6 +51,45 @@ function box(cx,cy,cz,w,h,d,color,o){
 }
 const ngon=(r,n,cx=0,cy=0,rot=0)=>Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n; return [cx+r*Math.cos(a), cy+r*Math.sin(a)];});
 const starPts=(cx,cy,r)=>Array.from({length:10},(_,i)=>{const a=Math.PI/2+i*Math.PI/5, rr=i%2?r*0.45:r; return [cx+rr*Math.cos(a), cy+rr*Math.sin(a)];});
+// Конус чи піраміда: основа — правильний n-кутник радіуса r з центром (cx, y0, cz), вершина на висоті h
+function cone(n, r, h, cx, y0, cz, color, o={}){
+  const base=ngon(r,n,0,0,o.rot||0).map(([u,w])=>[cx+u,y0,cz+w]), top=[cx,y0+h,cz], ctr=[cx,y0+h/3,cz];
+  const F=(pts)=>{ const a=sub(pts[1],pts[0]), b=sub(pts[2],pts[0]);
+    let nn=unit([a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]);
+    const c=avg(pts); if(dot(nn,sub(c,ctr))<0) nn=nn.map(v=>-v);
+    return {pts, n:nn, c, color, tex:o.tex, decals:[], kids:[]}; };
+  const cap0=F(base.slice()), sides=base.map((p,i)=>F([p, base[(i+1)%n], top]));
+  return {faces:[cap0,...sides], cap0, sides, center:ctr, hole:o.hole};
+}
+// Новий екземпляр моделі, поверненої на deg градусів навколо осі ('x'|'y'|'z', y — угору) через точку c
+function turnModel(m, axis, deg, c=[0,0,0]){
+  const a=deg*Math.PI/180, co=Math.cos(a), si=Math.sin(a);
+  const R = axis==='x' ? ([x,y,z])=>[x, y*co-z*si, y*si+z*co] : axis==='y' ? ([x,y,z])=>[x*co+z*si, y, -x*si+z*co] : ([x,y,z])=>[x*co-y*si, x*si+y*co, z];
+  const P=p=>{ const q=R(sub(p,c)); return [q[0]+c[0],q[1]+c[1],q[2]+c[2]]; };
+  const map=new Map(), out=mdl();
+  const face=f=>{ if(map.has(f)) return map.get(f);
+    const g={...f, pts:f.pts.map(P), n:R(f.n), c:P(f.c), decals:f.decals.map(d=>({...d, pts:d.pts.map(P)})), kids:[]}; map.set(f,g); return g; };
+  const part=p=>{
+    if(p.ball) return {...p, c:P(p.c)};
+    if(p.stick) return {...p, a:P(p.a), b:P(p.b)};
+    const q={...p, faces:p.faces.map(face), center:P(p.center)};
+    ['cap0','cap1','front','back','left','right','top','bottom'].forEach(k=>{ if(p[k]) q[k]=face(p[k]); });
+    if(p.sides) q.sides=p.sides.map(face);
+    return q; };
+  const pm=new Map(); m.parts.forEach(p=>pm.set(p, part(p)));
+  m.parts.forEach(p=>{ const q=pm.get(p);
+    if(p.on){ const host=m.parts.find(h=>h.faces&&h.faces.some(f=>f.kids.includes(p)));
+      const hf=host&&host.faces.find(f=>f.kids.includes(p)); out.add(q, hf?face(hf):undefined); }
+    else out.add(q); });
+  return out;
+}
+// Екранні координати точки p для погляду v (як у render3d) → [x, y]
+function project3d(v, p){
+  const cyw=Math.cos(v.yaw), syw=Math.sin(v.yaw), cp=Math.cos(v.pitch), sp=Math.sin(v.pitch);
+  const D=v.D||9, x=p[0], y=p[1]-(v.oy||0), z=p[2];
+  const x1=x*cyw+z*syw, z1=-x*syw+z*cyw, q=[x1, y*cp-z1*sp, y*sp+z1*cp], f=D/(D-q[2]);
+  return [v.W/2+q[0]*v.S*f, v.H/2+(v.dy||0)-q[1]*v.S*f];
+}
 function dec(face, pts, color, o={}){ face.decals.push({pts, color, ...o}); }
 function mdl(){ const m={parts:[]}; m.add=(p,on)=>{ if(on){ p.on=true; on.kids.push(p); } m.parts.push(p); return p; }; return m; }
 
@@ -70,7 +109,9 @@ function grad(color){
    v: W H S yaw pitch oy dy D; mode 'wire'|'clay'|'color'|'render'; floor+ground+shadow;
    ghost — модель пунктиром; axes — значок осей;
    grid:{n, y} — робоча площина Tinkercad розміром 2n×2n з клітинками 1 (= 10 мм);
-   marks:[{p:[x,y,z], kind:'handle'|'dot'|'hot'|'label'|'lift', text}] — маркери поверх моделі. */
+   marks:[{p:[x,y,z], kind:'handle'|'side'|'top'|'dot'|'hot'|'label'|'lift'|'rot'|'arc', text, ang, hit, on}] — маркери поверх моделі;
+   hit — маркер можна клацнути (g[data-hit], клас mk-hit, on — підсвічений), rot — значок-стрілка обертання (ang — нахил);
+   arc — дуга-стрілка обертання в площині e1–e2: {kind:'arc', c, e1, e2, r, a0, a1} (кути в градусах; без p кружечок клацання — посередині дуги). */
 function render3d(m, v){
   const cyw=Math.cos(v.yaw), syw=Math.sin(v.yaw), cp=Math.cos(v.pitch), sp=Math.sin(v.pitch);
   const D=v.D||9, S=v.S, CX=v.W/2, CY=v.H/2+(v.dy||0), oy=v.oy||0;
@@ -142,14 +183,30 @@ function render3d(m, v){
       out.push(`<polygon points="${P(f.pts)}" fill="none" stroke="#F2643D" stroke-width="${vis?2:1.2}" stroke-dasharray="6 4" opacity="${vis?1:.45}" stroke-linejoin="round"/>`); }));
   }
   // Маркери: ручки розміру, точки вирівнювання, підписи
+  // Точка дуги обертання: центр c, площина e1–e2, радіус r, кут a (°)
+  const arcPt=(mk,a)=>{ const t=a*Math.PI/180; return [0,1,2].map(k=>mk.c[k]+mk.r*(Math.cos(t)*mk.e1[k]+Math.sin(t)*mk.e2[k])); };
   (v.marks||[]).forEach(mk=>{
+    if(mk.kind==='arc' && !mk.p) mk={...mk, p:arcPt(mk,(mk.a0+mk.a1)/2)};
     const s=pr(rot(mk.p)), x=s[0].toFixed(1), y=s[1].toFixed(1);
+    if(mk.hit) out.push(`<g data-hit="${mk.hit}" class="mk-hit${mk.on?' on':''}"><circle cx="${x}" cy="${y}" r="${mk.hr||13}" fill="#000" opacity="0"/>`);
     if(mk.kind==='handle') out.push(`<rect x="${(s[0]-4).toFixed(1)}" y="${(s[1]-4).toFixed(1)}" width="8" height="8" fill="#fff" stroke="#1F2937" stroke-width="1.3"/>`);
+    else if(mk.kind==='side') out.push(`<rect x="${(s[0]-3.5).toFixed(1)}" y="${(s[1]-3.5).toFixed(1)}" width="7" height="7" fill="#1F2937" stroke="#fff" stroke-width="1"/>`);
     else if(mk.kind==='top') out.push(`<rect x="${(s[0]-4).toFixed(1)}" y="${(s[1]-4).toFixed(1)}" width="8" height="8" fill="#fff" stroke="#1F2937" stroke-width="1.3" transform="rotate(45 ${x} ${y})"/>`);
     else if(mk.kind==='lift') out.push(`<path d="M${x} ${(s[1]-14).toFixed(1)}l-5 11h10z" fill="#1F2937"/>`);
     else if(mk.kind==='dot') out.push(`<circle cx="${x}" cy="${y}" r="4" fill="#1F2937"/>`);
     else if(mk.kind==='hot') out.push(`<circle cx="${x}" cy="${y}" r="8" fill="#F2643D" opacity=".35"/><circle cx="${x}" cy="${y}" r="4.5" fill="#F2643D" stroke="#fff" stroke-width="1.5"/>`);
+    else if(mk.kind==='arc'){
+      const sp=a=>pr(rot(arcPt(mk,a))), pts=[], st=mk.a1>mk.a0?3:-3;
+      for(let a=mk.a0; st>0?a<=mk.a1:a>=mk.a1; a+=st) pts.push(sp(a));
+      const line=pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+      const head=(E,B)=>{ let tx=E[0]-B[0], ty=E[1]-B[1]; const l=Math.hypot(tx,ty)||1; tx/=l; ty/=l; const nx=-ty, ny=tx;
+        return `<path d="M${(E[0]+tx*8).toFixed(1)} ${(E[1]+ty*8).toFixed(1)}L${(E[0]+nx*5.5-tx*2).toFixed(1)} ${(E[1]+ny*5.5-ty*2).toFixed(1)}L${(E[0]-nx*5.5-tx*2).toFixed(1)} ${(E[1]-ny*5.5-ty*2).toFixed(1)}z" fill="${mk.on?'#1F9D63':'#1F2937'}" stroke="#fff" stroke-width="1" stroke-linejoin="round"/>`; };
+      out.push(`<polyline points="${line}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="${mk.on?'#1F9D63':'#1F2937'}" stroke-width="2.6" stroke-linecap="round"/>`
+        +head(pts[pts.length-1],pts[pts.length-2])+head(pts[0],pts[1]));
+    }
+    else if(mk.kind==='rot') out.push(`<g transform="translate(${x} ${y}) rotate(${mk.ang||0})"><path d="M-11 4a12 12 0 0 1 22 0" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M-11 4a12 12 0 0 1 22 0" fill="none" stroke="#1F2937" stroke-width="2.6"/><path d="M-15 1l4 7 4-6zM15 1l-4 7-4-6z" fill="#1F2937"/></g>`);
     else if(mk.kind==='label') out.push(`<g font-family="Roboto, sans-serif" font-size="11"><rect x="${(s[0]-17).toFixed(1)}" y="${(s[1]-8).toFixed(1)}" width="34" height="16" rx="3" fill="#fff" stroke="#9AA3B2"/><text x="${x}" y="${(s[1]+4).toFixed(1)}" text-anchor="middle" fill="#1F2937">${mk.text}</text></g>`);
+    if(mk.hit) out.push('</g>');
   });
   // Осі: ширина, висота, глибина
   if(v.axes){

@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Основні інструменти створення фігур. Інструменти трансформації — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  /* Гама «конструктор»: зелений + помаранчевий */
+  :root{
+    --pri:#13855B; --pri-dark:#0B5E3F; --org:#F07B1F; --org-dark:#B4530A;
+    --accent:var(--pri); --accent-dark:var(--pri-dark); --accent-soft:#E4F4EC;
+    --label:var(--org-dark);
+    --bg:#F4F8F5; --ink:#17302A; --ink-soft:#53675F; --line:#DCE9E1; --surface:#FFFFFF;
+    --note:var(--pri); --note-soft:#E4F4EC; --note-ink:var(--pri-dark);
+    --sun:var(--org); --sun-soft:#FEF0E2; --sun-ink:var(--org-dark);
+    --hud-bar:linear-gradient(90deg,var(--pri),var(--org));
+  }
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:18px; line-height:1; display:inline-block; vertical-align:middle; white-space:nowrap; direction:ltr; font-feature-settings:'liga'; overflow:hidden; width:1em;}
+
+  /* 3D-сцени (SVG) */
+  .v3d{display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none; touch-action:none;}
+  .stage{position:relative; background:linear-gradient(180deg,#FFFFFF,#EEF6F1); border:1.5px solid var(--line); border-radius:var(--radius-m); overflow:hidden;}
+  .mk-hit{cursor:pointer;}
+  .mk-hit > circle:first-child{transition:opacity .15s;}
+  .mk-hit:hover > circle:first-child{opacity:.28; fill:#F07B1F;}
+  .mk-hit.on > circle:first-child{opacity:.35; fill:#1F9D63;}
+  .grabbing .mk-hit{cursor:grabbing;}
+
+  /* Вікно редактора Tinkercad */
+  .tcw{border:1px solid #CBD3E1; border-radius:10px; overflow:hidden; background:#fff; font-family:'Roboto',sans-serif; font-size:12.5px; color:#1F2937; margin:10px 0 6px; box-shadow:0 2px 10px rgba(20,40,90,.06);}
+  .tcw-top{display:flex; align-items:center; gap:10px; height:42px; padding:0 10px; border-bottom:1px solid #E3E8F0;}
+  .tc-logo{display:grid; grid-template-columns:repeat(3,8px); gap:1.5px; flex-shrink:0;}
+  .tc-logo i{width:8px; height:8px; border-radius:1.5px; background:#1477D1;}
+  .tc-logo i:nth-child(3n+2){background:#F2643D;} .tc-logo i:nth-child(4n){background:#2FA84F;} .tc-logo i:nth-child(5){background:#F4C542;}
+  .tcw-name{font-size:14px; padding:3px 6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tcw-act{margin-left:auto; display:flex; gap:6px; align-items:center;}
+  .tb{border:1px solid #CBD3E1; border-radius:4px; padding:3px 10px; background:#fff; font-size:12px; white-space:nowrap; color:#1F2937;}
+  .tb.pri{background:#1477D1; color:#fff; border-color:#1477D1;}
+  @media (max-width:560px){ .tcw-act .tb:not(.pri){display:none;} }
+  .tcw-tools{display:flex; align-items:center; gap:2px; height:34px; padding:0 8px; border-bottom:1px solid #E3E8F0;}
+  .ti{min-width:28px; height:26px; display:flex; align-items:center; justify-content:center; gap:4px; border-radius:4px; color:#3F4B5E; padding:0 3px; border:0; background:none; font:inherit;}
+  button.ti{cursor:pointer;} button.ti:hover{background:#EEF2F8;}
+  button.ti:disabled{opacity:.35; cursor:default; background:none;}
+  .grow{flex:1;}
+  .tcw-main{display:grid; grid-template-columns:46px 1fr 150px;}
+  .tcw-main.wide{grid-template-columns:46px 1fr 200px;}
+  @media (max-width:640px){ .tcw-main, .tcw-main.wide{grid-template-columns:40px 1fr;} .tcw-right{grid-column:1/-1; border-left:0 !important; border-top:1px solid #E3E8F0;} .tcw-right .shp{grid-template-columns:repeat(4,1fr); max-width:320px;} }
+  .tcw-left{display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 0;}
+  .vcube{width:36px; height:36px;}
+  .rb{width:24px; height:24px; border-radius:50%; border:1px solid #CBD3E1; display:flex; align-items:center; justify-content:center; background:#fff; color:#3F4B5E;}
+  .rb .ms{font-size:15px;}
+  .tcw-scene{position:relative; min-height:200px;}
+  .tcw-snap{position:absolute; right:8px; bottom:6px; font-size:11px; color:#5B6578; background:rgba(255,255,255,.85); border-radius:4px; padding:1px 5px; pointer-events:none;}
+  .tcw-right{border-left:1px solid #E3E8F0; padding:8px;}
+  .tcw-sel{border:1px solid #CBD3E1; border-radius:4px; padding:3px 6px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;}
+  .shp{display:grid; grid-template-columns:1fr 1fr; gap:4px;}
+  .shp div{text-align:center; font-size:10.5px; border-radius:6px; padding:2px 0 3px; color:#3F4B5E;}
+  .shp svg{width:100%; height:auto; display:block;}
+  .tcw.wrong-flash{animation:shakeX .35s ease;}
+  @keyframes shakeX{25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+
+  /* Завдання над емуляторами */
+  .goal{font:700 16.5px 'Baloo 2',sans-serif; background:var(--sun-soft); color:var(--sun-ink); border-radius:var(--radius-m); padding:8px 14px; margin-top:6px;}
+  .goal.ok{background:#E3F5EC; color:#146B44;}
+  .fb{min-height:22px; font-size:14px; color:#B3261E; margin:6px 0 0;}
+  .fb.tip{color:var(--ink-soft);}
+
+  /* Повторення: з'єднай лініями */
+  .rc-ex{position:relative;}
+  .wires{position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; overflow:visible; z-index:5;}
+  .wires path{fill:none; stroke-width:2.5; stroke-linecap:round;}
+  .wires .wire{stroke:var(--w); stroke-width:3;}
+  .wires .rubber{stroke:var(--accent); stroke-dasharray:7 6;}
+  .rz{position:relative; transition:box-shadow .15s, background-color .15s;}
+  .rc-ex.picking .rz:not(.done){cursor:pointer;}
+  .rc-ex.picking .rz:not(.done):hover, .rz.drop-over{box-shadow:inset 0 0 0 2.5px #FAB005; background-color:rgba(250,176,5,.1);}
+  .rz.wrong{box-shadow:inset 0 0 0 2.5px #E03131; background-color:rgba(224,49,49,.08);}
+  .rz-b{position:absolute; z-index:4; width:24px; height:24px; border-radius:50%; background:#fff; border:2.5px solid var(--accent); color:var(--accent); font:800 14px/19px 'Baloo 2',sans-serif; text-align:center; pointer-events:none; box-sizing:border-box;}
+  .rz.done .rz-b{background:var(--w); border-color:var(--w); color:#fff;}
+  #rcWin .tcw-name{overflow:visible; margin-right:30px;}
+  #rcWin .tcw-act .tb.rc-exp{margin-left:30px;}
+  @media (max-width:560px){ #rcWin .tcw-act .tb.rc-exp{display:block;} #rcWin .tcw-act > .ms{display:none;} }
+  .rz-axis{position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border-radius:50%;}
+  .rz-axis .rz-b{left:5px; top:-22px;}
+  .rc-pool{display:flex; flex-wrap:wrap; gap:22px 10px; justify-content:center; margin-top:24px;}
+  .rc-chip{position:relative; z-index:6; background:var(--surface); border:2px solid var(--line); border-radius:var(--radius-m); padding:8px 12px 7px; cursor:pointer; text-align:center; user-select:none; -webkit-user-select:none; touch-action:none; max-width:190px;}
+  .rc-chip::before{content:''; position:absolute; left:50%; top:-9px; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:#fff; border:3px solid var(--accent); box-sizing:border-box; cursor:crosshair;}
+  .rc-chip b{font-family:'Baloo 2',sans-serif; font-size:15.5px; display:block; line-height:1.15;}
+  .rc-chip small{font-size:12px; color:var(--ink-soft); line-height:1.25; display:block;}
+  .rc-chip.selected{border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);}
+  .rc-chip.linked{border-color:var(--w); background:color-mix(in srgb, var(--w) 10%, #fff); cursor:default;}
+  .rc-chip.linked::before{background:var(--w); border-color:var(--w); cursor:default;}
+  html.wiring, html.wiring *{cursor:crosshair !important;}
+
+  /* Крок 1: панель фігур */
+  .shapes-big{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; padding:10px; background:#fff; border:1px solid #CBD3E1; border-radius:10px; font-family:'Roboto',sans-serif; margin-top:10px;}
+  @media (max-width:640px){ .shapes-big{grid-template-columns:repeat(3,1fr);} }
+  .shp-tile{border:1.5px solid transparent; border-radius:8px; background:#F7F9FC; padding:4px 4px 6px; text-align:center; cursor:pointer; transition:border-color .15s, background .15s; font:inherit; color:#1F2937;}
+  .shp-tile:hover{border-color:#8FB3DE; background:#EEF4FC;}
+  .shp-tile svg{display:block; width:100%; height:auto;}
+  .shp-tile b{display:block; font-weight:500; font-size:13px;}
+  .shp-tile small{display:block; font-size:11.5px; color:#5B6578;}
+  .shp-tile.good{border-color:#1F9D63; background:#E3F5EC;}
+  .shp-tile.wrong-flash{border-color:#E5484D; background:#FDECEC; animation:shakeX .35s ease;}
+  .sk-map{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0;}
+  @media (max-width:640px){ .sk-map{grid-template-columns:1fr;} }
+  .sk-map div{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:8px 12px; font-size:14.5px;}
+  .sk-map b{color:var(--pri-dark);}
+
+  /* Крок 2: панель Shape */
+  .insp{font-family:'Roboto',sans-serif; font-size:12.5px;}
+  .insp-h{display:flex; justify-content:space-between; align-items:center; font-weight:500; margin-bottom:8px;}
+  .insp-h .ms{font-size:15px; color:#5B6578;}
+  .insp-row{display:flex; gap:6px; margin-bottom:8px;}
+  .insp-b{flex:1; border:1px solid #CBD3E1; border-radius:4px; padding:5px 2px; display:flex; align-items:center; gap:5px; justify-content:center; font:inherit; background:#fff; cursor:pointer; color:#1F2937;}
+  .insp-b:hover{background:#EEF2F8;}
+  .insp-b.sel{border-color:#1477D1; box-shadow:0 0 0 2px #D6E8FB;}
+  .sw{width:14px; height:14px; border-radius:3px; border:1px solid rgba(0,0,0,.2);}
+  .sw.hole{background:repeating-linear-gradient(45deg,#C3C8D2 0 3px,#fff 3px 5px);}
+  .pal{display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin-bottom:10px;}
+  .pal button{aspect-ratio:1; border-radius:3px; border:1px solid rgba(0,0,0,.15); cursor:pointer; padding:0;}
+  .pal button.sel{outline:2px solid #1477D1; outline-offset:1px;}
+  .pal button.wrong-flash{animation:shakeX .35s ease; outline:2px solid #E5484D;}
+  .pal.off{display:none;}
+  .prm{display:grid; grid-template-columns:auto 1fr 38px; gap:6px; align-items:center; margin-bottom:6px;}
+  .prm span{color:#3F4B5E;}
+  .prm input[type=range]{width:100%; accent-color:#1477D1;}
+  .prm output{border:1px solid #CBD3E1; border-radius:3px; text-align:center; padding:1px 0; font-size:12px;}
+  .prm.dim{opacity:.45;}
+
+  /* Крок 3: ручки */
+  .legend{list-style:none; padding:0; margin:12px 0; display:grid; grid-template-columns:1fr 1fr; gap:8px 18px;}
+  @media (max-width:640px){ .legend{grid-template-columns:1fr;} }
+  .legend li{display:flex; gap:10px; align-items:center; font-size:15px;}
+  .legend svg{width:30px; height:30px; flex-shrink:0;}
+
+  /* Крок 4: клавіші */
+  .move-ui{display:flex; flex-wrap:wrap; gap:14px 22px; align-items:center; margin-top:10px;}
+  .keys-mod{display:flex; gap:8px;}
+  .key{font:700 15px 'Roboto',sans-serif; min-width:46px; height:42px; padding:0 12px; border:1.5px solid #B9C4D3; border-bottom-width:4px; border-radius:8px; background:#fff; color:#1F2937; cursor:pointer; transition:background .12s, transform .08s;}
+  .key:active, .key.press{transform:translateY(2px); border-bottom-width:2px;}
+  .key.on{background:#FFE7CF; border-color:var(--org); color:var(--org-dark);}
+  .key.wrong-flash{background:#FDECEC; border-color:#E5484D;}
+  .arrows{display:grid; grid-template-columns:repeat(3,46px); grid-template-rows:42px 42px; gap:4px;}
+  .arrows .key{min-width:0; padding:0; font-size:18px;}
+  .arrows [data-d=up]{grid-column:2;}
+  .arrows [data-d=left]{grid-column:1; grid-row:2;} .arrows [data-d=down]{grid-column:2; grid-row:2;} .arrows [data-d=right]{grid-column:3; grid-row:2;}
+  .pos{font:500 14px 'Roboto',sans-serif; color:#3F4B5E; line-height:1.6;}
+  .pos b{font-weight:700;} .pos .x{color:#D63B3B;} .pos .y{color:#1F9D63;} .pos .z{color:#2F6FE0;}
+  .pos .hit{background:#E3F5EC; border-radius:4px; padding:0 3px;}
+
+  /* Крок 5–6 */
+  .angle-tag{position:absolute; transform:translate(-50%,-50%); font:700 13px 'Roboto',sans-serif; background:#1F2937; color:#fff; border-radius:4px; padding:2px 7px; pointer-events:none; display:none;}
+  .row-btns{display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;}
+  .small-btn{font:700 14px 'Baloo 2',sans-serif; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:3px 14px; cursor:pointer;}
+  .small-btn:hover{border-color:var(--pri);}
+  .small-btn:disabled{opacity:.4; cursor:default;}
+
+  /* Крок 7: Ctrl + D */
+  .dup-demo{display:grid; grid-template-columns:1.2fr 1fr; gap:14px; align-items:center; margin:10px 0 14px;}
+  @media (max-width:700px){ .dup-demo{grid-template-columns:1fr;} }
+  .dup-cap{font-size:15px;}
+  .kbd{display:inline-block; font:700 13px 'Roboto',sans-serif; border:1.5px solid #B9C4D3; border-bottom-width:3px; border-radius:6px; padding:0 7px; background:#fff; white-space:nowrap;}
+
+  /* Крок 8: моделювання */
+  .desk-row{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0 16px;}
+  @media (max-width:640px){ .desk-row{grid-template-columns:1fr;} }
+  .desk-row figure{margin:0; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); overflow:hidden;}
+  .desk-row figcaption{padding:8px 12px; font-size:14.5px; border-top:1.5px solid var(--line);}
+  .desk-row figcaption b{color:var(--pri-dark);}
+  .hyp{list-style:none; padding:0; margin:10px 0 14px; display:grid; gap:8px;}
+  .hyp li{background:var(--surface); border:1.5px solid var(--line); border-left:5px solid var(--org); border-radius:var(--radius-s); padding:8px 12px; font-size:15px;}
+  .hyp b{color:var(--org-dark);}
+</style>
+</head>
+<body data-lesson="lesson9-3d-shapes-transform" data-hud="9 клас · Фігури й трансформації">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Тривимірне моделювання</div>
+      <h1>Фігури й інструменти трансформації</h1>
+      <p>Навчимося брати готові фігури в Tinkercad, налаштовувати їх, а потім переміщувати, обертати й масштабувати — так, як це роблять у справжньому редакторі.</p>
+      <button class="btn-primary" onclick="document.getElementById('recap').scrollIntoView()">Почати</button>
+    </div>
+    <!-- Маскот: виділений кубик з ручками й стрілкою обертання -->
+    <svg class="mascot" viewBox="0 0 140 140" fill="none">
+      <circle cx="70" cy="70" r="56" fill="#E4F4EC"/>
+      <ellipse cx="70" cy="114" rx="40" ry="8" fill="#CFE6D8"/>
+      <path d="M36 62l34-16 34 16-34 16z" fill="#7FD3A8"/>
+      <path d="M36 62l34 16v32l-34-16z" fill="#13855B"/>
+      <path d="M70 78l34-16v32l-34 16z" fill="#0B5E3F"/>
+      <path d="M36 62l34-16 34 16v32l-34 16-34-16z" stroke="#17302A" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="58" cy="84" r="3.4" fill="#fff"/><circle cx="82" cy="84" r="3.4" fill="#fff"/>
+      <circle cx="58.6" cy="84.6" r="1.6" fill="#17302A"/><circle cx="82.6" cy="84.6" r="1.6" fill="#17302A"/>
+      <path d="M63 94q7 5 14 0" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="31" y="90" width="9" height="9" fill="#fff" stroke="#17302A" stroke-width="2"/>
+      <rect x="100" y="90" width="9" height="9" fill="#fff" stroke="#17302A" stroke-width="2"/>
+      <rect x="65.5" y="106" width="9" height="9" fill="#fff" stroke="#17302A" stroke-width="2"/>
+      <path d="M70 40l-6-12h12z" fill="#17302A"/>
+      <path d="M104 40a22 22 0 0 1 14 16" stroke="#F07B1F" stroke-width="4" stroke-linecap="round"/>
+      <path d="M112 56l7 4 1-9z" fill="#F07B1F"/>
+      <path d="M100 38l-2-8 8 2z" fill="#F07B1F"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <!-- ПОВТОРЕННЯ -->
+  <section class="block" id="recap">
+    <div class="step-label">Повторення · Програми для 3D</div>
+    <h2>Пригадаймо вікно Tinkercad</h2>
+    <p>Минулого уроку ми познайомилися з вікном Tinkercad і осями X, Y, Z. Ці частини вікна сьогодні знадобляться.</p>
+    <p class="soft">Потягни лінію від кружечка над карткою до частини вікна з «?» — або клацни картку, а потім частину вікна.</p>
+    <div class="exercise rc-ex" id="rcEx">
+      <div class="tcw" id="rcWin"></div>
+      <div class="rc-pool" id="rcPool"></div>
+      <svg class="wires" id="rcWires"><path class="rubber" id="rcRubber"/></svg>
+      <div class="progress-line" id="rcProgress"></div>
+    </div>
+  </section>
+
+  <!-- КРОК 1 -->
+  <section class="block">
+    <div class="step-label">Крок 1 · Базові фігури</div>
+    <h2>Панель Basic Shapes</h2>
+    <p>У Tinkercad модель складають із готових фігур. Їх беруть на панелі <b>Basic Shapes</b> праворуч і перетягують на робочу площину (або клацають фігуру, а потім — місце на площині).</p>
+    <div class="sk-map">
+      <div>У SketchUp малюють <b>Line</b> (лінію) → у Tinkercad є <b>Scribble</b> — малювання від руки.</div>
+      <div>У SketchUp <b>Rectangle</b> + витягування вгору → у Tinkercad одразу <b>Box</b>.</div>
+      <div>У SketchUp <b>Circle</b> + витягування вгору → у Tinkercad одразу <b>Cylinder</b>.</div>
+    </div>
+
+    <h3>Яку фігуру взяти?</h3>
+    <p class="soft">Прочитай, що треба змоделювати, і клацни фігуру на панелі, з якої варто почати.</p>
+    <div class="exercise" id="shpTask">
+      <div class="goal" id="shpQ"></div>
+      <div class="shapes-big" id="shpPanel"></div>
+      <div class="fb" id="shpFb"></div>
+      <div class="progress-line" id="shpProgress"></div>
+    </div>
+  </section>
+
+  <!-- КРОК 2 -->
+  <section class="block">
+    <div class="step-label">Крок 2 · Налаштування фігури</div>
+    <h2>Панель Shape: колір, отвір і параметри</h2>
+    <p>Коли фігуру виділено, з'являється панель <b>Shape</b>. На ній:</p>
+    <ul>
+      <li><b>Solid</b> — тверде тіло; клацни, щоб обрати колір;</li>
+      <li><b>Hole</b> — отвір: прозора фігура, яка вирізає дірку в іншій, коли їх групують;</li>
+      <li><b>параметри</b> — у кожної фігури свої: у циліндра <b>Sides</b> (кількість бічних граней), у куба <b>Radius</b> (заокруглення кутів).</li>
+    </ul>
+    <p class="soft">Виконай завдання на панелі Shape праворуч від сцени.</p>
+    <div class="exercise" id="inspTask">
+      <div class="goal" id="inspQ"></div>
+      <div class="tcw" id="inspWin"></div>
+      <div class="fb" id="inspFb"></div>
+      <div class="progress-line" id="inspProgress"></div>
+    </div>
+  </section>
+
+  <!-- КРОК 3 -->
+  <section class="block">
+    <div class="step-label">Крок 3 · Ручки виділення</div>
+    <h2>Трансформація — це ручки довкола фігури</h2>
+    <p><b>Трансформація</b> — зміна положення, повороту чи розміру фігури без зміни її форми. У SketchUp для цього є окремі інструменти Move, Rotate і Scale. У Tinkercad їх замінюють <b>ручки</b>, що з'являються довкола виділеної фігури:</p>
+    <ul class="legend">
+      <li><svg viewBox="0 0 30 30"><rect x="9" y="9" width="12" height="12" fill="#fff" stroke="#1F2937" stroke-width="2"/></svg><div><b>Білий квадратик у куті</b> — довжина й ширина разом</div></li>
+      <li><svg viewBox="0 0 30 30"><rect x="10" y="10" width="10" height="10" fill="#1F2937"/></svg><div><b>Чорний квадратик на ребрі</b> — лише один розмір</div></li>
+      <li><svg viewBox="0 0 30 30"><path d="M15 6l9 9-9 9-9-9z" fill="#fff" stroke="#1F2937" stroke-width="2"/></svg><div><b>Квадратик згори</b> — висота</div></li>
+      <li><svg viewBox="0 0 30 30"><path d="M15 7l-7 15h14z" fill="#1F2937"/></svg><div><b>Чорний конус над фігурою</b> — підняти чи опустити</div></li>
+      <li><svg viewBox="-1 0 32 30" fill="none"><path d="M4 19A13 13 0 0 1 26 19" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M4 19A13 13 0 0 1 26 19" stroke="#1F2937" stroke-width="2.6" stroke-linecap="round"/><path d="M0.3 24.9L9.3 20L0.8 14.6zM29.7 24.9L20.7 20L29.2 14.6z" fill="#1F2937" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg><div><b>Вигнута стрілка</b> — повернути (обертання)</div></li>
+      <li><svg viewBox="0 0 30 30"><rect x="1" y="8" width="28" height="14" rx="3" fill="#fff" stroke="#9AA3B2"/><text x="15" y="19" font-size="9" text-anchor="middle" font-family="Roboto" fill="#1F2937">20.00</text></svg><div><b>Число біля ребра</b> — розмір у мм; клацни, щоб ввести своє</div></li>
+    </ul>
+    <p class="soft">Клацни ручку на фігурі, якою виконаєш дію.</p>
+    <div class="exercise" id="hdTask">
+      <div class="goal" id="hdQ"></div>
+      <div class="tcw" id="hdWin"></div>
+      <div class="fb" id="hdFb"></div>
+      <div class="progress-line" id="hdProgress"></div>
+    </div>
+  </section>
+
+  <!-- КРОК 4 -->
+  <section class="block">
+    <div class="step-label">Крок 4 · Переміщення</div>
+    <h2>Move: посунути фігуру</h2>
+    <p>Найпростіше — потягнути фігуру мишею по робочій площині. А точно посунути допомагають клавіші-стрілки:</p>
+    <ul>
+      <li><span class="kbd">←</span> <span class="kbd">→</span> — ліворуч і праворуч, <span class="kbd">↑</span> <span class="kbd">↓</span> — від себе й до себе, на 1 мм;</li>
+      <li><span class="kbd">Shift</span> + стрілка — одразу на 10 мм;</li>
+      <li><span class="kbd">Ctrl</span> + <span class="kbd">↑</span> чи <span class="kbd">↓</span> — угору чи вниз, як чорний конус.</li>
+    </ul>
+    <p class="soft">Постав червоний кубик на пунктирний контур. Натискай клавіші на екрані або справжні — клацни спершу по вікну. Shift і Ctrl на екрані вмикаються й вимикаються клацанням.</p>
+    <div class="exercise" id="mvTask">
+      <div class="goal" id="mvQ"></div>
+      <div class="tcw" id="mvWin" tabindex="0"></div>
+      <div class="move-ui">
+        <div class="keys-mod"><button class="key" data-m="shift">Shift</button><button class="key" data-m="ctrl">Ctrl</button></div>
+        <div class="arrows">
+          <button class="key" data-d="up">↑</button><button class="key" data-d="left">←</button><button class="key" data-d="down">↓</button><button class="key" data-d="right">→</button>
+        </div>
+        <div class="pos" id="mvPos"></div>
+      </div>
+      <div class="fb" id="mvFb"></div>
+      <div class="progress-line" id="mvProgress"></div>
+    </div>
+  </section>
+
+  <!-- КРОК 5 -->
+  <section class="block">
+    <div class="step-label">Крок 5 · Обертання</div>
+    <h2>Rotate: повернути фігуру</h2>
+    <p>Довкола виділеної фігури є три вигнуті стрілки — по одній для кожної осі. Наведи на стрілку — з'явиться коло-транспортир, потягни — фігура повернеться.</p>
+    <div class="note">Tinkercad повертає «сходинками» по 22,5°: так легко отримати рівно 45° чи 90°. Точний кут можна ввести з клавіатури в рамці з числом.</div>
+    <p class="soft">Поверни гірку так, щоб вона збіглася з пунктирним контуром. Тягни стрілку мишею чи пальцем довкола кола.</p>
+    <div class="exercise" id="rtTask">
+      <div class="goal" id="rtQ"></div>
+      <div class="tcw" id="rtWin"></div>
+      <div class="row-btns"><button class="small-btn" id="rtUndo">↶ Скасувати поворот</button></div>
+      <div class="fb" id="rtFb"></div>
+      <div class="progress-line" id="rtProgress"></div>
+    </div>
+  </section>
+
+  <!-- КРОК 6 -->
+  <section class="block">
+    <div class="step-label">Крок 6 · Масштабування</div>
+    <h2>Scale: змінити розмір</h2>
+    <p>Розмір змінюють ручками: кутова тягне довжину й ширину разом, ручка на ребрі — один розмір, верхня — висоту. Числа біля ребер показують розміри в міліметрах.</p>
+    <div class="note">Утримуй <span class="kbd">Shift</span>, коли тягнеш кутову ручку, — фігура збільшиться пропорційно, не сплющиться. А з <span class="kbd">Alt</span> вона росте від центру в обидва боки.</div>
+    <p class="soft">Потягни ручки, щоб брусок збігся з пунктирним контуром. Одна клітинка сітки — 10 мм.</p>
+    <div class="exercise" id="scTask">
+      <div class="goal" id="scQ"></div>
+      <div class="tcw" id="scWin"></div>
+      <div class="fb" id="scFb"></div>
+      <div class="progress-line" id="scProgress"></div>
+    </div>
+  </section>
+
+  <!-- КРОК 7 -->
+  <section class="block">
+    <div class="step-label">Крок 7 · Копії та віддзеркалення</div>
+    <h2>Копіювати, повторити, віддзеркалити</h2>
+    <p>Для однакових деталей — ніжок стола, стовпчиків паркану — фігуру не створюють щоразу заново, а копіюють.</p>
+    <div class="dup-demo">
+      <div class="stage" id="dupView"></div>
+      <div class="dup-cap"><p><span class="kbd">Ctrl</span> + <span class="kbd">D</span> — <b>Duplicate and repeat</b>: створює копію на тому самому місці. Посунь її — і кожне наступне <span class="kbd">Ctrl</span> + <span class="kbd">D</span> повторить і копію, і зсув.</p><p>Так за кілька секунд виростає цілий паркан.</p></div>
+    </div>
+    <h3>Що зробить комбінація?</h3>
+    <p class="soft">Обери клавіші, а потім клацни дію, яку вони виконують.</p>
+    <div class="exercise">
+      <div class="match-pool" id="keyPool"></div>
+      <div id="keyList"></div>
+      <div class="progress-line" id="keyProgress"></div>
+    </div>
+  </section>
+
+  <!-- КРОК 8 -->
+  <section class="block">
+    <div class="step-label">Крок 8 · Моделювання як спосіб пізнання</div>
+    <h2>Гіпотеза, прогноз, модель</h2>
+    <p><b>Моделювання</b> — створення спрощеної копії об'єкта чи явища, щоб його дослідити. 3D-модель дозволяє перевірити ідею, ще нічого не виготовивши.</p>
+    <ul class="hyp">
+      <li><b>Гіпотеза</b> — припущення: «Якщо знизити парту на 5 см, нижчим учням буде зручніше».</li>
+      <li><b>Прогноз</b> — що станеться далі: «Спина менше втомлюватиметься, діти не сутулитимуться».</li>
+      <li><b>Моделювання</b> — зробити 3D-моделі звичайної й нижчої парти, порівняти й зробити висновок.</li>
+    </ul>
+    <div class="desk-row">
+      <figure><div id="deskA"></div><figcaption><b>Звичайна парта</b> — висота 76 см</figcaption></figure>
+      <figure><div id="deskB"></div><figcaption><b>Нижча парта</b> — висота 71 см</figcaption></figure>
+    </div>
+    <h3>Дослідження «Велопарковка»</h3>
+    <p class="soft">Учні хочуть перевірити свою ідею на моделі. Обирай, що відбувається першим, другим і далі.</p>
+    <div class="exercise">
+      <ol class="seq-done" id="seqDone"></ol>
+      <div class="seq-q" id="seqQ"></div>
+      <div class="seq-opts" id="seqOpts"></div>
+      <div class="choice-feedback" id="seqFb"></div>
+    </div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Основні інструменти створення фігур. Інструменти трансформації» · 9 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/mini3d.js"></script>
+<script>
+/* ============ СПІЛЬНЕ: вікно Tinkercad ============ */
+const ms=n=>`<span class="ms">${n}</span>`;
+const LOGO='<div class="tc-logo">'+'<i></i>'.repeat(9)+'</div>';
+const svgOf=(m,o)=>`<svg viewBox="0 0 ${o.W} ${o.H}">${render3d(m, Object.assign({yaw:0.6,pitch:0.42,mode:'render',oy:1},o))}</svg>`;
+const one=f=>()=>{ const m=mdl(); f(m); return m; };
+const SHAPES={
+  Box:     {ua:'брусок', m:one(m=>m.add(box(0,1,0,2,2,2,'#E8433A')))},
+  Cylinder:{ua:'циліндр', m:one(m=>m.add(prism(ngon(1,24),'y',0,2,'#F29A2E')))},
+  Sphere:  {ua:'куля', m:one(m=>m.add({ball:true,c:[0,1,0],r:1.05,color:'#3D7FE0'}))},
+  Roof:    {ua:'дах', m:one(m=>m.add(prism([[-1,0],[1,0],[0,2]],'z',-1,1,'#2FA84F')))},
+  Cone:    {ua:'конус', m:one(m=>m.add(cone(24,1,2,0,0,0,'#8E5BD9')))},
+  Wedge:   {ua:'клин', m:one(m=>m.add(prism([[-1,0],[1,0],[-1,2]],'z',-1,1,'#14B8A6')))},
+  Pyramid: {ua:'піраміда', m:one(m=>m.add(cone(4,1.35,2,0,0,0,'#F4C542',{rot:Math.PI/4})))},
+  Polygon: {ua:'многокутник', m:one(m=>m.add(prism(ngon(1.1,6),'y',0,1.1,'#1E5BB8')))},
+  Star:    {ua:'зірка', m:one(m=>m.add(prism(starPts(0,0,1.2),'y',0,0.6,'#F2B33D')))},
+  Torus:   {ua:'тор', m:one(m=>{ for(let i=0;i<18;i++){ const a=i*Math.PI/9; m.add({ball:true,c:[Math.cos(a)*0.85,0.35,Math.sin(a)*0.85],r:0.36,color:'#2F6FE0'}); } })}
+};
+const thumb=k=>svgOf(SHAPES[k].m(),{W:60,H:52,S:11,oy:1.1});
+const VCUBE=`<svg class="vcube" viewBox="0 0 40 40"><path d="M20 4l15 8-15 8-15-8z" fill="#EEF2F8" stroke="#8A97AD"/><path d="M5 12l15 8v16L5 28z" fill="#DCE3EE" stroke="#8A97AD"/><path d="M20 20l15-8v16l-15 8z" fill="#C9D3E3" stroke="#8A97AD"/><text x="20" y="14" font-size="5" text-anchor="middle" fill="#5B6578" font-family="Roboto">TOP</text><text x="12" y="27" font-size="4.2" text-anchor="middle" fill="#5B6578" font-family="Roboto" transform="rotate(27 12 27)">FRONT</text><text x="28" y="27" font-size="4.2" text-anchor="middle" fill="#5B6578" font-family="Roboto" transform="rotate(-27 28 27)">RIGHT</text></svg>`;
+/* Будує вікно редактора в el; right — вміст правої панелі (за замовчуванням Basic Shapes). Повертає елемент сцени. */
+function tcwin(el, o={}){
+  const tools=[['content_copy'],['content_paste'],['library_add'],['delete'],['undo','undo'],['redo']]
+    .map(([i,id])=>id?`<button class="ti" data-tool="${id}" title="Undo (Ctrl + Z)">${ms(i)}</button>`:`<span class="ti">${ms(i)}</span>`).join('');
+  const right=o.right ?? `<div class="tcw-sel">Basic Shapes ${ms('arrow_drop_down')}</div><div class="shp">${['Box','Cylinder','Sphere','Roof'].map(k=>`<div>${thumb(k)}${k}</div>`).join('')}</div>`;
+  el.innerHTML=`<div class="tcw-top">${LOGO}<span class="tcw-name">${o.name||'Мій проєкт'}</span>
+      <div class="tcw-act">${ms('person_add')}<span class="tb">Import</span><span class="tb">Export</span><span class="tb pri">Send To</span></div></div>
+    <div class="tcw-tools">${tools}<span class="grow"></span>
+      <span class="ti">${ms('align_horizontal_center')}<span style="font-size:12px">Align</span></span><span class="ti">${ms('flip')}</span><span class="ti">${ms('join')}<span style="font-size:12px">Group</span></span></div>
+    <div class="tcw-main${o.wide?' wide':''}">
+      <div class="tcw-left">${VCUBE}<span class="rb">${ms('home')}</span><span class="rb">${ms('fit_screen')}</span><span class="rb">${ms('add')}</span><span class="rb">${ms('remove')}</span></div>
+      <div class="tcw-scene"><span class="tcw-snap">Snap Grid 1.0 mm ▾</span></div>
+      <div class="tcw-right">${right}</div>
+    </div>`;
+  return el.querySelector('.tcw-scene');
+}
+const flash=(el,cls='wrong-flash')=>{ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls),600); };
+/* Координати вказівника у системі viewBox сцени */
+const svgPt=(svg,v,e)=>{ const r=svg.getBoundingClientRect(); return [(e.clientX-r.left)*v.W/r.width, (e.clientY-r.top)*v.H/r.height]; };
+
+/* ============ ПОВТОРЕННЯ: З'ЄДНАЙ ЛІНІЯМИ ============ */
+(function(){
+  const PARTS=[
+    { name:'Назва проєкту', short:'клацни, щоб перейменувати' },
+    { name:'Export', short:'зберегти модель у файл' },
+    { name:'Панель інструментів', short:'копіювати, видалити, скасувати' },
+    { name:'ViewCube', short:'вид згори, спереду, збоку' },
+    { name:'Робоча площина', short:'сітка, на якій будують' },
+    { name:'Basic Shapes', short:'готові фігури' },
+    { name:'Вісь Z', short:'висота, вгору-вниз' }
+  ];
+  const win=document.getElementById('rcWin'), ex=document.getElementById('rcEx');
+  const scene=tcwin(win,{name:'Мій будиночок'});
+  const house=mdl(); const hb=house.add(box(0,1,0,2,2,2,'#F4C542')); house.add(prism([[-1,2],[1,2],[0,3.6]],'z',-1,1,'#E8433A'), hb.top);
+  [[[3.2,0.02,0],'#D63B3B'],[[0,0.02,-3.2],'#1F9D63'],[[0,4.2,0],'#2F6FE0']].forEach(([b,c])=>{ house.add({stick:true,a:[-2.4,0.02,2.2],b:[b[0]-2.4,b[1],b[2]+2.2],w:0.07,color:c}); house.add({ball:true,c:[b[0]-2.4,b[1],b[2]+2.2],r:0.14,color:c}); });
+  const V={W:480,H:300,S:34,yaw:0.55,pitch:0.45,oy:1.7,dy:-6,mode:'render',grid:{n:3},drag:false};
+  viewer(scene, house, V);
+  const ax=project3d(V,[-2.4,4.2,2.2]);
+  scene.insertAdjacentHTML('beforeend',`<div class="rz-axis" style="left:${ax[0]/V.W*100}%; top:${ax[1]/V.H*100}%"></div>`);
+  // Частини вікна-цілі й місця кружечків «?»
+  const Z=[
+    [win.querySelector('.tcw-name'), 'left:100%; margin-left:4px; top:50%; margin-top:-12px'],
+    [win.querySelectorAll('.tb')[1], 'left:-29px; top:50%; margin-top:-12px'],
+    [win.querySelector('.tcw-tools'), 'left:196px; top:4px'],
+    [win.querySelector('.vcube'), 'left:26px; top:-6px'],
+    [scene, 'left:60%; bottom:28px'],
+    [win.querySelector('.tcw-right'), 'right:8px; bottom:8px'],
+    [scene.querySelector('.rz-axis'), '']
+  ];
+  const vc=win.querySelector('.vcube'); const vw=document.createElement('span'); vw.style.display='inline-block'; vc.replaceWith(vw); vw.appendChild(vc); Z[3][0]=vw;
+  win.querySelector('.tcw-act').style.overflow='visible';
+  win.querySelectorAll('.tb')[1].classList.add('rc-exp');
+  const zones=Z.map(([el,pos],i)=>{ el.classList.add('rz'); el.dataset.i=i; el.insertAdjacentHTML('beforeend',`<span class="rz-b" style="${pos}">?</span>`); return el; });
+  const wires=document.getElementById('rcWires'), rubber=document.getElementById('rcRubber'), pool=document.getElementById('rcPool'), prog=document.getElementById('rcProgress');
+  const hit=trackTask(ex, PARTS.length, PARTS.length+2);
+  const links=[]; let selected=null;
+  const upd=()=>prog.textContent = links.length===PARTS.length ? 'Усі частини вікна з\'єднано ✓' : `З'єднано: ${links.length} з ${PARTS.length}`;
+  const local=(x,y)=>{ const r=ex.getBoundingClientRect(); return [x-r.left, y-r.top]; };
+  const chipPt=c=>{ const r=c.getBoundingClientRect(); return local(r.left+r.width/2, r.top-2); };
+  const zonePt=z=>{ const r=z.querySelector(':scope > .rz-b').getBoundingClientRect(); return local(r.left+r.width/2, r.bottom-1); };
+  const WIRE=['#E8590C','#1971C2','#2F9E44','#AE3EC9','#E64980','#0C8599','#F59F00'];
+  const curve=(a,b)=>{ const m=(a[1]+b[1])/2; return `M${a[0]} ${a[1]} C${a[0]} ${m} ${b[0]} ${m} ${b[0]} ${b[1]}`; };
+  function drawWires(){
+    wires.querySelectorAll('.wire').forEach(n=>n.remove());
+    links.forEach(([c,z])=>rubber.insertAdjacentHTML('beforebegin',`<path class="wire" style="--w:${c.style.getPropertyValue('--w')}" d="${curve(chipPt(c), zonePt(z))}"/>`));
+  }
+  new ResizeObserver(drawWires).observe(ex);
+  const select=c=>{ pool.querySelectorAll('.rc-chip').forEach(x=>x.classList.remove('selected')); selected=c; c?.classList.add('selected'); ex.classList.toggle('picking',!!c); };
+  function place(c,z){
+    if(z.classList.contains('done') || c.classList.contains('linked')) return;
+    if(+c.dataset.i===+z.dataset.i){
+      select(null);
+      const col=WIRE[links.length%WIRE.length];
+      c.style.setProperty('--w',col); z.style.setProperty('--w',col);
+      c.classList.add('linked'); z.classList.add('done'); z.querySelector(':scope > .rz-b').textContent='✓';
+      links.push([c,z]); drawWires(); addNeurons(1); hit(); upd();
+      if(links.length===PARTS.length) addNeurons(2);
+    } else { z.classList.add('wrong'); setTimeout(()=>z.classList.remove('wrong'),450); }
+  }
+  // Найглибша зона під точкою (вісь лежить усередині робочої площини)
+  const target=(x,y)=>{ const z=document.elementFromPoint(x,y)?.closest('.rz'); return z && win.contains(z) && !z.classList.contains('done') ? z : null; };
+  shuffle(PARTS.map((p,i)=>i)).forEach(i=>{
+    const c=document.createElement('div'); c.className='rc-chip'; c.dataset.i=i;
+    c.innerHTML=`<b>${PARTS[i].name}</b><small>${PARTS[i].short}</small>`;
+    c.addEventListener('pointerdown',e=>{
+      if(e.button>0 || c.classList.contains('linked')) return;
+      const sx=e.clientX, sy=e.clientY; let wiring=false, over=null;
+      const setOver=t=>{ if(t===over) return; over?.classList.remove('drop-over'); over=t; over?.classList.add('drop-over'); };
+      const move=ev=>{
+        if(!wiring){ if(Math.hypot(ev.clientX-sx, ev.clientY-sy)<6) return; wiring=true; select(c); document.documentElement.classList.add('wiring'); }
+        ev.preventDefault();
+        rubber.setAttribute('d', curve(chipPt(c), local(ev.clientX, ev.clientY)));
+        setOver(target(ev.clientX, ev.clientY));
+      };
+      const end=ev=>{
+        removeEventListener('pointermove',move); removeEventListener('pointerup',end); removeEventListener('pointercancel',end);
+        if(!wiring){ select(c); return; }
+        rubber.removeAttribute('d'); setOver(null); document.documentElement.classList.remove('wiring');
+        const z=ev.type==='pointerup' ? target(ev.clientX, ev.clientY) : null;
+        if(z) place(c,z); else select(null);
+      };
+      addEventListener('pointermove',move,{passive:false}); addEventListener('pointerup',end); addEventListener('pointercancel',end);
+    });
+    pool.appendChild(c);
+  });
+  zones.forEach(z=>z.addEventListener('click',e=>{ e.stopPropagation(); if(selected) place(selected,z); }));
+  upd();
+})();
+
+/* ============ КРОК 1: ЯКУ ФІГУРУ ВЗЯТИ ============ */
+(function(){
+  const Q=[
+    { q:'Колесо для іграшкової машинки', a:'Cylinder' },
+    { q:'Ріжок для морозива', a:'Cone' },
+    { q:'Футбольний м\'яч', a:'Sphere' },
+    { q:'Цеглина для стіни', a:'Box' },
+    { q:'Похилий пандус для скейтборду', a:'Wedge' },
+    { q:'Гайка, яку закручують ключем', a:'Polygon' },
+    { q:'Двосхилий верх собачої будки', a:'Roof' },
+    { q:'Прикраса на верхівку новорічної ялинки', a:'Star' }
+  ];
+  const WHY={ Box:'Box — брусок із прямими кутами.', Cylinder:'Cylinder — циліндр: кругла основа й пряма бічна стінка.', Sphere:'Sphere — куля.', Roof:'Roof — дах із двома схилами.',
+    Cone:'Cone — конус: кругла основа, що звужується до вершини.', Wedge:'Wedge — клин: одна грань похила.', Pyramid:'Pyramid — піраміда: квадратна основа й чотири трикутні грані.',
+    Polygon:'Polygon — призма з багатокутником в основі (за замовчуванням шестикутник).', Star:'Star — плаский зірчастий брусок.', Torus:'Torus — тор, «бублик».' };
+  const panel=document.getElementById('shpPanel'), qEl=document.getElementById('shpQ'), fb=document.getElementById('shpFb'), prog=document.getElementById('shpProgress');
+  panel.innerHTML=Object.keys(SHAPES).map(k=>`<button class="shp-tile" data-k="${k}">${svgOf(SHAPES[k].m(),{W:80,H:66,S:15,oy:1.1})}<b>${k}</b><small>${SHAPES[k].ua}</small></button>`).join('');
+  const hit=trackTask(document.getElementById('shpTask'), Q.length, Q.length+2);
+  let i=0, busy=false;
+  const ask=()=>{ qEl.className='goal'; qEl.textContent=`${i+1} з ${Q.length}. ${Q[i].q}`; prog.textContent=`Готово: ${i} з ${Q.length}`; };
+  panel.querySelectorAll('.shp-tile').forEach(t=>t.addEventListener('click',()=>{
+    if(busy || i>=Q.length) return;
+    const k=t.dataset.k;
+    if(k===Q[i].a){
+      busy=true; fb.textContent=''; t.classList.add('good'); addNeurons(1); hit();
+      qEl.className='goal ok'; qEl.textContent='✓ '+WHY[k];
+      i++;
+      setTimeout(()=>{ t.classList.remove('good'); busy=false;
+        if(i===Q.length){ addNeurons(2); qEl.textContent='✓ Усі фігури підібрано!'; prog.textContent=`Готово: ${Q.length} з ${Q.length}`; busy=true; return; }
+        ask(); }, 1300);
+    } else { flash(t); fb.textContent='Не зовсім. '+WHY[k]; }
+  }));
+  ask();
+})();
+
+/* ============ КРОК 2: ПАНЕЛЬ SHAPE ============ */
+(function(){
+  const COLORS=[['#E8433A','червоний'],['#F29A2E','помаранчевий'],['#F4C542','жовтий'],['#2FA84F','зелений'],['#3D7FE0','синій'],['#8E5BD9','фіолетовий'],['#EC6AA8','рожевий'],['#8B5A2B','коричневий'],['#FFFFFF','білий'],['#9AA3B2','сірий'],['#4B5563','темно-сірий'],['#111827','чорний']];
+  const right=`<div class="insp"><div class="insp-h">Shape <span>${ms('lightbulb')} ${ms('lock_open')}</span></div>
+      <div class="insp-row"><button class="insp-b sel" data-t="solid"><span class="sw" id="inspSw" style="background:#F29A2E"></span>Solid</button><button class="insp-b" data-t="hole"><span class="sw hole"></span>Hole</button></div>
+      <div class="pal off" id="inspPal">${COLORS.map(([c,n])=>`<button data-c="${c}" title="${n}" style="background:${c}"></button>`).join('')}</div>
+      <label class="prm"><span>Sides</span><input type="range" min="3" max="64" value="20" id="inspSides"><output id="inspSidesV">20</output></label>
+      <div class="prm dim"><span>Bevel</span><input type="range" disabled value="0"><output>0</output></div>
+      <div class="prm dim"><span>Segments</span><input type="range" disabled value="1"><output>1</output></div></div>`;
+  const win=document.getElementById('inspWin');
+  const scene=tcwin(win,{name:'Майстерня фігур', right, wide:true});
+  const st={sides:20, hole:false, color:'#F29A2E'};
+  const model=()=>{ const m=mdl(); m.add(prism(ngon(1.6,st.sides,0,0,Math.PI/2),'y',0,1.8,st.color,{hole:st.hole})); return m; };
+  const marks=()=>[[-1.6,0,0],[1.6,0,0],[0,0,1.6],[0,0,-1.6]].map(p=>({p,kind:'handle'})).concat([{p:[0,1.8,0],kind:'top'},{p:[0,2.6,0],kind:'lift'}]);
+  const view=viewer(scene, model, {W:420,H:270,S:34,yaw:0.55,pitch:0.55,oy:0.9,dy:10,mode:'render',grid:{n:4},drag:false,marks:marks()});
+  const T=[
+    { q:'1 з 4. Зроби з циліндра гайку: постав 6 бічних граней (Sides).', ok:()=>st.sides===6&&!st.hole, done:'✓ Шість граней — як у справжньої гайки.' },
+    { q:'2 з 4. Тепер — монетка: зроби циліндр якомога гладкішим.', ok:()=>st.sides===64&&!st.hole, done:'✓ 64 грані — найбільше, циліндр виглядає круглим.' },
+    { q:'3 з 4. Перетвори фігуру на отвір — нею вирізатимуть дірку в іншій фігурі.', ok:()=>st.hole, done:'✓ Hole — фігура стала прозорою, у смужку.' },
+    { q:'4 з 4. Поверни тверде тіло й пофарбуй його в зелений.', ok:()=>!st.hole&&st.color==='#2FA84F', done:'✓ Тверде зелене тіло готове!' }
+  ];
+  const task=document.getElementById('inspTask'), qEl=document.getElementById('inspQ'), fb=document.getElementById('inspFb'), prog=document.getElementById('inspProgress');
+  const hit=trackTask(task, T.length, T.length+2);
+  let i=0, busy=false;
+  const ask=()=>{ qEl.className='goal'; qEl.textContent=T[i].q; prog.textContent=`Готово: ${i} з ${T.length}`; fb.textContent=''; };
+  const check=()=>{
+    view.draw();
+    if(busy || i>=T.length || !T[i].ok()) return;
+    busy=true; addNeurons(1); hit(); qEl.className='goal ok'; qEl.textContent=T[i].done; i++;
+    setTimeout(()=>{ busy=false; if(i===T.length){ addNeurons(2); prog.textContent=`Готово: ${T.length} з ${T.length}`; qEl.textContent='✓ Ти вмієш налаштовувати фігуру!'; busy=true; return; } ask(); }, 1300);
+  };
+  const sides=win.querySelector('#inspSides'), sidesV=win.querySelector('#inspSidesV'), pal=win.querySelector('#inspPal'), sw=win.querySelector('#inspSw');
+  sides.addEventListener('input',()=>{ st.sides=+sides.value; sidesV.textContent=st.sides; view.draw(); });
+  sides.addEventListener('change',check);
+  win.querySelectorAll('.insp-b').forEach(b=>b.addEventListener('click',()=>{
+    win.querySelectorAll('.insp-b').forEach(x=>x.classList.toggle('sel',x===b));
+    st.hole = b.dataset.t==='hole';
+    pal.classList.toggle('off', st.hole);
+    if(!st.hole && i===3) fb.textContent='';
+    check();
+  }));
+  pal.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    if(busy) return;
+    const c=b.dataset.c;
+    if(i===3 && c!=='#2FA84F'){ flash(b); fb.textContent=`Це ${b.title}. Знайди зелений.`; return; }
+    st.color=c; sw.style.background=c; pal.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b)); fb.textContent=''; check();
+  }));
+  ask();
+})();
+
+/* ============ КРОК 3: РУЧКИ ============ */
+(function(){
+  const win=document.getElementById('hdWin');
+  const scene=tcwin(win,{name:'Ручки виділення'});
+  const m=mdl(); m.add(box(0,1,0,4,2,3,'#3D7FE0'));
+  const x0=-2,x1=2,z0=-1.5,z1=1.5,h=2;
+  const R=[
+    // Дуги лежать у площині свого обертання, як у Tinkercad: на площині біля кута, на передній і на правій грані
+    {kind:'arc',c:[0,0.02,0],e1:[1,0,0],e2:[0,0,1],r:3.05,a0:118,a1:152,hit:'rotV',hr:18},
+    {kind:'arc',c:[0,1,z1],e1:[1,0,0],e2:[0,1,0],r:2.75,a0:142,a1:172,hit:'rotH',hr:16},
+    {kind:'arc',c:[x1,1,0],e1:[0,0,1],e2:[0,1,0],r:2.2,a0:118,a1:152,hit:'rotH',hr:16}
+  ];
+  const base=[
+    ...[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([x,z])=>({p:[x,0,z],kind:'handle',hit:'corner'})),
+    ...[[0,z0],[x1,0],[0,z1],[x0,0]].map(([x,z])=>({p:[x,0,z],kind:'side',hit:'side'})),
+    {p:[0,h,0],kind:'top',hit:'top'}, {p:[0,h+1.1,0],kind:'lift',hit:'lift',hr:11},
+    {p:[0,0,z1+1],kind:'label',text:'40.00'}, {p:[x1+1.3,0,0],kind:'label',text:'30.00'},
+    ...R
+  ];
+  const view=viewer(scene, m, {W:440,H:290,S:36,yaw:0.55,pitch:0.5,oy:1.2,dy:-4,mode:'render',grid:{n:5},drag:false,marks:base});
+  const Q=[
+    { q:'Зробити брусок вищим', a:'top' },
+    { q:'Підняти брусок над робочою площиною, щоб він «завис» у повітрі', a:'lift' },
+    { q:'Зробити брусок довшим лише в один бік', a:'side' },
+    { q:'Збільшити довжину й ширину одночасно', a:'corner' },
+    { q:'Розвернути брусок, як стрілку компаса, не відриваючи від площини', a:'rotV' },
+    { q:'Покласти брусок на бік', a:'rotH' }
+  ];
+  const WHY={ top:'Це верхня ручка — вона змінює висоту.', lift:'Це чорний конус — він піднімає й опускає фігуру.', side:'Це ручка на ребрі — вона змінює один розмір.',
+    corner:'Це кутова ручка — вона тягне довжину й ширину разом.', rotV:'Ця стрілка лежить на площині — вона крутить фігуру довкола вертикальної осі.', rotH:'Ця стрілка стоїть сторч — вона перекидає фігуру набік.' };
+  const task=document.getElementById('hdTask'), qEl=document.getElementById('hdQ'), fb=document.getElementById('hdFb'), prog=document.getElementById('hdProgress');
+  const hit=trackTask(task, Q.length, Q.length+2);
+  let i=0, busy=false;
+  const ask=()=>{ qEl.className='goal'; qEl.textContent=`${i+1} з ${Q.length}. ${Q[i].q}`; prog.textContent=`Готово: ${i} з ${Q.length}`; };
+  const mark=k=>{ view.v.marks=base.map(b=>Object.assign({},b,{on:b.hit===k})); view.draw(); };
+  view.svg.addEventListener('click',e=>{
+    const g=e.target.closest('[data-hit]'); if(!g || busy || i>=Q.length) return;
+    const k=g.dataset.hit;
+    if(k===Q[i].a){
+      busy=true; fb.textContent=''; mark(k); addNeurons(1); hit();
+      qEl.className='goal ok'; qEl.textContent='✓ '+WHY[k]; i++;
+      setTimeout(()=>{ mark(null); busy=false;
+        if(i===Q.length){ addNeurons(2); qEl.textContent='✓ Усі ручки знайдено!'; prog.textContent=`Готово: ${Q.length} з ${Q.length}`; busy=true; return; }
+        ask(); }, 1400);
+    } else { flash(win); fb.textContent='Не ця. '+WHY[k]; }
+  });
+  ask();
+})();
+
+/* ============ КРОК 4: ПЕРЕМІЩЕННЯ ============ */
+(function(){
+  const win=document.getElementById('mvWin');
+  const scene=tcwin(win,{name:'Переміщення'});
+  const pos=[0,0,0];          // X, Y (від себе), Z (вгору) у мм
+  const T=[
+    { q:'1 з 3. Посунь кубик на 30 мм праворуч і на 20 мм від себе.', t:[30,20,0] },
+    { q:'2 з 3. Постав кубик на синій брусок.', t:[-20,-20,20], shelf:true },
+    { q:'3 з 3. Підніми кубик над бруском рівно на 5 мм — нехай «висить у повітрі».', t:[-20,-20,25], shelf:true }
+  ];
+  const E=p=>[p[0]/10, p[2]/10+1, -p[1]/10];
+  let i=0, busy=false;
+  const cube=(p,c)=>{ const e=E(p); return box(e[0],e[1],e[2],2,2,2,c); };
+  const model=()=>{ const m=mdl(); if(T[Math.min(i,T.length-1)].shelf) m.add(box(-2,1,2,2,2,2,'#3D7FE0')); m.add(cube(pos,'#E8433A')); return m; };
+  const marks=()=>{ const e=E(pos), y0=e[1]-1;
+    return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>({p:[e[0]+a,y0,e[2]+b],kind:'handle'})).concat([{p:[e[0],y0+2,e[2]],kind:'top'},{p:[e[0],y0+3,e[2]],kind:'lift'}]); };
+  const view=viewer(scene, model, {W:440,H:290,S:29,yaw:0.5,pitch:0.55,oy:1.4,dy:14,mode:'render',grid:{n:5},drag:false});
+  const qEl=document.getElementById('mvQ'), fb=document.getElementById('mvFb'), prog=document.getElementById('mvProgress'), posEl=document.getElementById('mvPos');
+  const task=document.getElementById('mvTask');
+  const hit=trackTask(task, T.length, T.length+2);
+  const mods={shift:false, ctrl:false};
+  const modBtn=k=>task.querySelector(`[data-m="${k}"]`);
+  function draw(){
+    const t=T[Math.min(i,T.length-1)].t;
+    view.v.marks=marks(); view.v.ghost=i<T.length?(()=>{ const g=mdl(); g.add(cube(t,'#000')); return g; })():null; view.draw();
+    const c=(n,cls,a)=>`<span class="${cls}${i<T.length&&pos[a]===t[a]?' hit':''}">${n} <b>${pos[a]}</b></span>`;
+    posEl.innerHTML=`Кубик: ${c('X','x',0)} · ${c('Y','y',1)} · ${c('Z','z',2)} мм`;
+  }
+  function ask(){ qEl.className='goal'; qEl.textContent=T[i].q; prog.textContent=`Готово: ${i} з ${T.length}`; fb.textContent=''; draw(); }
+  function move(d, shift, ctrl, btn){
+    if(busy || i>=T.length) return;
+    const step=shift?10:1, t=T[i].t;
+    let a, s;
+    if(ctrl && (d==='up'||d==='down')){ a=2; s=d==='up'?1:-1; }
+    else if(d==='left'||d==='right'){ a=0; s=d==='right'?1:-1; }
+    else { a=1; s=d==='up'?1:-1; }
+    const nv=pos[a]+s*step;
+    if(Math.abs(nv-t[a])>Math.abs(pos[a]-t[a])){
+      if(btn) flash(btn);
+      flash(win); fb.className='fb';
+      const name=['X','Y','Z'][a];
+      fb.textContent = pos[a]===t[a] ? `За віссю ${name} кубик уже на місці.` : `Так кубик віддаляється від цілі за віссю ${name}.`;
+      if(a===2 && !ctrl) fb.textContent+=' Угору — з Ctrl.';
+      return;
+    }
+    pos[a]=nv; fb.className='fb'; fb.textContent=''; draw();
+    if(pos.every((v,k)=>v===t[k])){
+      busy=true; addNeurons(1); hit(); qEl.className='goal ok'; qEl.textContent='✓ Кубик на місці!'; i++;
+      setTimeout(()=>{ busy=false; if(i===T.length){ addNeurons(2); prog.textContent=`Готово: ${T.length} з ${T.length}`; qEl.textContent='✓ Ти вмієш точно переміщувати фігури!'; busy=true; draw(); return; } ask(); }, 1200);
+    } else if(a!==2 && T[i].t[2]>pos[2] && pos[0]===t[0] && pos[1]===t[1]){
+      fb.className='fb tip'; fb.textContent='Тепер угору: Ctrl + ↑ (з Shift — на 10 мм).';
+    }
+  }
+  task.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.m; mods[k]=!mods[k]; b.classList.toggle('on',mods[k]); }));
+  task.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>move(b.dataset.d, mods.shift, mods.ctrl, b)));
+  const DIRS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+  win.addEventListener('pointerdown',()=>win.focus());
+  win.addEventListener('keydown',e=>{
+    const d=DIRS[e.key]; if(!d) return;
+    e.preventDefault();
+    const b=task.querySelector(`[data-d="${d}"]`); b.classList.add('press'); setTimeout(()=>b.classList.remove('press'),120);
+    move(d, e.shiftKey||mods.shift, e.ctrlKey||e.metaKey||mods.ctrl, b);
+  });
+  ask();
+})();
+
+/* ============ КРОК 5: ОБЕРТАННЯ ============ */
+(function(){
+  const win=document.getElementById('rtWin');
+  const scene=tcwin(win,{name:'Обертання'});
+  const C=[0,1,0], RR=1.9;
+  const wedge=()=>{ const m=mdl(); m.add(prism([[-1,0],[1,0],[-1,2]],'z',-1,1,'#14B8A6')); return m; };
+  const turnTo=(hist,col)=>{ let m=wedge(); hist.forEach(([a,d])=>{ m=turnModel(m,a,d,C); }); if(col) m.parts.forEach(p=>p.faces.forEach(f=>f.color=col)); return m; };
+  // Кільця-транспортири: центр, e1, e2 (поворот на +θ веде e1 до e2), кут, де стоїть стрілка
+  const AX={
+    y:{c:[0,0.03,0], e1:[1,0,0], e2:[0,0,-1], t:225},
+    x:{c:[1.08,1,0], e1:[0,1,0], e2:[0,0,1], t:45},
+    z:{c:[0,1,1.08], e1:[1,0,0], e2:[0,1,0], t:135}
+  };
+  const ring=(a,t)=>{ const A=AX[a], r=t*Math.PI/180; return [0,1,2].map(k=>A.c[k]+RR*(Math.cos(r)*A.e1[k]+Math.sin(r)*A.e2[k])); };
+  const T=[
+    { q:'1 з 3. Розверни гірку так, щоб схил дивився на тебе.', h:[['y',-90]] },
+    { q:'2 з 3. Поклади гірку на бік — схил стане вертикальною стінкою.', h:[['x',90]] },
+    { q:'3 з 3. Переверни гірку догори дриґом — як на пунктирному контурі.', h:[['z',180]] }
+  ];
+  let i=0, hist=[], drag=null, hov=null, busy=false;
+  const model=()=>turnTo(drag&&drag.deg?hist.concat([[drag.a,drag.deg]]):hist);
+  const view=viewer(scene, model, {W:440,H:300,S:40,yaw:0.6,pitch:0.45,oy:1.1,dy:10,mode:'render',grid:{n:4},drag:false});
+  const v=view.v, svg=view.svg;
+  const tag=document.createElement('div'); tag.className='angle-tag'; scene.appendChild(tag);
+  const P=p=>project3d(v,p);
+  function marks(){
+    return Object.keys(AX).map(a=>{ const A=AX[a];
+      return {kind:'arc', c:A.c, e1:A.e1, e2:A.e2, r:RR, a0:A.t-17, a1:A.t+17, hit:a, hr:18, on:(drag&&drag.a===a)}; });
+  }
+  function ringSVG(a){
+    const pts=[]; for(let t=0;t<=360;t+=6){ const s=P(ring(a,t)); pts.push(s[0].toFixed(1)+','+s[1].toFixed(1)); }
+    let ticks=''; for(let t=0;t<360;t+=22.5){ const A=AX[a], r=t*Math.PI/180;
+      const s1=P(ring(a,t)), s2=P([0,1,2].map(k=>A.c[k]+RR*0.88*(Math.cos(r)*A.e1[k]+Math.sin(r)*A.e2[k]))); ticks+=`<line x1="${s1[0].toFixed(1)}" y1="${s1[1].toFixed(1)}" x2="${s2[0].toFixed(1)}" y2="${s2[1].toFixed(1)}"/>`; }
+    return `<g pointer-events="none" stroke="#1477D1" fill="none" opacity=".75"><polyline points="${pts.join(' ')}" stroke-width="1.6"/><g stroke-width="1.2">${ticks}</g></g>`;
+  }
+  function draw(){
+    v.ghost = i<T.length ? turnTo(T[i].h) : null;
+    v.marks = marks();
+    view.draw();
+    const a=drag?drag.a:hov; if(a) svg.insertAdjacentHTML('beforeend', ringSVG(a));
+  }
+  const key=m=>{ const s=new Set(); m.parts.forEach(p=>p.faces.forEach(f=>f.pts.forEach(q=>s.add(q.map(x=>(Math.round(x*100)/100+0).toFixed(2)).join(','))))); return s; };
+  const same=(a,b)=>{ const A=key(a), B=key(b); return A.size===B.size && [...A].every(x=>B.has(x)); };
+  const qEl=document.getElementById('rtQ'), fb=document.getElementById('rtFb'), prog=document.getElementById('rtProgress'), undo=document.getElementById('rtUndo');
+  const task=document.getElementById('rtTask');
+  const hit=trackTask(task, T.length, T.length+2);
+  function ask(){ qEl.className='goal'; qEl.textContent=T[i].q; prog.textContent=`Готово: ${i} з ${T.length}`; fb.textContent=''; hist=[]; undo.disabled=true; draw(); }
+  const ang=(p,c)=>Math.atan2(p[1]-c[1], p[0]-c[0]);
+  svg.addEventListener('pointerdown',e=>{
+    const g=e.target.closest('[data-hit]'); if(!g || busy || i>=T.length) return;
+    e.preventDefault();
+    const a=g.dataset.hit, A=AX[a], c=P(A.c), s1=P(ring(a,0)), s2=P(ring(a,90));
+    const sign=Math.sign((s1[0]-c[0])*(s2[1]-c[1])-(s1[1]-c[1])*(s2[0]-c[0]))||1;
+    drag={a, c, sign, start:ang(svgPt(svg,v,e),c), deg:0};
+    svg.setPointerCapture(e.pointerId); svg.classList.add('grabbing'); draw();
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(!drag){ const g=e.target.closest('[data-hit]'), h=g?g.dataset.hit:null; if(h!==hov){ hov=h; draw(); } return; }
+    let d=(ang(svgPt(svg,v,e),drag.c)-drag.start)*180/Math.PI;
+    d=((d+540)%360)-180;
+    const deg=Math.round(drag.sign*d/22.5)*22.5;
+    if(deg!==drag.deg){ drag.deg=deg; draw(); }
+    const r=svg.getBoundingClientRect(), p=svgPt(svg,v,e);
+    tag.style.display='block'; tag.style.left=(p[0]*r.width/v.W)+'px'; tag.style.top=(p[1]*r.height/v.H-26)+'px';
+    tag.textContent=(drag.deg>0?'+':'')+String(drag.deg).replace('.',',')+'°';
+  });
+  const up=()=>{
+    if(!drag) return;
+    const d=drag; drag=null; tag.style.display='none'; svg.classList.remove('grabbing');
+    if(d.deg){ hist.push([d.a,d.deg]); undo.disabled=false; }
+    draw();
+    if(!d.deg){ fb.className='fb tip'; fb.textContent='Тягни стрілку вздовж кола, доки не з\'явиться потрібний кут.'; return; }
+    fb.className='fb'; fb.textContent='';
+    if(same(turnTo(hist), turnTo(T[i].h))){
+      busy=true; addNeurons(1); hit(); qEl.className='goal ok'; qEl.textContent='✓ Гірка збіглася з контуром!'; i++;
+      setTimeout(()=>{ busy=false; if(i===T.length){ addNeurons(2); prog.textContent=`Готово: ${T.length} з ${T.length}`; qEl.textContent='✓ Ти вмієш обертати фігури!'; undo.disabled=true; busy=true; draw(); return; } ask(); }, 1300);
+    } else if(hist.length>=3){
+      flash(win); fb.textContent='Щось пішло не так. Натисни «Скасувати поворот» і спробуй іншу стрілку.';
+    }
+  };
+  svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
+  svg.addEventListener('pointerleave',()=>{ if(!drag && hov){ hov=null; draw(); } });
+  const doUndo=()=>{ if(busy||!hist.length) return; hist.pop(); undo.disabled=!hist.length; fb.textContent=''; draw(); };
+  undo.addEventListener('click',doUndo);
+  win.querySelector('[data-tool="undo"]').addEventListener('click',doUndo);
+  ask();
+})();
+
+/* ============ КРОК 6: МАСШТАБУВАННЯ ============ */
+(function(){
+  const win=document.getElementById('scWin');
+  const scene=tcwin(win,{name:'Масштабування'});
+  const X0=-4, ZB=-3;                       // задній лівий кут лишається на місці
+  const LIM=[90,70,70];
+  let dim=[20,20,20], i=0, drag=null, busy=false;   // L (X), W (Y), H (Z) у мм
+  const T=[
+    { q:'1 з 3. Зроби з кубика довгу лавку: 80 мм завдовжки.', t:[80,20,20] },
+    { q:'2 з 3. Тепер — тонка плитка: ширша й довша, але дуже низька.', t:[50,50,10] },
+    { q:'3 з 3. Збудуй вежу: трохи ширшу за кубик і втричі вищу.', t:[30,30,60] }
+  ];
+  const geo=d=>({x1:X0+d[0]/10, zf:ZB+d[1]/10, h:d[2]/10});
+  const boxOf=(d,c)=>{ const g=geo(d); return box((X0+g.x1)/2, g.h/2, (ZB+g.zf)/2, d[0]/10, g.h, d[1]/10, c); };
+  const model=()=>{ const m=mdl(); m.add(boxOf(dim,'#2FA84F')); return m; };
+  const view=viewer(scene, model, {W:440,H:300,S:27,yaw:0.55,pitch:0.5,oy:2.2,dy:16,mode:'render',grid:{n:5},drag:false});
+  const v=view.v, svg=view.svg;
+  const n2=x=>x.toFixed(2);
+  function draw(){
+    const g=geo(dim), mx=(X0+g.x1)/2, mz=(ZB+g.zf)/2, a=drag?drag.k:null;
+    v.marks=[
+      {p:[X0,0,ZB],kind:'handle'},{p:[g.x1,0,ZB],kind:'handle'},{p:[X0,0,g.zf],kind:'handle'},
+      {p:[g.x1,0,g.zf],kind:'handle',hit:'c',on:a==='c'},
+      {p:[g.x1,0,mz],kind:'side',hit:'r',on:a==='r'}, {p:[mx,0,g.zf],kind:'side',hit:'f',on:a==='f'},
+      {p:[X0,0,mz],kind:'side'}, {p:[mx,0,ZB],kind:'side'},
+      {p:[mx,g.h,mz],kind:'top',hit:'t',on:a==='t'}, {p:[mx,g.h+1,mz],kind:'lift'},
+      {p:[mx,0,g.zf+1],kind:'label',text:n2(dim[0])}, {p:[g.x1+1.3,0,mz],kind:'label',text:n2(dim[1])}, {p:[g.x1+0.9,g.h/2,g.zf],kind:'label',text:n2(dim[2])}
+    ];
+    v.ghost = i<T.length ? (()=>{ const m=mdl(); m.add(boxOf(T[i].t,'#000')); return m; })() : null;
+    view.draw();
+  }
+  const qEl=document.getElementById('scQ'), fb=document.getElementById('scFb'), prog=document.getElementById('scProgress');
+  const task=document.getElementById('scTask');
+  const hit=trackTask(task, T.length, T.length+2);
+  function ask(){ dim=[20,20,20]; qEl.className='goal'; qEl.textContent=T[i].q; prog.textContent=`Готово: ${i} з ${T.length}`; fb.textContent=''; draw(); }
+  // Де на екрані ручка k для розмірів d
+  const hpos=(k,d)=>{ const G=geo(d), mx=(X0+G.x1)/2, mz=(ZB+G.zf)/2;
+    return project3d(v, k==='c'?[G.x1,0,G.zf] : k==='r'?[G.x1,0,mz] : k==='f'?[mx,0,G.zf] : [mx,G.h,mz]); };
+  const AXK={c:[0,1], r:[0], f:[1], t:[2]};
+  const steps=k=>{ const a=[]; for(let x=5;x<=LIM[k];x+=5) a.push(x); return a; };
+  svg.addEventListener('pointerdown',e=>{
+    const g=e.target.closest('[data-hit]'); if(!g || busy || i>=T.length) return;
+    e.preventDefault();
+    const k=g.dataset.hit, p=svgPt(svg,v,e), h=hpos(k,dim);
+    drag={k, off:[p[0]-h[0], p[1]-h[1]], d0:dim.slice()};
+    svg.setPointerCapture(e.pointerId); svg.classList.add('grabbing'); draw();
+  });
+  svg.addEventListener('pointermove',e=>{
+    if(!drag) return;
+    const p=svgPt(svg,v,e), goal=[p[0]-drag.off[0], p[1]-drag.off[1]], ks=AXK[drag.k];
+    let best=null, bd=Infinity;
+    const tryD=d=>{ const h=hpos(drag.k,d), q=(h[0]-goal[0])**2+(h[1]-goal[1])**2; if(q<bd){ bd=q; best=d; } };
+    if(ks.length===1) steps(ks[0]).forEach(x=>{ const d=dim.slice(); d[ks[0]]=x; tryD(d); });
+    else steps(0).forEach(x=>steps(1).forEach(y=>{ const d=dim.slice(); d[0]=x; d[1]=y; tryD(d); }));
+    if(best && best.some((x,k)=>x!==dim[k])){ dim=best; draw(); }
+  });
+  const up=()=>{
+    if(!drag) return;
+    const d0=drag.d0; drag=null; svg.classList.remove('grabbing'); draw();
+    const t=T[i].t;
+    if(dim.every((x,k)=>x===t[k])){
+      busy=true; fb.textContent=''; addNeurons(1); hit(); qEl.className='goal ok'; qEl.textContent=`✓ Розмір ${dim.join(' × ')} мм — точно як треба!`; i++;
+      setTimeout(()=>{ busy=false; if(i===T.length){ addNeurons(2); prog.textContent=`Готово: ${T.length} з ${T.length}`; qEl.textContent='✓ Ти вмієш змінювати розмір фігур!'; busy=true; draw(); return; } ask(); }, 1500);
+      return;
+    }
+    if(dim.some((x,k)=>Math.abs(x-t[k])>Math.abs(d0[k]-t[k]))){
+      flash(win); const names=['довжина','ширина','висота'], k=dim.findIndex((x,k)=>Math.abs(x-t[k])>Math.abs(d0[k]-t[k]));
+      fb.className='fb'; fb.textContent=`Тепер ${names[k]} ще далі від контуру. Порівняй брусок із пунктиром.`;
+    } else { fb.className='fb tip'; fb.textContent='Ближче! Підлаштуй інші розміри.'; }
+  };
+  svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up);
+  win.querySelector('[data-tool="undo"]').addEventListener('click',()=>{ if(!busy){ dim=[20,20,20]; fb.textContent=''; draw(); } });
+  ask();
+})();
+
+/* ============ КРОК 7: КОПІЇ ============ */
+(function(){
+  let n=1;
+  const model=()=>{ const m=mdl(); m.add(box(0.5,0.15,0,7.4,0.3,0.6,'#C98B4F',{under:true}));
+    for(let k=0;k<n;k++){ const x=-2.6+k*1.3; m.add(box(x,1.1,0,0.5,1.9,0.5,'#E8A64B',{tex:'wood'})); m.add(prism([[x-0.25,2.05],[x+0.25,2.05],[x,2.45]],'z',-0.25,0.25,'#E8A64B')); }
+    if(n>1){ m.add(box(-2.6+(n-1)*0.65,1.55,0.3,(n-1)*1.3,0.22,0.08,'#B87333',{tex:'wood'})); m.add(box(-2.6+(n-1)*0.65,0.75,0.3,(n-1)*1.3,0.22,0.08,'#B87333',{tex:'wood'})); }
+    return m; };
+  const view=viewer(document.getElementById('dupView'), model, {W:360,H:200,S:34,yaw:0.35,pitch:0.32,oy:1.2,dy:6,mode:'render',drag:false});
+  setInterval(()=>{ if(!view.seen) return; n=n>=6?1:n+1; view.draw(); }, 900);
+})();
+makeMatching('keyPool', 'keyList', [
+  { name:'Ctrl + C, потім Ctrl + V', desc:'Скопіювати фігуру й вставити копію' },
+  { name:'Ctrl + D', desc:'Копія, що повторює останній зсув (Duplicate and repeat)' },
+  { name:'Alt + перетягування', desc:'Тягнеш фігуру — а на старому місці лишається копія' },
+  { name:'M', desc:'Віддзеркалити фігуру (Mirror)' },
+  { name:'L', desc:'Вирівняти кілька фігур одна щодо одної (Align)' },
+  { name:'Ctrl + Z', desc:'Скасувати останню дію' }
+], 'keyProgress');
+
+/* ============ КРОК 8: МОДЕЛЮВАННЯ ============ */
+(function(){
+  const desk=h=>{ const m=mdl();
+    const top=m.add(box(0,h,0,3.2,0.12,1.8,'#D9A066',{tex:'wood'}));
+    [[-1.45,-0.75],[1.45,-0.75],[-1.45,0.75],[1.45,0.75]].forEach(([x,z])=>m.add(box(x,(h-0.06)/2,z,0.12,h-0.06,0.12,'#5B6578'), top.bottom));
+    const seat=m.add(box(0,1.5,1.8,1.4,0.1,1.2,'#3D7FE0'));
+    [[-0.6,1.3],[0.6,1.3],[-0.6,2.3],[0.6,2.3]].forEach(([x,z])=>m.add(box(x,0.72,z,0.1,1.45,0.1,'#5B6578'), seat.bottom));
+    m.add(box(0,2.2,2.36,1.4,1.2,0.1,'#3D7FE0'));
+    return m; };
+  const o={W:300,H:220,S:28,yaw:0.7,pitch:0.3,oy:1.6,dy:4,mode:'render',drag:false,spin:0.4,floor:3,ground:0};
+  viewer(document.getElementById('deskA'), desk(3.04), o);
+  viewer(document.getElementById('deskB'), desk(2.84), Object.assign({},o));
+})();
+makeSequence('seqDone', 'seqQ', 'seqOpts', 'seqFb', [
+  'Висунути гіпотезу: «Якщо поставити велосипеди під кутом, на парковці вміститься більше»',
+  'Скласти прогноз: «Учні частіше їздитимуть до школи велосипедом — місце знайдеться завжди»',
+  'Створити 3D-моделі звичайної й похилої велопарковки однакового розміру',
+  'Розставити на обох моделях однакові велосипеди й порахувати місця',
+  'Зробити висновок: чи підтвердилася гіпотеза'
+], 'Так моделювання допомагає перевірити ідею, ще нічого не будуючи.');
+
+/* ============ ФІНАЛЬНИЙ ТЕСТ ============ */
+makeFinalQuiz('finalQuiz', [
+  { q:'Яку фігуру з Basic Shapes найкраще взяти для колеса?', opts:['Cylinder', 'Box', 'Roof', 'Wedge'], correct:0 },
+  { q:'Що станеться, якщо на панелі Shape обрати Hole?', opts:['Фігура стане отвором, що вирізає дірку в іншій', 'Фігура зникне назавжди', 'Фігура стане вдвічі більшою', 'Зміниться лише колір'], correct:0 },
+  { q:'За що відповідає параметр Sides у циліндра?', opts:['Кількість бічних граней', 'Висота циліндра', 'Колір бічної стінки', 'Товщина стінок'], correct:0 },
+  { q:'Як у Tinkercad підняти фігуру над робочою площиною?', opts:['Потягнути чорний конус над фігурою', 'Потягнути кутову ручку', 'Натиснути Delete', 'Покрутити коліщатко миші'], correct:0 },
+  { q:'На скільки посунеться фігура від Shift + →?', opts:['На 10 мм праворуч', 'На 1 мм праворуч', 'Угору на 10 мм', 'Повернеться на 90°'], correct:0 },
+  { q:'Якою ручкою повертають фігуру?', opts:['Вигнутою стрілкою', 'Білим квадратиком у куті', 'Чорним конусом', 'Числом біля ребра'], correct:0 },
+  { q:'Як збільшити фігуру пропорційно, щоб вона не сплющилась?', opts:['Тягнути кутову ручку з Shift', 'Тягнути ручку на ребрі', 'Натиснути Ctrl + D', 'Натиснути M'], correct:0 },
+  { q:'«Якщо зменшити висоту парти на 5 см, нижчим учням буде зручніше сидіти». Це…', opts:['гіпотеза', 'висновок', 'модель', 'рендеринг'], correct:0, why:'Гіпотеза — припущення, яке ще треба перевірити, наприклад на 3D-моделі.' }
+], {summary:'Тепер ти знаєш базові фігури Tinkercad і панель Shape, умієш переміщувати, обертати й масштабувати фігури ручками та клавішами, копіювати їх і розумієш, як моделювання допомагає перевірити гіпотезу.'});
+</script>
+
+</body>
+</html>
