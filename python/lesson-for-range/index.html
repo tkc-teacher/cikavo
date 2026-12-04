@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Цикл for і range() — Заняття</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<style>
+  :root{
+    --accent:#6A4BC4; --accent-dark:#4A2F96; --accent-soft:#EEE9FA;
+    --bg:#F7F5FC; --line:#E3DCF4; --ink-soft:#5B5470;
+    --hud-bar:linear-gradient(90deg, #3776AB, #6A4BC4, #FFD43B);
+    --c-start:#2D7FD3; --c-stop:#D9483B; --c-step:#2E9E5B;
+  }
+  @keyframes popIn{from{opacity:0; transform:scale(.4);} to{opacity:1; transform:none;}}
+  @keyframes shakeIt{0%,100%{transform:translateX(0);} 25%{transform:translateX(-5px);} 75%{transform:translateX(5px);}}
+  .shake{animation:shakeIt .35s ease;}
+  .panel{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-l); padding:18px 20px; margin-top:14px;}
+  #soCode .ln, #trCode .ln{display:inline-block; width:100%; border-radius:4px; transition:background .25s;}
+  #soCode .ln.cur, #trCode .ln.cur{background:rgba(255,212,59,.28);}
+  .msg{font-size:15px; color:var(--ink-soft); min-height:1.6em; margin:10px 0 0;}
+  .msg b{font-family:var(--code-font); color:var(--ink);}
+  .console{background:var(--code-bg); color:var(--code-ink); font-family:var(--code-font); font-size:14px; border-radius:var(--radius-s); padding:10px 14px; min-height:64px; white-space:pre-line;}
+  .console .ttl{display:block; color:var(--code-soft); font-size:11px; letter-spacing:.06em; text-transform:uppercase; font-family:'Nunito Sans',sans-serif; font-weight:700; margin-bottom:4px;}
+  .stepper{display:inline-flex; align-items:center; gap:6px; font-weight:700; font-size:14.5px;}
+  .stepper button{width:32px; height:32px; border-radius:50%; border:1.5px solid var(--line); background:var(--bg); font-family:'Baloo 2',sans-serif; font-size:18px; font-weight:700; line-height:1; color:var(--accent-dark); cursor:pointer;}
+  .stepper button:hover{border-color:var(--accent);}
+  .stepper b{font-family:var(--code-font); font-size:18px; min-width:2.2ch; text-align:center;}
+  .btn-primary:disabled{opacity:.5; cursor:default;}
+
+  /* ---- Повторення: сортувальна машина if ---- */
+  .so-top{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
+  .so-round{font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--accent-dark); background:var(--accent-soft); border-radius:20px; padding:2px 12px; font-size:14px;}
+  .so-vars{display:flex; gap:10px;}
+  .so-grid{display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:18px; align-items:start;}
+  .so-code pre.py-code{margin:0;}
+  .so-code .ln{position:relative;}
+  .so-badge{display:inline-block; margin-left:10px; font-size:12px; font-weight:700; padding:0 7px; border-radius:6px; animation:popIn .25s ease;}
+  .so-badge.t{background:#2E9E5B; color:#fff;}
+  .so-badge.f{background:#7A7F8E; color:#fff;}
+  .so-bins{display:flex; flex-direction:column; gap:10px;}
+  .so-bin{display:flex; align-items:center; gap:12px; text-align:left; border:2px dashed var(--line); background:var(--bg); border-radius:var(--radius-m); padding:10px 14px; cursor:pointer; font:inherit; color:var(--ink); min-height:62px; transition:border-color .2s, background .2s;}
+  .so-bin:hover:not(:disabled){border-color:var(--accent);}
+  .so-bin:disabled{cursor:default;}
+  .so-bin .em{font-size:30px; line-height:1;}
+  .so-bin .nm{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:17px; flex:0 0 auto;}
+  .so-bin .pile{display:flex; flex-wrap:wrap; gap:4px; margin-left:auto; justify-content:flex-end;}
+  .so-bin .pile span{font-family:var(--code-font); font-size:12px; background:#fff; border:1.5px solid var(--line); border-radius:6px; padding:0 6px; animation:popIn .3s ease;}
+  .so-bin.pick{border-style:solid; border-color:var(--accent); background:var(--accent-soft);}
+  .so-bin.good{border-style:solid; border-color:#2E9E5B; background:#E4F5EA;}
+  .so-bin.wrong{border-style:solid; border-color:#D9483B; background:#FBE7E4;}
+  .so-foot{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:12px;}
+  .so-foot .msg{margin:0; flex:1;}
+  @media (max-width:640px){ .so-grid{grid-template-columns:1fr;} }
+
+  /* ---- Крок 1: потяг range ---- */
+  .tr-top{display:flex; align-items:center; gap:12px 18px; flex-wrap:wrap; margin-bottom:12px;}
+  .tr-wrap{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:18px; align-items:start; margin-top:16px;}
+  .tr-wrap pre.py-code{margin:0;}
+  .rail{display:flex; align-items:flex-end; gap:6px; overflow-x:auto; padding:86px 28px 14px; border-bottom:4px solid #B9AED6; position:relative;}
+  .rail > :first-child{margin-left:auto;} .rail > .loco{margin-right:auto;}
+  .loco{flex:0 0 auto; width:86px;}
+  .wagon{flex:0 0 auto; width:56px; position:relative; transition:transform .3s;}
+  .wagon .body{height:44px; border-radius:8px; background:#DCD3F2; border:2px solid #A896D8; display:flex; align-items:center; justify-content:center; font-family:var(--code-font); font-weight:700; font-size:20px; color:var(--accent-dark); transition:background .3s, border-color .3s;}
+  .wagon .wh{display:flex; justify-content:space-around; margin-top:-5px;}
+  .wagon .wh i{width:13px; height:13px; border-radius:50%; background:#4C4466; border:2px solid #fff;}
+  .wagon.on .body{background:#FFE9A6; border-color:#E9B92C; color:#7A5A00;}
+  .wagon.on{transform:translateY(-4px);}
+  .wagon.done .body{background:#E2F5E6; border-color:#7CC58E; color:#2E7D46;}
+  .wagon .rider{position:absolute; bottom:calc(100% + 4px); left:-20px; right:-20px; display:flex; justify-content:center; animation:popIn .3s ease;}
+  .wagon .rider .var-box{min-width:64px;}
+  .tr-out{min-height:120px;}
+  @media (max-width:640px){ .tr-wrap{grid-template-columns:1fr;} }
+
+  /* ---- Крок 2: while ↔ for ---- */
+  .cmp{display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center; margin:14px 0;}
+  .cmp pre{margin:0; background:var(--code-bg); color:var(--code-ink); font-family:var(--code-font); font-size:15px; border-radius:var(--radius-m); padding:14px 16px; line-height:1.7; white-space:pre; overflow-x:auto;}
+  .cmp .kw{color:#C792EA;}
+  .cmp .hd{font-family:'Nunito Sans',sans-serif; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:var(--code-soft); font-weight:700; display:block; line-height:1.4; margin-bottom:4px;}
+  .cmp .arrow{font-size:28px; color:var(--accent);}
+  .c1,.c2,.c3{border-radius:5px; padding:1px 5px; color:#fff; font-weight:700;}
+  .c1{background:var(--c-start);} .c2{background:var(--c-stop);} .c3{background:var(--c-step);}
+  .legend{display:flex; gap:8px 18px; flex-wrap:wrap; font-size:14.5px; margin-top:4px;}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .legend i{width:14px; height:14px; border-radius:4px; display:inline-block;}
+  @media (max-width:640px){ .cmp{grid-template-columns:1fr;} .cmp .arrow{transform:rotate(90deg); justify-self:center;} }
+
+  /* ---- Крок 2: конструктор range ---- */
+  .rb-goal{display:flex; align-items:center; gap:10px 14px; flex-wrap:wrap; background:var(--accent-soft); border-radius:var(--radius-m); padding:10px 14px; margin-bottom:14px;}
+  .rb-goal .lbl{font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--accent-dark);}
+  .rb-goal .nums{display:flex; gap:5px; flex-wrap:wrap;}
+  .num{font-family:var(--code-font); font-weight:700; font-size:15px; min-width:30px; text-align:center; padding:3px 6px; border-radius:7px; background:#fff; border:1.5px solid var(--line);}
+  .rb-goal .btn-primary{margin-left:auto;}
+  .rb-code{font-family:var(--code-font); font-size:19px; background:var(--code-bg); color:var(--code-ink); border-radius:var(--radius-m); padding:12px 16px; overflow-x:auto; white-space:nowrap;}
+  .rb-code .kw{color:#C792EA;} .rb-code .bi{color:#82AAFF;}
+  .rb-short{font-size:13.5px; color:var(--ink-soft); min-height:1.4em; margin:6px 2px 0;}
+  .rb-short code{font-size:13.5px;}
+  .rb-ctrl{display:flex; gap:10px 22px; flex-wrap:wrap; margin:12px 0 4px;}
+  .rb-ctrl .stepper{border-radius:24px; padding:3px 6px 3px 12px; color:#fff;}
+  .rb-ctrl .stepper b{color:#fff;}
+  .rb-ctrl .stepper button{border-color:rgba(255,255,255,.6); background:rgba(255,255,255,.18); color:#fff;}
+  .st-start{background:var(--c-start);} .st-stop{background:var(--c-stop);} .st-step{background:var(--c-step);}
+  .rb-line{overflow-x:auto; margin-top:6px;}
+  .rb-line svg{display:block; min-width:600px; width:100%; height:auto;}
+  .rb-out{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:6px; min-height:36px;}
+  .rb-out .num{animation:popIn .25s ease both; background:#FFF6D6; border-color:#E9B92C;}
+  .rb-out .lbl{font-weight:700; font-size:14px; color:var(--ink-soft); margin-right:4px;}
+  .rb-out .empty{font-size:14px; color:var(--c-stop); font-weight:700;}
+  .rb-msg{min-height:1.5em; font-size:15px; margin-top:8px;}
+  .rb-msg.ok{color:#2E7D46; font-weight:700;}
+  .rb-msg.tip{color:var(--accent-dark);}
+  .rb-dots{display:flex; gap:5px;}
+  .rb-dots i{width:12px; height:12px; border-radius:50%; background:#fff; border:2px solid var(--accent);}
+  .rb-dots i.ok{background:#2E9E5B; border-color:#2E9E5B;}
+  .rb-dots i.cur{background:var(--accent);}
+
+  /* ---- Крок 3: зіставлення ---- */
+  #rangePool{display:grid; grid-template-columns:repeat(3, 1fr);}
+  @media (max-width:560px){ #rangePool{grid-template-columns:repeat(2, 1fr);} }
+  #rangeList .desc-text{font-family:var(--code-font); font-size:16px; letter-spacing:.06em;}
+  #rangePool .match-chip{display:flex; align-items:center; justify-content:center; text-align:center; font-family:var(--code-font);}
+</style>
+</head>
+<body data-lesson="py-for-range" data-hud="Python Basic · Цикл for">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Python Basic · Заняття 8</div>
+      <h1>Для кожного числа: цикл for і range()</h1>
+      <p>Навчишся повторювати команди потрібну кількість разів — коротко й без лічильника.</p>
+      <button class="btn-primary" onclick="document.getElementById('recap').scrollIntoView()">Почати</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+      <circle cx="70" cy="70" r="60" fill="#EEE9FA"/>
+      <rect x="14" y="58" width="34" height="30" rx="6" fill="#6A4BC4"/>
+      <rect x="20" y="64" width="14" height="10" rx="2" fill="#FFD43B"/>
+      <rect x="36" y="46" width="8" height="14" rx="2" fill="#4A2F96"/>
+      <rect x="54" y="62" width="24" height="26" rx="5" fill="#FFE9A6" stroke="#E9B92C" stroke-width="2.5"/>
+      <rect x="84" y="62" width="24" height="26" rx="5" fill="#DCD3F2" stroke="#A896D8" stroke-width="2.5"/>
+      <rect x="114" y="62" width="14" height="26" rx="4" fill="#DCD3F2" stroke="#A896D8" stroke-width="2.5"/>
+      <text x="66" y="81" text-anchor="middle" font-family="monospace" font-weight="800" font-size="15" fill="#7A5A00">0</text>
+      <text x="96" y="81" text-anchor="middle" font-family="monospace" font-weight="800" font-size="15" fill="#4A2F96">1</text>
+      <circle cx="24" cy="92" r="6" fill="#4C4466"/><circle cx="40" cy="92" r="6" fill="#4C4466"/>
+      <circle cx="60" cy="92" r="5" fill="#4C4466"/><circle cx="72" cy="92" r="5" fill="#4C4466"/>
+      <circle cx="90" cy="92" r="5" fill="#4C4466"/><circle cx="102" cy="92" r="5" fill="#4C4466"/>
+      <path d="M14 100 H128" stroke="#B9AED6" stroke-width="4" stroke-linecap="round"/>
+      <text x="70" y="40" text-anchor="middle" font-family="monospace" font-weight="800" font-size="20" fill="#4A2F96">for</text>
+      <path d="M46 20 Q36 33 46 46" stroke="#2E9E5B" stroke-width="3" stroke-linecap="round"/>
+      <path d="M94 20 Q104 33 94 46" stroke="#2E9E5B" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" id="recap">
+    <div class="step-label recap">Повторення · Умови if</div>
+    <h2>Сортувальна машина</h2>
+    <p>Машина виконує код і кидає значення в один з кошиків. Вгадай, у який — і подивись, як іде перевірка.</p>
+    <div class="panel" id="sorter">
+      <div class="so-top"><span class="so-round" id="soRound"></span><div class="so-vars" id="soVars"></div></div>
+      <div class="so-grid">
+        <div class="so-code" id="soCode"></div>
+        <div class="so-bins" id="soBins"></div>
+      </div>
+      <div class="so-foot"><p class="msg" id="soMsg"></p><button class="btn-primary" type="button" id="soNext" hidden>Далі →</button></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label recap">Повторення · Цикл while</div>
+    <h2>Знайди помилку</h2>
+    <p>У кожній програмі — одна помилка. Клацни рядок з нею.</p>
+    <div id="bugList"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 1 · Цикл for</div>
+    <h2>Для кожного вагона</h2>
+    <p><code>for</code> бере числа з <code>range()</code> по одному й для кожного виконує тіло циклу.</p>
+    <div class="panel" id="train">
+      <div class="tr-top">
+        <div class="stepper">range(<button type="button" data-d="-1" aria-label="Менше">−</button><b id="trN"></b><button type="button" data-d="1" aria-label="Більше">+</button>)</div>
+        <button class="btn-primary" type="button" id="trGo">▶ Наступний крок</button>
+        <button class="choice-btn" type="button" id="trReset">↺ Знову</button>
+      </div>
+      <div class="rail" id="trRail"></div>
+      <div class="tr-wrap">
+        <div><div id="trCode"></div><p class="msg" id="trMsg"></p></div>
+        <div class="console tr-out" id="trOut"><span class="ttl">Консоль</span></div>
+      </div>
+    </div>
+    <div class="note">Лічильник <code>i</code> змінює сам <code>for</code> — писати <code>i = i + 1</code> не треба.</div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 2 · range()</div>
+    <h2>Старт, стоп і крок</h2>
+    <div class="cmp">
+      <pre><span class="hd">while</span><span class="c1">i = 0</span>
+<span class="kw">while</span> i &lt; <span class="c2">5</span>:
+    print(i)
+    <span class="c3">i = i + 1</span></pre>
+      <div class="arrow">➜</div>
+      <pre><span class="hd">for</span><span class="kw">for</span> i <span class="kw">in</span> range(<span class="c1">0</span>, <span class="c2">5</span>, <span class="c3">1</span>):
+    print(i)</pre>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--c-start)"></i><b>старт</b> — перше число</span>
+      <span><i style="background:var(--c-stop)"></i><b>стоп</b> — сюди не доходимо</span>
+      <span><i style="background:var(--c-step)"></i><b>крок</b> — на скільки змінюємо</span>
+    </div>
+    <div class="panel" id="rb">
+      <div class="rb-goal"><span class="rb-dots" id="rbDots"></span><span class="lbl">Зроби, щоб вийшло:</span><span class="nums" id="rbGoal"></span><button class="btn-primary" type="button" id="rbCheck">Перевірити</button></div>
+      <div class="rb-code" id="rbCode"></div>
+      <div class="rb-short" id="rbShort"></div>
+      <div class="rb-ctrl">
+        <div class="stepper st-start">старт <button type="button" data-k="start" data-d="-1" aria-label="Старт менше">−</button><b id="rbStart"></b><button type="button" data-k="start" data-d="1" aria-label="Старт більше">+</button></div>
+        <div class="stepper st-stop">стоп <button type="button" data-k="stop" data-d="-1" aria-label="Стоп менше">−</button><b id="rbStop"></b><button type="button" data-k="stop" data-d="1" aria-label="Стоп більше">+</button></div>
+        <div class="stepper st-step">крок <button type="button" data-k="step" data-d="-1" aria-label="Крок менше">−</button><b id="rbStep"></b><button type="button" data-k="step" data-d="1" aria-label="Крок більше">+</button></div>
+      </div>
+      <div class="rb-line"><svg id="rbLine" viewBox="0 0 860 128" aria-label="Числова пряма"></svg></div>
+      <div class="rb-out" id="rbOut"></div>
+      <div class="rb-msg" id="rbMsg"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 3 · Що дає range</div>
+    <h2>Знайди числа</h2>
+    <div class="exercise">
+      <p class="soft">Обери range, а потім — числа, які він дає.</p>
+      <div class="match-pool" id="rangePool"></div>
+      <div id="rangeList"></div>
+      <div class="progress-line" id="rangeProgress"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 4 · Тіло циклу</div>
+    <h2>Будуємо сходинки</h2>
+    <p>Виконуй програму рядок за рядком. Пам'ятаєш: <code>"#" * 3</code> → <code>###</code>.</p>
+    <div id="trace"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 5 · Задачі</div>
+    <h2>Відлік і сума</h2>
+    <h3>Зворотний відлік</h3>
+    <div id="task1"></div>
+    <h3>Сума від 1 до 100</h3>
+    <p>Програма додає числа 1 + 2 + 3 + 4 + 5 і виводить <b>15</b>. Зміни її, щоб додавала всі числа від 1 до 100.</p>
+    <div id="task2"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 6 · for чи while</div>
+    <h2>Який цикл узяти?</h2>
+    <ul>
+      <li><b>for</b> — знаємо, скільки разів;</li>
+      <li><b>while</b> — не знаємо, повторюємо до потрібної події.</li>
+    </ul>
+    <div class="exercise"><div id="whichList"></div></div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Заняття 8 · «Цикл for і range()» · Гурток Python Basic</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/python.js"></script>
+<script>
+const $ = id=>document.getElementById(id);
+const FAST = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms=>new Promise(ok=>setTimeout(ok, FAST ? 0 : ms));
+const shake = el=>{ el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(()=>el.classList.remove('shake'), 400); };
+const pyRange = (a, b, s)=>{ const r = []; if(s > 0) for(let i = a; i < b; i += s) r.push(i); else for(let i = a; i > b; i += s) r.push(i); return r; };
+
+/* ---------- ПОВТОРЕННЯ: сортувальна машина if ---------- */
+(function(){
+  const PROGS = [
+    {
+      code:'if t < 0:\n    print("Лід")\nelif t < 100:\n    print("Вода")\nelse:\n    print("Пара")',
+      bins:[['🧊', 'Лід'], ['💧', 'Вода'], ['☁️', 'Пара']],
+      conds:[{ line:1, f:v=>v.t < 0, txt:v=>`${v.t} < 0` }, { line:3, f:v=>v.t < 100, txt:v=>`${v.t} < 100` }],
+      rounds:[{ t:0 }, { t:100 }, { t:-4 }]
+    },
+    {
+      code:'if age >= 10 and height >= 140:\n    print("Гірки")\nelif age >= 10 or height >= 140:\n    print("Каруселі")\nelse:\n    print("Пісочниця")',
+      bins:[['🎢', 'Гірки'], ['🎠', 'Каруселі'], ['🏖️', 'Пісочниця']],
+      conds:[
+        { line:1, f:v=>v.age >= 10 && v.height >= 140, txt:v=>`${v.age >= 10} and ${v.height >= 140}` },
+        { line:3, f:v=>v.age >= 10 || v.height >= 140, txt:v=>`${v.age >= 10} or ${v.height >= 140}` }
+      ],
+      rounds:[{ age:12, height:135 }, { age:9, height:130 }, { age:11, height:140 }]
+    }
+  ];
+  const ALL = PROGS.flatMap((p, pi)=>p.rounds.map(v=>({ p:pi, v })));
+  const hit = trackTask($('sorter'), ALL.length, ALL.length);
+  let k = 0, busy = false, shownProg = -1;
+
+  function show(){
+    const { p, v } = ALL[k], P = PROGS[p];
+    $('soRound').textContent = `Раунд ${k + 1} з ${ALL.length}`;
+    $('soVars').innerHTML = Object.entries(v).map(([n, x])=>varBox(n, String(x))).join('');
+    $('soCode').innerHTML = pyCode(P.code);
+    if(shownProg !== p){
+      shownProg = p;
+      $('soBins').innerHTML = P.bins.map(([e, n], i)=>`<button class="so-bin" type="button" data-i="${i}"><span class="em">${e}</span><span class="nm">${n}</span><span class="pile"></span></button>`).join('');
+      $('soBins').querySelectorAll('.so-bin').forEach(b=>b.addEventListener('click', ()=>pick(+b.dataset.i)));
+    }
+    $('soBins').querySelectorAll('.so-bin').forEach(b=>{ b.disabled = false; b.classList.remove('pick', 'good', 'wrong'); });
+    $('soMsg').textContent = 'У який кошик потрапить значення?';
+    $('soNext').hidden = true;
+    busy = false;
+  }
+  async function pick(i){
+    if(busy) return;
+    busy = true;
+    const { p, v } = ALL[k], P = PROGS[p];
+    const bins = [...$('soBins').querySelectorAll('.so-bin')], lines = [...$('soCode').querySelectorAll('.ln')];
+    bins.forEach(b=>b.disabled = true);
+    bins[i].classList.add('pick');
+    $('soMsg').textContent = 'Машина перевіряє умови…';
+    const cur = n=>lines.forEach((l, j)=>l.classList.toggle('cur', j + 1 === n));
+    let res = P.conds.length;                   // за замовчуванням — else
+    for(let c = 0; c < P.conds.length; c++){
+      const C = P.conds[c], ok = C.f(v);
+      cur(C.line); await wait(500);
+      lines[C.line - 1].insertAdjacentHTML('beforeend', `<span class="so-badge ${ok ? 't' : 'f'}">${C.txt(v)} → ${ok ? 'True' : 'False'}</span>`);
+      await wait(800);
+      if(ok){ res = c; break; }
+    }
+    if(res === P.conds.length){ cur(P.conds.length * 2 + 1); await wait(600); }
+    cur(res * 2 + 2); await wait(600);
+    const label = Object.entries(v).map(([n, x])=>`${n}=${x}`).join(', ');
+    bins[res].querySelector('.pile').insertAdjacentHTML('beforeend', `<span>${label}</span>`);
+    bins[i].classList.remove('pick');
+    bins[res].classList.add('good');
+    if(i === res){ addNeurons(1); $('soMsg').innerHTML = 'Правильно ✓'; }
+    else { bins[i].classList.add('wrong'); $('soMsg').innerHTML = `Ні — машина відправила в «${P.bins[res][1]}».`; }
+    hit();
+    if(k + 1 < ALL.length){ $('soNext').hidden = false; $('soNext').focus({preventScroll:true}); }
+    else $('soMsg').innerHTML += ' Усі раунди пройдено!';
+  }
+  $('soNext').addEventListener('click', ()=>{ k++; show(); });
+  show();
+})();
+
+/* ---------- ПОВТОРЕННЯ: знайди помилку while ---------- */
+makeFindBug('bugList', [
+  { text:'Має вивести 1 2 3. Де помилка?', code:'n = 1\nwhile n <= 3\n    print(n)\n    n = n + 1', line:2, why:'Після умови бракує двокрапки: <code>while n &lt;= 3:</code>' },
+  { text:'Має вивести 5 4 3 2 1, а цикл не зупиняється. Де помилка?', code:'n = 5\nwhile n > 0:\n    print(n)\n    n = n + 1', line:4, why:'n росте й завжди більше за 0. Треба <code>n = n - 1</code>.' },
+  { text:'Має вивести «Ура» 3 рази, а цикл не зупиняється. Де помилка?', code:'n = 0\nwhile n < 3:\n    print("Ура")\nn = n + 1', line:4, why:'Без відступу рядок стоїть поза циклом, тож n не змінюється.' },
+  { text:'Програма має пускати після пароля «python». Де помилка?', code:'while True:\n    word = input("Пароль: ")\n    if word = "python":\n        break\nprint("Вітаю!")', line:3, why:'Для порівняння потрібно <code>==</code>, а не <code>=</code>.' }
+]);
+
+/* ---------- КРОК 1: потяг range ---------- */
+(function(){
+  const hit = trackTask($('train'), 1, 0);
+  let N = 4, pos = -1, phase = 0, seen = false;      // phase 0 — рядок 1, 1 — рядок 2
+  const LOCO = '<svg class="loco" viewBox="0 0 86 62" aria-hidden="true"><rect x="2" y="22" width="56" height="30" rx="6" fill="#6A4BC4"/><rect x="40" y="6" width="30" height="46" rx="6" fill="#4A2F96"/><rect x="46" y="12" width="18" height="14" rx="3" fill="#FFD43B"/><rect x="12" y="8" width="10" height="16" rx="2" fill="#4A2F96"/><rect x="58" y="40" width="26" height="12" rx="3" fill="#6A4BC4"/><text x="25" y="42" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12" fill="#fff">for</text><circle cx="16" cy="54" r="7" fill="#4C4466" stroke="#fff" stroke-width="2"/><circle cx="50" cy="54" r="7" fill="#4C4466" stroke="#fff" stroke-width="2"/><circle cx="74" cy="55" r="5" fill="#4C4466" stroke="#fff" stroke-width="2"/></svg>';
+  const cur = n=>$('trCode').querySelectorAll('.ln').forEach((l, j)=>l.classList.toggle('cur', j + 1 === n));
+  function reset(){
+    pos = -1; phase = 0;
+    $('trN').textContent = N;
+    $('trCode').innerHTML = pyCode(`for i in range(${N}):\n    print("Вагон", i)\nprint("Приїхали!")`);
+    $('trRail').innerHTML = [...Array(N)].map((_, j)=>`<div class="wagon"><div class="body">${j}</div><div class="wh"><i></i><i></i></div></div>`).reverse().join('') + LOCO;
+    $('trOut').innerHTML = '<span class="ttl">Консоль</span>';
+    $('trMsg').innerHTML = `<b>range(${N})</b> — це числа від 0 до ${N - 1}. Натисни «Наступний крок».`;
+    $('trGo').disabled = false;
+  }
+  const wagon = j=>$('trRail').querySelectorAll('.wagon')[N - 1 - j];
+  function step(){
+    if(phase === 0){
+      if(pos >= 0){ const w = wagon(pos); w.classList.remove('on'); w.classList.add('done'); w.querySelector('.rider')?.remove(); }
+      pos++;
+      cur(1);
+      if(pos === N){
+        $('trMsg').innerHTML = 'Чисел у range більше немає — цикл закінчено.';
+        phase = 2; return;
+      }
+      const w = wagon(pos);
+      w.classList.add('on');
+      w.insertAdjacentHTML('afterbegin', `<div class="rider">${varBox('i', String(pos))}</div>`);
+      w.scrollIntoView({block:'nearest', inline:'nearest', behavior: FAST ? 'auto' : 'smooth'});
+      $('trMsg').innerHTML = `Наступне число з range — <b>${pos}</b>. Тепер <b>i = ${pos}</b>.`;
+      phase = 1;
+    } else if(phase === 1){
+      cur(2);
+      $('trOut').insertAdjacentHTML('beforeend', `Вагон ${pos}\n`);
+      $('trMsg').innerHTML = `Тіло циклу: виводимо <b>Вагон ${pos}</b>.`;
+      phase = 0;
+    } else {
+      cur(3);
+      $('trOut').insertAdjacentHTML('beforeend', 'Приїхали!\n');
+      $('trMsg').innerHTML = `Готово! Тіло виконалось <b>${N}</b> раз${N === 1 ? '' : N < 5 ? 'и' : 'ів'} — стільки, скільки чисел у range(${N}).`;
+      $('trGo').disabled = true;
+      if(!seen){ seen = true; hit(); }
+    }
+  }
+  $('trGo').addEventListener('click', step);
+  $('trReset').addEventListener('click', reset);
+  $('train').querySelectorAll('.stepper button').forEach(b=>b.addEventListener('click', ()=>{ N = Math.min(7, Math.max(1, N + +b.dataset.d)); reset(); }));
+  reset();
+})();
+
+/* ---------- КРОК 2: конструктор range ---------- */
+(function(){
+  const GOALS = [[0, 1, 2, 3, 4], [1, 2, 3, 4, 5, 6], [3, 6, 9, 12, 15], [10, 8, 6, 4, 2]];
+  const hit = trackTask($('rb'), GOALS.length, GOALS.length * 2);
+  const s = { start:0, stop:10, step:1 };
+  let g = 0;
+  const X = n=>30 + n * 40;
+  function dots(){ $('rbDots').innerHTML = GOALS.map((_, i)=>`<i class="${i < g ? 'ok' : i === g ? 'cur' : ''}"></i>`).join(''); }
+  function goal(){
+    dots();
+    if(g < GOALS.length){ $('rbGoal').innerHTML = GOALS[g].map(n=>`<span class="num">${n}</span>`).join(''); return; }
+    $('rbGoal').innerHTML = '<span class="lbl" style="color:#2E7D46">усі цілі виконано ✓ Можеш гратися далі.</span>';
+    $('rbCheck').hidden = true;
+  }
+  function draw(){
+    const { start:a, stop:b, step:c } = s, r = pyRange(a, b, c);
+    $('rbStart').textContent = a; $('rbStop').textContent = b; $('rbStep').textContent = c;
+    $('rbCode').innerHTML = `<span class="kw">for</span> i <span class="kw">in</span> <span class="bi">range</span>(<span class="c1">${a}</span>, <span class="c2">${b}</span>, <span class="c3">${c}</span>):`;
+    $('rbShort').innerHTML = c === 1 ? (a === 0 ? `Коротше: <code>range(${b})</code> — старт 0 і крок 1 можна не писати.` : `Коротше: <code>range(${a}, ${b})</code> — крок 1 можна не писати.`) : '&nbsp;';
+    let svg = `<defs><marker id="rbArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2E9E5B"/></marker></defs>`;
+    svg += `<line x1="10" y1="80" x2="850" y2="80" stroke="#C9BFE6" stroke-width="3"/>`;
+    for(let n = 0; n <= 20; n++) svg += `<line x1="${X(n)}" y1="74" x2="${X(n)}" y2="86" stroke="#C9BFE6" stroke-width="2"/><text x="${X(n)}" y="106" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="${r.includes(n) ? '#1B1B3A' : '#A69FBD'}">${n}</text>`;
+    r.forEach((n, j)=>{
+      if(j + 1 < r.length){
+        const x1 = X(n), x2 = X(r[j + 1]), h = Math.min(46, 14 + Math.abs(x2 - x1) * .18);
+        svg += `<path d="M${x1} 70 Q${(x1 + x2) / 2} ${70 - h * 2} ${x2 + (x2 > x1 ? -6 : 6)} 68" fill="none" stroke="#2E9E5B" stroke-width="2.5" marker-end="url(#rbArr)" style="animation:popIn .3s ${j * .06}s ease both; transform-box:fill-box; transform-origin:center"/>`;
+        if(j === 0) svg += `<text x="${(x1 + x2) / 2}" y="${66 - h}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="800" fill="#2E9E5B">${c > 0 ? '+' : ''}${c}</text>`;
+      }
+      svg += `<circle cx="${X(n)}" cy="80" r="9" fill="#FFD43B" stroke="#C99A00" stroke-width="2" style="animation:popIn .3s ${j * .06}s ease both; transform-box:fill-box; transform-origin:center"/>`;
+    });
+    svg += `<rect x="${X(a) - 22}" y="112" width="44" height="16" rx="8" fill="#2D7FD3"/><text x="${X(a)}" y="124" text-anchor="middle" font-family="Nunito Sans, sans-serif" font-size="11" font-weight="800" fill="#fff">старт</text>`;
+    const sy = a === b ? 4 : 112;
+    svg += `<line x1="${X(b)}" y1="${a === b ? 22 : 56}" x2="${X(b)}" y2="${a === b ? 64 : 92}" stroke="#D9483B" stroke-width="4" stroke-linecap="round"/>`;
+    svg += `<path d="M${X(b) - 7} 73 L${X(b) + 7} 87 M${X(b) + 7} 73 L${X(b) - 7} 87" stroke="#D9483B" stroke-width="3" stroke-linecap="round"/>`;
+    svg += `<rect x="${X(b) - 20}" y="${sy}" width="40" height="16" rx="8" fill="#D9483B"/><text x="${X(b)}" y="${sy + 12}" text-anchor="middle" font-family="Nunito Sans, sans-serif" font-size="11" font-weight="800" fill="#fff">стоп</text>`;
+    $('rbLine').innerHTML = svg;
+    $('rbOut').innerHTML = '<span class="lbl">i:</span>' + (r.length ? r.map((n, j)=>`<span class="num" style="animation-delay:${j * .06}s">${n}</span>`).join('') : '<span class="empty">порожньо — тіло циклу не виконається жодного разу</span>');
+  }
+  $('rb').querySelectorAll('.rb-ctrl button').forEach(b=>b.addEventListener('click', ()=>{
+    const k = b.dataset.k, d = +b.dataset.d;
+    if(k === 'step'){ let v = s.step + d; if(v === 0) v += d; s.step = Math.max(-5, Math.min(5, v)); }
+    else s[k] = Math.max(0, Math.min(20, s[k] + d));
+    $('rbMsg').textContent = ''; $('rbMsg').className = 'rb-msg';
+    draw();
+  }));
+  $('rbCheck').addEventListener('click', ()=>{
+    const want = GOALS[g], got = pyRange(s.start, s.stop, s.step), msg = $('rbMsg');
+    if(got.join() === want.join()){
+      addNeurons(2); hit(); g++;
+      msg.className = 'rb-msg ok'; msg.textContent = 'Правильно ✓ +2';
+      goal(); return;
+    }
+    shake($('rbCheck').closest('.rb-goal'));
+    msg.className = 'rb-msg tip';
+    const down = want[1] < want[0];
+    if(down && s.step > 0) msg.textContent = 'Числа мають спадати — потрібен від’ємний крок.';
+    else if(got[0] !== want[0]) msg.textContent = `Перше число має бути ${want[0]}. Подивись на старт.`;
+    else if(Math.abs(got[1] - got[0]) !== Math.abs(want[1] - want[0])) msg.textContent = 'Перше число вже правильне. Тепер — крок.';
+    else if(got.length < want.length) msg.textContent = `Бракує ${want[want.length - 1]}. Пам’ятай: стоп не входить — посунь його далі.`;
+    else msg.textContent = 'Забагато чисел — посунь стоп ближче.';
+  });
+  goal(); draw();
+})();
+
+/* ---------- КРОК 3 ---------- */
+makeMatching('rangePool', 'rangeList', [
+  { name:'range(4)', desc:'0 1 2 3' },
+  { name:'range(1, 4)', desc:'1 2 3' },
+  { name:'range(0, 10, 3)', desc:'0 3 6 9' },
+  { name:'range(5, 0, -1)', desc:'5 4 3 2 1' },
+  { name:'range(2, 11, 4)', desc:'2 6 10' },
+  { name:'range(3, 3)', desc:'нічого — порожньо' }
+], 'rangeProgress');
+
+/* ---------- КРОК 4 ---------- */
+makeTrace('trace', {
+  code:'for i in range(1, 4):\n    print("#" * i)\nprint("Сходинки готові!")',
+  steps:[
+    { line:1, set:{ i:'1' } },
+    { line:2, out:'#', ask:{ q:'Що виведе рядок 2, коли <code>i = 1</code>?', opts:['<code>#</code>', '<code>i</code>', '<code>###</code>'], correct:0 } },
+    { line:1, set:{ i:'2' }, ask:{ q:'Тіло виконано. Що тепер станеться з <code>i</code>?', opts:['Лишиться 1', 'Стане 2 — наступне число з range', 'Стане 4'], correct:1 } },
+    { line:2, out:'##' },
+    { line:1, set:{ i:'3' } },
+    { line:2, out:'###', ask:{ q:'Що виведе рядок 2 тепер?', opts:['<code>##</code>', '<code>###</code>', '<code>#3</code>'], correct:1 } },
+    { line:1, ask:{ q:'<code>range(1, 4)</code> дав 1, 2, 3. Що далі?', opts:['<code>i</code> стане 4', 'Цикл закінчиться — Python піде до рядка 3', 'Усе почнеться знову з <code>i = 1</code>'], correct:1, why:'Стоп 4 не входить, тож чисел більше немає.' } },
+    { line:3, out:'Сходинки готові!' }
+  ]
+});
+
+/* ---------- КРОК 5 ---------- */
+makeCodeTask('task1', {
+  task:'Зміни <code>range</code>, щоб числа йшли від 10 до 1.',
+  code:'for i in range(1, 11):\n    print(i)\nprint("Старт!")',
+  expect:'10\n9\n8\n7\n6\n5\n4\n3\n2\n1\nСтарт!',
+  hint:'Старт — 10, стоп — 0 (не входить), крок — −1: range(10, 0, -1)',
+  check:(out, code)=>/^\s*for\b.*\brange\(/m.test(code) || 'Розв’яжи задачу циклом for з range().'
+});
+
+makeCodeTask('task2', {
+  code:'total = 0\nfor i in range(1, 6):\n    total = total + i\nprint(total)',
+  expect:'5050',
+  hint:'Змінити треба лише стоп. Пам’ятай: він не входить, тож для 100 пиши 101.',
+  check:(out, code)=>{
+    if(/5050/.test(code)) return 'Хитро 🙂 Але хай порахує цикл, а не ти.';
+    if(!/^\s*for\b/m.test(code)) return 'Залиш цикл for.';
+    if(out.trim() === '4950') return 'Майже! Число 100 не додалося — стоп не входить.';
+    return true;
+  }
+});
+
+/* ---------- КРОК 6 ---------- */
+makeClassify('whichList', [
+  { text:'Вивести числа від 1 до 100', correct:0, why:'Відомо: 100 разів.' },
+  { text:'Просити пароль, доки не введуть правильний', correct:1, why:'Невідомо, скільки буде спроб.' },
+  { text:'Привітати кожного з 25 учнів класу', correct:0, why:'Відомо: 25 разів.' },
+  { text:'Кидати кубик до першої шістки', correct:1, why:'Шістка може випасти й одразу, й за 20 кидків.' },
+  { text:'Намалювати сходинки з 8 рядків', correct:0, why:'Відомо: 8 разів.' },
+  { text:'Грати рівень, доки є життя', correct:1, why:'Невідомо, коли закінчаться життя.' }
+], ['for', 'while']);
+
+/* ---------- ФІНАЛЬНИЙ ТЕСТ ---------- */
+makeFinalQuiz('finalQuiz', [
+  { q:'Які числа дає <code>range(5)</code>?', opts:['0 1 2 3 4', '1 2 3 4 5', '0 1 2 3 4 5'], correct:0, why:'Старт 0, а стоп 5 не входить.' },
+  { q:'Скільки разів виведеться «Ура»?' + pyCode('for i in range(3):\n    print("Ура")'), opts:['2', '3', '4'], correct:1 },
+  { q:'Що виведе програма?' + pyCode('for i in range(2, 9, 3):\n    print(i)'), opts:['2 5 8', '2 5', '3 6 9'], correct:0, why:'Від 2 кроком 3: 2, 5, 8 — а 11 вже за стопом.' },
+  { q:'Який range дасть <code>5 4 3 2 1</code>?', opts:['<code>range(5, 1)</code>', '<code>range(5, 0, -1)</code>', '<code>range(1, 5, -1)</code>'], correct:1 },
+  { q:'Що виведе програма?' + pyCode('total = 0\nfor i in range(1, 4):\n    total = total + i\nprint(total)'), opts:['3', '4', '6'], correct:2, why:'1 + 2 + 3 = 6.' },
+  { q:'Скільки разів виконається тіло циклу <code>for i in range(4, 4):</code>?', opts:['0', '1', '4'], correct:0, why:'Старт дорівнює стопу — чисел немає.' },
+  { q:'Що виведе програма?' + pyCode('for i in range(1, 4):\n    print(i * 10)'), opts:['10 20 30', '1 2 3', '10 20 30 40'], correct:0 },
+  { q:'Коли краще взяти <code>for</code>, а не <code>while</code>?', opts:['Коли наперед відомо, скільки разів повторювати', 'Коли невідомо, коли зупинитися', 'Коли треба перевіряти пароль'], correct:0 }
+], {summary:'Тепер ти вмієш писати цикл for, задавати старт, стоп і крок у range() і вибирати між for і while.', html:true});
+</script>
+
+</body>
+</html>
