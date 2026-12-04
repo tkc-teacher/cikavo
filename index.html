@@ -129,13 +129,10 @@
   .offline{display:flex; align-items:center; gap:16px; margin:32px 0 0; padding:16px 20px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-l); box-shadow:var(--shadow);}
   .offline[hidden]{display:none;}
   .offline .o-ico{flex-shrink:0; width:48px; height:48px; border-radius:14px; background:var(--purple-soft); color:var(--purple-dark); display:flex; align-items:center; justify-content:center;}
-  .offline.ready .o-ico{background:rgba(31,169,113,.14); color:#178A5B;}
   .offline .o-ico svg{width:26px; height:26px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
   .offline .o-t{flex:1; min-width:0;}
   .offline .o-title{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:18px; line-height:1.25;}
   .offline .o-sub{font-size:14.5px; color:var(--ink-soft); line-height:1.45; margin-top:2px;}
-  .offline .o-bar{height:6px; margin-top:8px; border-radius:99px; background:var(--purple-soft); overflow:hidden;}
-  .offline .o-bar span{display:block; height:100%; width:0; background:var(--purple); border-radius:inherit; transition:width .3s ease;}
   .offline .o-btn{flex-shrink:0; font:700 15px 'Nunito Sans',sans-serif; color:#fff; background:var(--purple); border:0; border-radius:999px; padding:10px 18px; cursor:pointer; transition:background .2s ease;}
   .offline .o-btn:hover{background:var(--purple-dark);}
   .offline .o-btn:focus-visible{outline:3px solid var(--purple); outline-offset:3px;}
@@ -204,7 +201,6 @@
     <div class="o-t">
       <div class="o-title" id="offTitle"></div>
       <div class="o-sub" id="offSub"></div>
-      <div class="o-bar" id="offBar" hidden><span></span></div>
     </div>
     <button class="o-btn" id="offInstall" type="button" hidden>Встановити</button>
   </div>
@@ -235,43 +231,27 @@
 </script>
 
 <script>
-  // Без інтернету (assets/app.js): у браузері — запрошення встановити застосунок, у застосунку — стан збереження уроків
+  // Без інтернету (assets/app.js): у браузері — запрошення встановити застосунок; у застосунку картки немає (збереження йде мовчки)
   (()=>{
     const box = document.getElementById('offline');
     const $ = id => document.getElementById(id);
-    const ICO = {
-      save:'<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1 0 8"/><path d="M12 11v9M9 17l3 3 3-3"/></svg>',
-      ready:'<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 7.97"/><path d="M9 15l2.5 2.5L16 13"/></svg>',
-      app:'<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/></svg>'
-    };
-    function show(icon, title, sub, {bar = null, ready = false, button = false} = {}){
+    const ICO = '<svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7M9 11l3 3 3-3M10.5 18.5h3"/></svg>';
+    function show(title, sub, button = false){
       box.hidden = false;
-      box.classList.toggle('ready', ready);
-      $('offIco').innerHTML = ICO[icon];
+      $('offIco').innerHTML = ICO;
       $('offTitle').textContent = title;
       $('offSub').textContent = sub;
-      $('offBar').hidden = bar === null;
-      if(bar !== null) $('offBar').firstElementChild.style.width = bar + '%';
       $('offInstall').hidden = !button;
     }
     function render(){
       const A = window.cikavoApp;
       if(!A || !/^https?:$/.test(location.protocol)) return;
-      if(A.mode === 'browser'){
-        // сайт у браузері лише онлайн; запрошуємо встановити, якщо браузер це вміє
-        if(A.prompt) show('app', 'Уроки без інтернету', 'Встанови застосунок cikavo.me — і уроки відкриватимуться навіть без мережі.', {button:true});
-        else if(A.ios) show('app', 'Уроки без інтернету', '«Поділитися» → «На початковий екран» — і уроки відкриватимуться без мережі.');
-        else box.hidden = true;
-        return;
-      }
-      const st = A.status;
-      if(!st) return;
-      const pct = Math.round(st.done / st.total * 100);
-      if(st.state === 'ready') show('ready', 'Уроки працюють і без інтернету', 'Усе збережено на цьому пристрої.', {ready:true});
-      else if(st.state === 'saving') show('save', `Зберігаємо уроки на пристрій… ${pct}%`, 'Можна вже вчитися — збереження йде фоном.', {bar:pct});
-      else show('save', `Збережено ${pct}% уроків`, 'Решта збережеться, коли застосунок знову відкриють з інтернетом.');
+      // сайт у браузері лише онлайн; запрошуємо встановити, якщо браузер це вміє
+      if(A.mode === 'app') box.hidden = true;
+      else if(A.prompt) show('Уроки без інтернету', 'Встанови застосунок cikavo.me — і уроки відкриватимуться навіть без мережі.', true);
+      else if(A.ios) show('Уроки без інтернету', '«Поділитися» → «На початковий екран» — і уроки відкриватимуться без мережі.');
+      else box.hidden = true;
     }
-    document.addEventListener('cikavo-offline', render);
     document.addEventListener('cikavo-install', render);
     addEventListener('load', render);
     $('offInstall').addEventListener('click', () => window.cikavoApp.install());
