@@ -67,13 +67,17 @@
 .lc-main span, .lc-prac{display:block; box-sizing:border-box; width:128px; max-width:100%; text-align:center; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; line-height:1.4; border-radius:999px; padding:6px 10px 5px; text-decoration:none;}
 .lc-main span{color:#fff; background:var(--c);}
 .lc-main::after{content:""; position:absolute; inset:0; border-radius:inherit;}   /* уся картка — посилання */
-.lc.ready:hover, .lc.test:hover{transform:translateY(-3px); box-shadow:0 8px 0 color-mix(in srgb, var(--c) 30%, #fff);}
-.lc.ready:active, .lc.test:active{transform:translateY(2px); box-shadow:0 2px 0 color-mix(in srgb, var(--c) 30%, #fff);}
+/* наведення на картку — лише анімація значка; підсвічуються самі кнопки (span «Вчимося» — над накладкою ::after, щоб ловив :hover) */
+.lc-main span, .lc-prac{position:relative; z-index:1; transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;}
+.lc-main span{box-shadow:0 3px 0 color-mix(in srgb, var(--c) 70%, #000);}
+.lc-prac{box-shadow:0 3px 0 color-mix(in srgb, var(--p, #FFB020) 70%, #000);}
+.lc-main span:hover, .lc-prac:hover{filter:brightness(1.12) saturate(1.1);}
+.lc-main span:active{transform:translateY(2px); box-shadow:0 1px 0 color-mix(in srgb, var(--c) 70%, #000);}
+.lc-prac:active{transform:translateY(2px); box-shadow:0 1px 0 color-mix(in srgb, var(--p, #FFB020) 70%, #000);}
 .lc-main:focus-visible{outline:none;}
 .lc:has(.lc-main:focus-visible){outline:3px solid var(--c); outline-offset:3px;}
 
-.lc-prac{position:relative; z-index:1; color:var(--p-ink, #2B2D42); background:var(--p, #FFB020); transition:filter .15s ease;}
-.lc-prac:hover{filter:brightness(.93);}
+.lc-prac{color:var(--p-ink, #2B2D42); background:var(--p, #FFB020);}
 .lc-prac:focus-visible{outline:3px solid var(--p); outline-offset:2px;}
 
 /* «Список»: «Вчимося» і «Практикуємо» однакової ширини, «Практикуємо» — контрастного кольору теми (--p) */
