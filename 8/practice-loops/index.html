@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Новий рік на Марсі — Цикли</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#1E78C8,#E0662B); --accent:#1E78C8; --accent-dark:#155A97; --accent-soft:#E5F0FB; --bg:#F5F8FC; --line:#DCE6F2; }
+
+  .ms{font-family:'Material Symbols Outlined'; font-weight:normal; font-style:normal; font-size:20px; line-height:1; display:inline-block; vertical-align:middle; -webkit-font-feature-settings:'liga'; font-feature-settings:'liga';}
+
+  /* Клітинки Colab */
+  .nb{background:#fff; border:1px solid #DADCE0; border-radius:10px; padding:10px 14px 12px 6px; font-family:Roboto, Arial, sans-serif; margin:10px 0 4px;}
+  .nb-head{display:flex; align-items:center; gap:8px; padding:0 0 8px 8px; margin-bottom:8px; border-bottom:1px solid #E8EAED; font-size:16px;}
+  .nb-head img{width:34px; height:34px;}
+  .cell{display:grid; grid-template-columns:38px 1fr; gap:2px 4px; margin:6px 0;}
+  .cell .run{color:#444746; font-size:28px; font-variation-settings:'FILL' 1; justify-self:center; margin-top:2px;}
+  .cell pre{margin:0; background:#F7F7F7; border-radius:6px; padding:8px 12px; font-family:'JetBrains Mono', monospace; font-variant-ligatures:none; font-size:13.5px; line-height:1.55; white-space:pre-wrap; color:#1F1F1F; overflow-x:auto;}
+  .cell .out{grid-column:2; font-family:'JetBrains Mono', monospace; font-variant-ligatures:none; font-size:13.5px; line-height:1.5; white-space:pre-wrap; padding:4px 12px 2px; color:#1F1F1F;}
+  .cell .out .in{color:#1A73E8;}
+  .k{color:#AF00DB;} .f{color:#795E26;} .s{color:#A31515;} .n{color:#098658;} .c{color:#008000;}
+  /* Рядки, які учень дописує на цьому кроці */
+  .cell pre .ln{display:block;}
+  .cell pre .ln.new{background:#FFF1C2; margin:0 -12px; padding:0 12px; box-shadow:inset 3px 0 0 #F2C94C;}
+  .cell pre .ln.old{opacity:.55;}
+  .legend{font-size:13.5px; color:var(--ink-soft, #555);}
+  .legend i{display:inline-block; width:14px; height:12px; background:#FFF1C2; box-shadow:inset 3px 0 0 #F2C94C; vertical-align:-1px; margin-right:4px;}
+
+  .kbd{display:inline-block; font-family:Roboto, Arial, sans-serif; font-size:12.5px; font-weight:500; border:1px solid #C9CBD6; border-bottom-width:3px; border-radius:6px; padding:0 6px; background:#fff; color:#3C4043; white-space:nowrap;}
+  .ui{font-family:Roboto, Arial, sans-serif; font-weight:500; background:#F1F3F4; border-radius:6px; padding:0 6px; white-space:nowrap;}
+
+  .gap, .gap-ex{display:inline-block; min-width:3.2em; height:1.25em; vertical-align:-.25em; border:2px dashed #E0662B; background:#FFF4EC; border-radius:5px;}
+  .gap-ex{min-width:2.4em; height:1.1em;}
+  details.hint{margin:8px 0 2px; font-size:14px;}
+  details.hint summary{cursor:pointer; font-weight:700; color:var(--accent-dark); width:max-content;}
+  details.hint[open]{background:var(--bg); border-radius:var(--radius-s); padding:6px 12px 8px;}
+  details.hint[open] summary{margin-bottom:4px;}
+  .mars{display:block; width:100%; max-width:640px; height:auto; margin:6px auto 0; border-radius:16px;}
+</style>
+</head>
+<body data-hud="8 клас · Практична · Новий рік на Марсі">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 8 клас · Умови та розгалуження. Цикли</div>
+    <h1>🎄 Новий рік на Марсі</h1>
+    <p>На Марсі теж святкують Новий рік! Намалюй циклами новорічну листівку: зоряне небо, ялинку й марсіанські скелі.</p>
+    <div class="meta"><span>⏱ 15 хв</span><span><img src="../../assets/logos/colab.svg" alt="">Google Colab</span></div>
+    <svg class="mars" viewBox="0 0 640 180" aria-hidden="true">
+      <rect width="640" height="180" rx="16" fill="#1B1E33"/>
+      <g fill="#fff"><circle cx="60" cy="30" r="2"/><circle cx="150" cy="60" r="1.5"/><circle cx="230" cy="22" r="2.5"/><circle cx="420" cy="40" r="2"/><circle cx="500" cy="18" r="1.5"/><circle cx="600" cy="62" r="2"/><circle cx="350" cy="16" r="1.5"/><circle cx="90" cy="88" r="1.5"/></g>
+      <circle cx="540" cy="52" r="16" fill="#3A86C8"/><path d="M530 44 q6 -4 10 2 q-2 8 -8 6 Z M544 56 q6 -2 8 4 q-6 4 -10 0 Z" fill="#6FCF97"/>
+      <text x="566" y="36" font-family="Nunito Sans, sans-serif" font-size="11" fill="#9DB2D3">Земля</text>
+      <path d="M0 140 C90 128 160 146 260 136 C360 126 450 146 560 134 C600 130 630 134 640 132 V180 H0 Z" fill="#D9603B"/>
+      <circle cx="70" cy="156" r="6" fill="#B8462A"/><circle cx="580" cy="160" r="8" fill="#B8462A"/><circle cx="470" cy="150" r="4" fill="#B8462A"/>
+      <g transform="translate(0 -6)"><g font-family="JetBrains Mono, monospace" font-weight="700" font-size="15" text-anchor="middle">
+        <text x="320" y="70" fill="#FFD43B">★</text>
+        <text x="320" y="84" fill="#6FCF97">*</text>
+        <text x="320" y="96" fill="#6FCF97">***</text>
+        <text x="320" y="108" fill="#6FCF97">*****</text>
+        <text x="320" y="120" fill="#6FCF97">*******</text>
+        <text x="320" y="132" fill="#6FCF97">*********</text>
+        <text x="320" y="142" fill="#C8A27A">|</text>
+      </g>
+      <g fill="#FF5A5F"><circle cx="306" cy="101" r="3"/><circle cx="336" cy="113" r="3" fill="#FFD43B"/><circle cx="300" cy="125" r="3" fill="#4FC3F7"/><circle cx="344" cy="127" r="3"/></g></g>
+    </svg>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="nb">
+      <div class="nb-head"><img src="../../assets/logos/colab.svg" alt="">Новий рік на Марсі — Прізвище.ipynb</div>
+      <div class="cell"><span class="ms run">play_circle</span>
+        <div class="out" style="grid-column:2"> *    .    *    .   
+    .    *    .    *
+ .    *    .    *   
+         *          
+        ***         
+       *****        
+      *******       
+     *********      
+    ***********     
+   *************    
+         |          
+^ ^ ^ ^ ^ ^ ^ ^ ^ ^ 
+ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^
+^ ^ ^ ^ ^ ^ ^ ^ ^ ^ 
+ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^
+З Новим роком, Марс!</div></div>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+    <p class="legend">Усю програму пишемо в одному блоці й щоразу <b>дописуємо в кінець</b> — старе не змінюємо. <i></i>Жовтим — нові рядки, <span class="gap-ex"></span> — пропуск: заповни його сам.</p>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи блокнот</h3>
+        <p>Обери один зі способів:</p>
+        <div class="variants">
+          <div class="variant">
+            <div class="v-title">🌐 Через сайт</div>
+            <ol>
+              <li>Відкрий <b>colab.research.google.com</b>.</li>
+              <li><span class="menu">+ New notebook</span>.</li>
+            </ol>
+          </div>
+          <div class="variant">
+            <div class="v-title">📁 Через Google Диск</div>
+            <ol>
+              <li><span class="menu">Створити → Більше → Google Colaboratory</span>.</li>
+            </ol>
+          </div>
+        </div>
+        <p>Клацни назву <span class="ui">Untitled0.ipynb</span> угорі й назви блокнот: <b>Новий рік на Марсі — Прізвище</b>.</p>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Зоряне небо: список і for</h3>
+        <p>Небо — це список із трьох рядків. Цикл виводить їх по черзі. Впиши код, заповни пропуск і запусти: <span class="kbd">Shift</span> + <span class="kbd">Enter</span>.</p>
+        <div class="cell"><span class="ms run">play_circle</span><pre class="hl"># Новий рік на Марсі
+sky = [" *    .    *    .   ",
+       "    .    *    .    *",
+       " .    *    .    *   "]
+for ___ in sky:
+    print(line)</pre></div>
+        <details class="hint"><summary>Підказка</summary>Яку змінну виводить <code>print</code>? Саме вона бере рядки зі списку по черзі.</details>
+        <div class="check-val">Перевір себе: три рядки із зірочками й крапками.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Ялинка з парних чисел</h3>
+        <p><code>range(0, …, 2)</code> дає парні числа: 0, 2, 4… А зірочок у ряду на одну більше — <code>n + 1</code>: 1, 3, 5… Тому верхівка — одна зірочка рівно посередині. <code>.center(20)</code> ставить ряд посередині. Найширший ряд — <b>13 зірочок</b> (n = 12). Допиши в кінець:</p>
+        <div class="cell"><span class="ms run">play_circle</span><pre class="hl" data-new="8-10"># Новий рік на Марсі
+sky = [" *    .    *    .   ",
+       "    .    *    .    *",
+       " .    *    .    *   "]
+for line in sky:
+    print(line)
+
+for n in range(0, ___, 2):
+    print(("*" * (n + 1)).center(20))
+print("|".center(20))</pre></div>
+        <details class="hint"><summary>Підказка</summary>Останнє парне число — 12. Стоп у <code>range</code> не входить, а 12 має увійти.</details>
+        <div class="check-val">Перевір себе: під небом — 7 рядів зірочок (1, 3, 5, 7, 9, 11, 13) і стовбур <code>|</code>.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Марсіанські скелі: парні рядки</h3>
+        <p>Скелі — 4 рядки. На парних рядках вони стоять з краю, на непарних — зсунуті на один пробіл. Так виходить візерунок. Допиши в кінець:</p>
+        <div class="cell"><span class="ms run">play_circle</span><pre class="hl" data-new="12-17"># Новий рік на Марсі
+sky = [" *    .    *    .   ",
+       "    .    *    .    *",
+       " .    *    .    *   "]
+for line in sky:
+    print(line)
+
+for n in range(0, 13, 2):
+    print(("*" * (n + 1)).center(20))
+print("|".center(20))
+
+for row in range(4):
+    if ___:
+        print("^ " * 10)
+    else:
+        print(" ^" * 10)
+print("З Новим роком, Марс!")</pre></div>
+        <details class="hint"><summary>Підказка</summary>Парне число ділиться на 2 без остачі. Остачу дає оператор <code>%</code>, а порівнюють — <code>==</code>.</details>
+        <div class="check-val">Перевір себе: уся листівка — як у розділі «Що має вийти». Скелі йдуть «ялинкою»: <code>^ ^ ^</code>, потім <code>&nbsp;^ ^ ^</code>.</div>
+        <div class="tip">Хочеш свою листівку? Заміни <code>"*"</code> на <code>"o"</code> чи <code>"^ "</code> на <code>"~ "</code> і запусти ще раз.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Умови та розгалуження. Цикли» · 8 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script>
+/* Підсвітка коду в стилі Colab; data-new="1,8-9" — рядки, дописані на цьому кроці (решта — бліді) */
+(()=>{
+  const KW = new Set('import from for in if else elif while def return and or not True False None'.split(' '));
+  const FN = new Set('print len sum max min round abs type int float input'.split(' '));
+  const esc = s=>s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const hl = line=>line.replace(/(#.*)|("[^"\n]*"?)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)|([^#"\w]+|\w+)/g, (m, c, s, n, w)=>{
+    if(c) return `<span class="c">${esc(c)}</span>`;
+    if(s) return `<span class="s">${esc(s)}</span>`;
+    if(n) return `<span class="n">${n}</span>`;
+    if(w) return KW.has(w) ? `<span class="k">${w}</span>` : FN.has(w) ? `<span class="f">${w}</span>` : w;
+    return esc(m);
+  });
+  document.querySelectorAll('pre.hl').forEach(pre=>{
+    const lines = pre.textContent.split('\n');
+    const fresh = new Set();
+    (pre.dataset.new || '').split(',').filter(Boolean).forEach(r=>{
+      const [a, b = a] = r.split('-').map(Number);
+      for(let i = a; i <= b; i++) fresh.add(i);
+    });
+    const all = fresh.size === lines.length;
+    pre.innerHTML = lines.map((l, i)=>{
+      const cls = !fresh.size || all ? '' : fresh.has(i + 1) ? ' new' : ' old';
+      return `<span class="ln${cls}">${hl(l).replace(/___/g, '<span class="gap"></span>') || ' '}</span>`;
+    }).join('');
+  });
+})();
+</script>
+</body>
+</html>

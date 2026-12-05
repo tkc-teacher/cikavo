@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Умови та розгалуження. Цикли — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<style>
+  :root{
+    --accent:#1E78C8; --accent-dark:#155A97; --accent-soft:#E5F0FB;
+    --label:#E0662B;
+    --bg:#F5F8FC; --line:#DCE6F2; --ink-soft:#4E5B6E;
+    --sun:#FFB347; --sun-soft:#FFF3E0; --sun-ink:#7A4A00;
+    --hud-bar:linear-gradient(90deg, #1E78C8, #E0662B);
+    --c-start:#2D7FD3; --c-stop:#D9483B; --c-step:#2E9E5B;
+  }
+  @keyframes popIn{from{opacity:0; transform:scale(.4);} to{opacity:1; transform:none;}}
+  @keyframes wave{0%,100%{transform:rotate(0);} 25%{transform:rotate(-12deg);} 75%{transform:rotate(12deg);}}
+  .panel{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-l); padding:18px 20px; margin-top:14px;}
+  .panel pre.py-code{margin:0;}
+  .panel .ln{display:inline-block; width:100%; border-radius:4px; transition:background .25s, opacity .25s;}
+  .panel .ln.on{background:rgba(255,212,59,.28);}
+  .panel .ln.skip{opacity:.35;}
+  .console{background:var(--code-bg); color:#C3E88D; font-family:var(--code-font); font-size:14px; border-radius:var(--radius-s); padding:10px 14px; min-height:64px; white-space:pre-line; overflow-y:auto;}
+  .console .ttl{display:block; color:var(--code-soft); font-size:11px; letter-spacing:.06em; text-transform:uppercase; font-family:'Nunito Sans',sans-serif; font-weight:700; margin-bottom:4px;}
+  .console .o{animation:popIn .25s ease;}
+  .console .dim{color:#8A93AE;}
+  .msg{font-size:15px; color:var(--ink-soft); min-height:1.6em; margin:10px 0 0;}
+  .msg code{font-size:14px;}
+  .ctrl{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px;}
+  .btn-primary:disabled{opacity:.5; cursor:default;}
+
+  /* ---- Без циклу / з циклом ---- */
+  .vs{display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center; margin:14px 0;}
+  .vs pre.py-code{margin:0;}
+  .vs .hd{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; margin-bottom:4px; color:var(--ink-soft);}
+  .vs .arrow{font-size:28px; color:var(--accent);}
+  @media (max-width:640px){ .vs{grid-template-columns:1fr;} .vs .arrow{transform:rotate(90deg); justify-self:center;} }
+
+  /* ---- Крок 1: range на числовій прямій ---- */
+  .rp-top{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+  .rp-top button{font-family:var(--code-font); font-weight:700; font-size:14.5px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); border-radius:20px; padding:5px 14px; cursor:pointer;}
+  .rp-top button.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .rp-top button:disabled{cursor:default;}
+  .rp-grid{display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); gap:16px; align-items:stretch;}
+  .rp-code{font-family:var(--code-font); font-size:18px; background:var(--code-bg); color:var(--code-ink); border-radius:var(--radius-m); padding:14px 18px; line-height:1.7; white-space:pre; overflow-x:auto;}
+  .rp-code .kw{color:#C792EA;} .rp-code .bi{color:#82AAFF;}
+  .a-start,.a-stop,.a-step{border-radius:5px; padding:1px 5px; color:#fff; font-weight:700;}
+  .a-start{background:var(--c-start);} .a-stop{background:var(--c-stop);} .a-step{background:var(--c-step);}
+  .legend{display:flex; gap:6px 16px; flex-wrap:wrap; font-size:14px; margin-top:10px; color:var(--ink-soft);}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .legend i{width:14px; height:14px; border-radius:4px; display:inline-block;}
+  .rp-con{min-height:150px;}
+  .rp-line{overflow-x:auto; margin-top:10px;}
+  .rp-line svg{display:block; min-width:560px; width:100%; height:auto;}
+  .rp-line .dot{fill:#fff; stroke:#B9C8DA; stroke-width:2; stroke-dasharray:3 3; transition:fill .3s, stroke .3s;}
+  .rp-line .dot.hit{fill:#FFD43B; stroke:#E9A800; stroke-dasharray:none;}
+  .rp-line .arc{fill:none; stroke:var(--c-step); stroke-width:2.5; stroke-dasharray:5 4;}
+  .rp-line .flag.shake{animation:wave .5s ease 2; transform-box:fill-box; transform-origin:bottom left;}
+  @media (max-width:700px){ .rp-grid{grid-template-columns:1fr;} .rp-code{font-size:16px;} }
+  #rgPool{display:grid; grid-template-columns:repeat(3, 1fr);}
+  @media (max-width:560px){ #rgPool{grid-template-columns:repeat(2, 1fr);} }
+  #rgPool .match-chip{font-family:var(--code-font); text-align:center; justify-content:center;}
+  #rgList .desc-text{font-family:var(--code-font); font-size:16px; letter-spacing:.06em;}
+
+  /* ---- Крок 2: перебір списку ---- */
+  .belt{display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap; margin:14px 0; padding:16px 18px; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m);}
+  .belt .lst{display:flex; border:2.5px solid #D6336C; border-radius:10px; overflow:hidden; background:#FCE8EF;}
+  .belt .cell{position:relative; min-width:62px; padding:16px 10px 8px; text-align:center; font-family:var(--code-font); font-weight:700; font-size:18px; color:#8E1F48; border-right:2px dashed #E8A4BD;}
+  .belt .cell:last-child{border-right:0;}
+  .belt .cell small{position:absolute; top:2px; left:0; right:0; font-size:10.5px; color:#B85C80; font-weight:600;}
+  .belt .cell.jump{background:#FFF3C4; animation:popIn .3s ease;}
+  .belt .side{display:flex; flex-direction:column; gap:4px; font-size:14px; color:var(--ink-soft);}
+  .belt .who{font-family:'Baloo 2',sans-serif; font-weight:700; color:#8E1F48;}
+  .belt .j{display:flex; align-items:center; gap:10px; margin-left:8px;}
+  .belt .j .var-box{transition:transform .3s;}
+
+  /* ---- Крок 3: while ---- */
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  .two .card{background:var(--surface); border:2px solid var(--line); border-radius:var(--radius-m); padding:12px 16px;}
+  .two .card > b{font-family:var(--code-font); font-size:20px; color:var(--accent-dark);}
+  .two .card p{margin:6px 0 0; font-size:14.5px;}
+  .two .card svg{display:block; width:100%; height:86px; margin-top:8px;}
+  @media (max-width:620px){ .two{grid-template-columns:1fr;} }
+  .pw-grid{display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1.1fr); gap:18px; align-items:start;}
+  .pw-grid svg{width:100%; height:auto; display:block; max-width:340px; margin:0 auto;}
+  .pw-grid pre.py-code{font-size:13px;}
+  .pw-con{margin-top:10px; min-height:110px; max-height:220px;}
+  .pw-in{display:flex; gap:8px; margin-top:8px;}
+  .pw-in input{flex:1; min-width:0; font-family:var(--code-font); font-size:15px; padding:8px 12px; border:2px solid var(--accent); border-radius:var(--radius-s); outline:none;}
+  .pw-count{font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--accent-dark); background:var(--accent-soft); border-radius:20px; padding:2px 12px; font-size:14px;}
+  .pw .path{fill:none; stroke:#D3DEEA; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; transition:stroke .3s;}
+  .pw .path.go{stroke:var(--accent);}
+  .pw .node{fill:#fff; stroke:#B9C8DA; stroke-width:2; transition:fill .3s, stroke .3s;}
+  .pw .node.lit{stroke:var(--accent); fill:var(--accent-soft);}
+  .pw text{font-family:var(--code-font); font-size:11.5px; fill:var(--ink);}
+  .pw text.lbl{font-family:'Nunito Sans',sans-serif; font-weight:800; font-size:12px;}
+  @media (max-width:700px){ .pw-grid{grid-template-columns:1fr;} }
+
+  /* ---- Крок 4: break / continue ---- */
+  .bc-cards{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  .bc-card{display:flex; gap:12px; align-items:center; background:var(--surface); border:2px solid var(--line); border-radius:var(--radius-m); padding:12px 14px;}
+  .bc-card svg{flex:0 0 84px; height:64px;}
+  .bc-card > div > b{font-family:var(--code-font); font-size:19px; display:block;}
+  .bc-card p{margin:2px 0 0; font-size:14.5px;}
+  @media (max-width:620px){ .bc-cards{grid-template-columns:1fr;} }
+  .seg{display:inline-flex; border:1.5px solid var(--line); border-radius:22px; overflow:hidden;}
+  .seg button{font-family:var(--code-font); font-weight:700; font-size:14.5px; border:0; background:var(--bg); padding:7px 16px; cursor:pointer; color:var(--ink);}
+  .seg button.on{background:var(--label); color:#fff;}
+  .seg button:disabled{cursor:default;}
+  .bc-grid{display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:16px; margin-top:12px;}
+  .bc-grid .console{min-height:0; height:100%; max-height:230px; box-sizing:border-box;}
+  .tiles{display:grid; grid-template-columns:repeat(9, 1fr); gap:6px; margin-top:16px; padding-top:26px;}
+  .tile{position:relative; height:46px; border-radius:10px; background:var(--bg); border:2px solid var(--line); display:flex; align-items:center; justify-content:center; font-family:var(--code-font); font-weight:700; font-size:18px; color:var(--ink-soft); transition:background .25s, border-color .25s, opacity .25s, transform .25s;}
+  .tile.cur{background:#FFF3C4; border-color:#E9B92C; color:#7A5A00; transform:translateY(-4px);}
+  .tile.ok{background:#E4F5EA; border-color:#7CC58E; color:#2E7D46;}
+  .tile.skip{background:#EEF0F4; border-style:dashed; color:#9AA3B5;}
+  .tile.stop{background:#FBE7E4; border-color:#D9483B; color:#B23A2F;}
+  .tile.none{opacity:.3;}
+  .tile .tag{position:absolute; bottom:calc(100% + 2px); left:50%; transform:translateX(-50%); font-size:18px; line-height:1; animation:popIn .3s ease;}
+  @media (max-width:640px){ .bc-grid{grid-template-columns:1fr;} .tile{height:38px; font-size:15px;} }
+
+  /* ---- Крок 5: кінозал ---- */
+  .cn-grid{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:18px; align-items:start; margin-top:14px;}
+  .hall{background:#1F2740; border-radius:var(--radius-m); padding:14px 14px 16px;}
+  .screen{height:10px; border-radius:50%/100% 100% 0 0; background:linear-gradient(#EAF3FF, #9DC3EE); margin:0 18px 6px; box-shadow:0 6px 18px rgba(157,195,238,.45);}
+  .screen-l{text-align:center; color:#9DB2D3; font-size:11px; letter-spacing:.2em; margin-bottom:12px;}
+  .srow{display:grid; grid-template-columns:52px repeat(4, 1fr); gap:8px; align-items:center; margin-top:8px;}
+  .srow .rl{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px; color:#7E8BA6; transition:color .25s;}
+  .srow.on .rl{color:#FFD43B;}
+  .seat{position:relative; height:40px; border-radius:12px 12px 6px 6px; background:#3A4566; border-bottom:6px solid #2B3350; display:flex; align-items:center; justify-content:center; font-family:var(--code-font); font-size:12px; color:#8F9BB8; transition:background .25s;}
+  .seat.cur{background:#FFD43B; color:#5A4300; border-bottom-color:#D9A900;}
+  .seat.full{color:#fff; font-size:20px;}
+  .seat.full.r1{background:#1E78C8; border-bottom-color:#155A97;}
+  .seat.full.r2{background:#E0662B; border-bottom-color:#A9481B;}
+  .seat.full.r3{background:#2E9E5B; border-bottom-color:#1F7342;}
+  .cn-vars{display:flex; gap:10px; min-height:62px; margin:10px 0;}
+  .cn-con{max-height:170px; min-height:170px;}
+  .cn-cnt{font-size:14.5px; color:var(--ink-soft); margin:8px 0 0;}
+  .cn-cnt b{font-family:var(--code-font); color:var(--ink);}
+  .c-row{color:#82AAFF; font-weight:700;} .c-seat{color:#FFCB6B; font-weight:700;}
+  @media (max-width:700px){ .cn-grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body data-lesson="lesson8-loops" data-hud="8 клас · Цикли">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Розділ «Програмування»</div>
+      <h1>Цикли: повторюй, поки треба</h1>
+      <p>Як змусити програму повторити дію 10 чи 1000 разів, не переписуючи рядки: цикли <code>for</code> і <code>while</code>, команди <code>break</code> і <code>continue</code>.</p>
+      <button class="btn-primary" onclick="document.getElementById('recap').scrollIntoView()">Почати</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+      <circle cx="70" cy="70" r="60" fill="#E5F0FB"/>
+      <path d="M70 26 A44 44 0 1 1 30.5 50" stroke="#1E78C8" stroke-width="9" stroke-linecap="round"/>
+      <path d="M18 44 L31 56 L41 40 Z" fill="#1E78C8"/>
+      <circle cx="70" cy="26" r="11" fill="#FFD43B" stroke="#155A97" stroke-width="2.5"/>
+      <circle cx="114" cy="70" r="11" fill="#FFD43B" stroke="#155A97" stroke-width="2.5"/>
+      <circle cx="70" cy="114" r="11" fill="#FFD43B" stroke="#155A97" stroke-width="2.5"/>
+      <circle cx="26" cy="70" r="11" fill="#fff" stroke="#155A97" stroke-width="2.5" stroke-dasharray="3 3"/>
+      <text x="70" y="31" text-anchor="middle" font-family="monospace" font-weight="700" font-size="13" fill="#155A97">0</text>
+      <text x="114" y="75" text-anchor="middle" font-family="monospace" font-weight="700" font-size="13" fill="#155A97">1</text>
+      <text x="70" y="119" text-anchor="middle" font-family="monospace" font-weight="700" font-size="13" fill="#155A97">2</text>
+      <text x="26" y="75" text-anchor="middle" font-family="monospace" font-weight="700" font-size="13" fill="#155A97">3</text>
+      <rect x="48" y="58" width="44" height="26" rx="7" fill="#E0662B"/>
+      <text x="70" y="76" text-anchor="middle" font-family="monospace" font-weight="700" font-size="15" fill="#fff">for</text>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" id="recap">
+    <div class="step-label">Повторення · Умови</div>
+    <h2>Розминка</h2>
+    <p>Шість запитань про <code>if</code>, <code>elif</code>, <code>else</code> і логічні оператори — вони сьогодні знадобляться всередині циклів.</p>
+    <div class="exercise" id="warmup"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 1 · Цикл for і range()</div>
+    <h2>Повторити потрібну кількість разів</h2>
+    <p><b>Цикл</b> — команда, що повторює блок рядків кілька разів. Кожен повтор називають <b>ітерацією</b>.</p>
+    <div class="vs">
+      <div><div class="hd">Без циклу</div><pre class="py-code">
+print("Стрибок 1")
+print("Стрибок 2")
+print("Стрибок 3")
+print("Стрибок 4")
+print("Стрибок 5")
+</pre></div>
+      <div class="arrow">→</div>
+      <div><div class="hd">З циклом</div><pre class="py-code">
+for i in range(1, 6):
+    print("Стрибок", i)
+</pre></div>
+    </div>
+    <p><code>range()</code> видає змінній <code>i</code> числа по черзі: від <b style="color:var(--c-start)">старту</b> до <b style="color:var(--c-stop)">стопу</b> (стоп не входить) з <b style="color:var(--c-step)">кроком</b>. Обери діапазон і запусти.</p>
+    <div class="panel" id="rp">
+      <div class="rp-top" id="rpPick"></div>
+      <div class="rp-grid">
+        <div>
+          <div class="rp-code" id="rpCode"></div>
+          <div class="legend">
+            <span><i style="background:var(--c-start)"></i>старт (без нього — 0)</span>
+            <span><i style="background:var(--c-stop)"></i>стоп — не входить</span>
+            <span><i style="background:var(--c-step)"></i>крок (без нього — 1)</span>
+          </div>
+        </div>
+        <div class="console rp-con" id="rpOut"><span class="ttl">Консоль</span></div>
+      </div>
+      <div class="rp-line"><svg id="rpSvg" viewBox="0 0 640 130"></svg></div>
+      <div class="ctrl"><button class="btn-primary" id="rpRun">▶ Запустити</button><span class="msg" id="rpMsg" style="margin:0"></span></div>
+    </div>
+    <div class="exercise">
+      <p class="soft">Клацни <code>range</code>, а потім — числа, які він дасть.</p>
+      <div class="match-pool" id="rgPool"></div>
+      <div id="rgList"></div>
+      <div class="progress-line" id="rgProgress"></div>
+    </div>
+    <div id="task1"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 2 · Цикл + умова</div>
+    <h2>Перебираємо список</h2>
+    <p>Цикл <code>for</code> уміє брати по черзі не лише числа, а й елементи списку. Усередині циклу можна ставити умову — і перевіряти кожен елемент.</p>
+    <div class="belt">
+      <div class="side"><span class="who">jumps</span><div class="lst" id="beltList"></div></div>
+      <div class="j"><span style="font-size:22px;color:var(--accent)">→</span><span id="beltJ"></span></div>
+    </div>
+    <p class="soft">Спроби у стрибках у довжину. Знайдемо найкращу без функції <code>max()</code>: виконуй програму рядок за рядком.</p>
+    <div id="trace1"></div>
+    <div id="task2"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 3 · Цикл while</div>
+    <h2>Повторювати, поки умова True</h2>
+    <div class="two">
+      <div class="card"><b>for</b><p>Коли <b>відомо</b>, скільки разів повторювати: 5 стрибків, 25 учнів, усі елементи списку.</p>
+        <svg viewBox="0 0 260 86" aria-hidden="true">
+          <g font-family="monospace" font-weight="700" font-size="14" text-anchor="middle">
+            <rect x="8" y="22" width="40" height="40" rx="8" fill="#E5F0FB" stroke="#1E78C8" stroke-width="2"/><text x="28" y="47" fill="#155A97">1</text>
+            <rect x="58" y="22" width="40" height="40" rx="8" fill="#E5F0FB" stroke="#1E78C8" stroke-width="2"/><text x="78" y="47" fill="#155A97">2</text>
+            <rect x="108" y="22" width="40" height="40" rx="8" fill="#E5F0FB" stroke="#1E78C8" stroke-width="2"/><text x="128" y="47" fill="#155A97">3</text>
+            <rect x="158" y="22" width="40" height="40" rx="8" fill="#E5F0FB" stroke="#1E78C8" stroke-width="2"/><text x="178" y="47" fill="#155A97">4</text>
+            <rect x="208" y="22" width="40" height="40" rx="8" fill="#E5F0FB" stroke="#1E78C8" stroke-width="2"/><text x="228" y="47" fill="#155A97">5</text>
+          </g>
+          <path d="M28 14 Q53 0 78 14 M78 14 Q103 0 128 14 M128 14 Q153 0 178 14 M178 14 Q203 0 228 14" stroke="#2E9E5B" stroke-width="2" stroke-dasharray="4 3" fill="none"/>
+          <text x="130" y="82" text-anchor="middle" font-size="12" fill="#4E5B6E" font-family="Nunito Sans, sans-serif">рівно 5 разів</text>
+        </svg></div>
+      <div class="card"><b>while</b><p>Коли <b>невідомо</b>, скільки разів: повторюємо, <b>поки</b> умова дає <code>True</code>.</p>
+        <svg viewBox="0 0 260 86" aria-hidden="true">
+          <circle cx="70" cy="42" r="28" fill="none" stroke="#E0662B" stroke-width="4" stroke-dasharray="8 5"/>
+          <path d="M92 22 l8 -2 l-2 9" stroke="#E0662B" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="70" y="47" text-anchor="middle" font-family="monospace" font-weight="700" font-size="13" fill="#A9481B">True</text>
+          <path d="M100 42 H180" stroke="#B9C8DA" stroke-width="3" stroke-dasharray="4 4"/>
+          <path d="M180 42 l-8 -6 v12 Z" fill="#B9C8DA"/>
+          <rect x="186" y="26" width="64" height="32" rx="16" fill="#E4F5EA" stroke="#2E9E5B" stroke-width="2"/>
+          <text x="218" y="47" text-anchor="middle" font-family="monospace" font-weight="700" font-size="13" fill="#2E7D46">False</text>
+          <text x="140" y="34" text-anchor="middle" font-size="11" fill="#4E5B6E" font-family="Nunito Sans, sans-serif">вихід</text>
+          <text x="130" y="82" text-anchor="middle" font-size="12" fill="#4E5B6E" font-family="Nunito Sans, sans-serif">стільки, скільки знадобиться</text>
+        </svg></div>
+    </div>
+    <p>Сайт просить пароль, <b>поки</b> він коротший за 6 символів. Запусти програму, спершу введи короткий пароль, а потім — довгий. Стеж за кульками на блок-схемі.</p>
+    <div class="panel pw" id="pw">
+      <div class="pw-grid">
+        <svg id="pwSvg" viewBox="0 0 320 340" aria-hidden="true">
+          <defs><marker id="pwArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#B9C8DA"/></marker></defs>
+          <path class="path" id="pwA" d="M140 36 V58" marker-end="url(#pwArr)"/>
+          <path class="path" id="pwB" d="M140 88 V115" marker-end="url(#pwArr)"/>
+          <path class="path" id="pwYes" d="M140 185 V215" marker-end="url(#pwArr)"/>
+          <path class="path" id="pwBack" d="M50 240 H22 V150 H65" marker-end="url(#pwArr)"/>
+          <path class="path" id="pwNo" d="M215 150 H292 V314 H200" marker-end="url(#pwArr)"/>
+          <rect class="node" id="nStart" x="90" y="4" width="100" height="32" rx="16"/>
+          <text x="140" y="24.5" text-anchor="middle">Початок</text>
+          <polygon class="node" id="nIn" points="78,58 214,58 202,88 66,88"/>
+          <text x="140" y="77" text-anchor="middle">password = input()</text>
+          <polygon class="node" id="nCond" points="140,115 215,150 140,185 65,150"/>
+          <text x="140" y="154" text-anchor="middle">len(password) &lt; 6</text>
+          <rect class="node" id="nBody" x="50" y="215" width="180" height="50" rx="8"/>
+          <text x="140" y="236" text-anchor="middle">print("Закороткий…")</text>
+          <text x="140" y="254" text-anchor="middle">password = input()</text>
+          <rect class="node" id="nEnd" x="70" y="296" width="130" height="36" rx="18"/>
+          <text x="135" y="318" text-anchor="middle">Пароль прийнято</text>
+          <text class="lbl" x="148" y="204" fill="#2E7D46">True</text>
+          <text class="lbl" x="232" y="142" fill="#B23A2F">False</text>
+          <text class="lbl" x="28" y="196" fill="#4E5B6E" transform="rotate(-90 28 196)">знову</text>
+          <circle id="pwDot" r="7" fill="#E0662B" opacity="0"/>
+        </svg>
+        <div>
+          <div id="pwCode"></div>
+          <div class="console pw-con" id="pwOut"><span class="ttl">Консоль</span></div>
+          <form class="pw-in" id="pwForm" hidden><input id="pwInput" autocomplete="off" maxlength="20" placeholder="набери пароль"><button class="btn-primary" type="submit">Ввести</button></form>
+        </div>
+      </div>
+      <div class="ctrl"><button class="btn-primary" id="pwRun">▶ Запустити</button><span class="pw-count" id="pwCount">Повторів циклу: 0</span></div>
+      <p class="msg" id="pwMsg"></p>
+    </div>
+    <div class="note">Якщо умова <code>while</code> ніколи не стане <code>False</code>, цикл крутитиметься вічно — це <b>нескінченний цикл</b>. Тому всередині циклу щось має змінюватися: тут — новий пароль.</div>
+    <p style="margin-top:18px">Який цикл підійде?</p>
+    <div id="forWhile"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 4 · break і continue</div>
+    <h2>Вийти раніше чи перестрибнути</h2>
+    <div class="bc-cards">
+      <div class="bc-card">
+        <svg viewBox="0 0 84 64" aria-hidden="true">
+          <rect x="34" y="34" width="6" height="26" fill="#B9C8DA"/><rect x="58" y="34" width="6" height="26" fill="#B9C8DA"/>
+          <rect x="30" y="30" width="38" height="8" rx="2" fill="#E0662B"/>
+          <path d="M8 58 Q49 -8 82 58" stroke="#2E9E5B" stroke-width="3" fill="none" stroke-dasharray="5 4"/>
+          <circle cx="49" cy="17" r="7" fill="#FFD43B" stroke="#B88600" stroke-width="2"/>
+        </svg>
+        <div><b style="color:var(--label)">continue</b><p>Пропускає решту рядків <b>цього</b> повтору й переходить до наступного.</p></div>
+      </div>
+      <div class="bc-card">
+        <svg viewBox="0 0 84 64" aria-hidden="true">
+          <rect x="39" y="34" width="6" height="28" fill="#7E8BA6"/>
+          <polygon points="30,4 54,4 66,16 66,34 54,46 30,46 18,34 18,16" fill="#D9483B"/>
+          <text x="42" y="30" text-anchor="middle" font-family="monospace" font-weight="800" font-size="12" fill="#fff">STOP</text>
+        </svg>
+        <div><b style="color:#B23A2F">break</b><p>Одразу <b>виходить</b> з циклу — решта повторів уже не виконується.</p></div>
+      </div>
+    </div>
+    <p>Обери команду й запусти цикл від 1 до 9. На числі 5 спрацює умова.</p>
+    <div class="panel" id="bc">
+      <div class="ctrl" style="margin:0">
+        <div class="seg" id="bcSeg"><button type="button" data-k="continue" class="on">continue</button><button type="button" data-k="break">break</button></div>
+        <button class="btn-primary" id="bcRun">▶ Запустити</button>
+      </div>
+      <div class="bc-grid"><div id="bcCode"></div><div class="console" id="bcOut"><span class="ttl">Консоль</span></div></div>
+      <div class="tiles" id="bcTiles"></div>
+      <p class="msg" id="bcMsg"></p>
+    </div>
+    <div id="bcQuiz" style="margin-top:16px"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 5 · Вкладені цикли</div>
+    <h2>Цикл у циклі</h2>
+    <p>Цикл можна поставити всередину іншого. Тоді <b>внутрішній</b> цикл проходить увесь — на <b>кожному</b> кроці зовнішнього. Так касир кінотеатру обходить зал: ряд за рядом, а в кожному ряду — місце за місцем.</p>
+    <div class="panel" id="cn">
+      <div id="cnCode"></div>
+      <div class="cn-grid">
+        <div>
+          <div class="hall"><div class="screen"></div><div class="screen-l">ЕКРАН</div><div id="cnHall"></div></div>
+          <p class="cn-cnt" id="cnCnt">print виконано: <b>0</b></p>
+        </div>
+        <div>
+          <div class="cn-vars" id="cnVars" style="margin-top:0"></div>
+          <div class="console cn-con" id="cnOut"><span class="ttl">Консоль</span></div>
+        </div>
+      </div>
+      <div class="ctrl"><button class="btn-primary" id="cnRun">▶ Запустити</button></div>
+    </div>
+    <div class="note">Скільки разів спрацює внутрішній рядок? Перемнож кількість повторів: 3 ряди × 4 місця = 12.</div>
+    <div id="nestQuiz" style="margin-top:16px"></div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Умови та розгалуження. Цикли» · 8 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/python.js"></script>
+<script>
+const $ = id=>document.getElementById(id);
+const sleep = ms=>new Promise(r=>setTimeout(r, ms));
+const esc = s=>String(s).replace(/[&<>"]/g, c=>({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+function conAdd(el, text, cls = 'o'){
+  el.insertAdjacentHTML('beforeend', `<div class="${cls}">${esc(text)}</div>`);
+  el.scrollTop = el.scrollHeight;
+}
+function conClear(el){ el.querySelectorAll('div').forEach(d=>d.remove()); }
+function setCode(el, src){ el.innerHTML = pyCode(src); return [...el.querySelectorAll('.ln')]; }
+const lineOn = (lines, on, skip = [])=>lines.forEach((l, i)=>{ l.classList.toggle('on', on.includes(i)); l.classList.toggle('skip', skip.includes(i)); });
+
+/* ---------- ПОВТОРЕННЯ ---------- */
+makeWarmup('warmup', [
+  { pre:pyCode('x = 7\nif x % 2 == 0:\n    print("парне")\nelse:\n    print("непарне")'), text:'Що виведе програма?', opts:['парне', 'непарне', 'Нічого'], correct:1, why:'7 % 2 = 1, тож умова False — працює else.' },
+  { text:'Яким знаком перевіряють, чи <b>дорівнюють</b> два значення?', opts:['=', '==', '=>'], correct:1, why:'Один = — присвоєння, два == — порівняння.' },
+  { pre:pyCode('t = 12\nif t >= 25:\n    print("Спека")\nelif t >= 10:\n    print("Тепло")\nelse:\n    print("Холодно")'), text:'Що виведе програма?', opts:['Спека', 'Тепло', 'Холодно'], correct:1, why:'Перша умова, що дала True, — t >= 10.' },
+  { pre:pyCode('age = 15\nprint(age > 10 and age < 14)'), text:'Що виведе програма?', opts:['True', 'False', '15'], correct:1, why:'and потребує обох True, а 15 < 14 — False.' },
+  { pre:pyCode('rain = False\nprint(not rain)'), text:'Що виведе програма?', opts:['True', 'False', 'rain'], correct:0, why:'not перевертає False на True.' },
+  { pre:pyCode('if score > 10\n    print("Молодець")'), text:'Чого бракує в першому рядку?', opts:['Дужок', 'Двокрапки', 'Лапок'], correct:1, why:'Після умови if завжди ставлять двокрапку.' }
+]);
+
+/* ---------- КРОК 1: RANGE НА ЧИСЛОВІЙ ПРЯМІЙ ---------- */
+(function rangePlayer(){
+  const PRESETS = [[5], [2, 8], [0, 20, 5], [10, 0, -2]];
+  const svg = $('rpSvg'), out = $('rpOut'), run = $('rpRun'), msg = $('rpMsg'), pick = $('rpPick');
+  const W = 640, PAD = 32, PADR = 56, BASE = 96, NS = 'http://www.w3.org/2000/svg';
+  const hit = trackTask($('rp'), PRESETS.length, 0);
+  const seen = new Set();
+  let cur = 0, busy = false;
+  const parse = a=>a.length === 1 ? {start:0, stop:a[0], step:1} : {start:a[0], stop:a[1], step:a[2] || 1};
+  const vals = ({start, stop, step})=>{ const v = []; for(let i = start; step > 0 ? i < stop : i > stop; i += step) v.push(i); return v; };
+  const argHTML = a=>a.length === 1 ? `<span class="a-stop">${a[0]}</span>` :
+    `<span class="a-start">${a[0]}</span>, <span class="a-stop">${a[1]}</span>` + (a[2] ? `, <span class="a-step">${a[2]}</span>` : '');
+  let X, lo, hi;
+  const el = (tag, attrs, text)=>{ const e = document.createElementNS(NS, tag); for(const k in attrs) e.setAttribute(k, attrs[k]); if(text !== undefined) e.textContent = text; svg.appendChild(e); return e; };
+  function draw(){
+    const a = PRESETS[cur], r = parse(a);
+    $('rpCode').innerHTML = `<span class="kw">for</span> i <span class="kw">in</span> <span class="bi">range</span>(${argHTML(a)}):\n    <span class="bi">print</span>(i)`;
+    conClear(out); msg.textContent = '';
+    svg.innerHTML = '';
+    lo = Math.min(r.start, r.stop); hi = Math.max(r.start, r.stop);
+    X = n=>PAD + (n - lo) * (W - PAD - PADR) / (hi - lo);
+    el('line', {x1:PAD - 14, y1:BASE, x2:W - PADR + 14, y2:BASE, stroke:'#B9C8DA', 'stroke-width':3, 'stroke-linecap':'round'});
+    for(let n = lo; n <= hi; n++){
+      el('line', {x1:X(n), y1:BASE - 5, x2:X(n), y2:BASE + 5, stroke:'#B9C8DA', 'stroke-width':2});
+      el('text', {x:X(n), y:BASE + 22, 'text-anchor':'middle', 'font-family':'monospace', 'font-size':12, fill:'#4E5B6E'}, n);
+    }
+    // старт
+    el('path', {d:`M${X(r.start) - 7} ${BASE + 30} h14 l-7 -6 Z`, fill:'#2D7FD3'});
+    // стоп — прапорець
+    const fx = X(r.stop);
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'flag'); svg.appendChild(g);
+    g.innerHTML = `<line x1="${fx}" y1="${BASE}" x2="${fx}" y2="${BASE - 46}" stroke="#7E1F16" stroke-width="2.5"/><path d="M${fx} ${BASE - 46} h24 l-6 8 l6 8 h-24 Z" fill="#D9483B"/>`;
+    vals(r).forEach(v=>el('circle', {class:'dot', 'data-v':v, cx:X(v), cy:BASE, r:9}));
+    // маркер i
+    const m = document.createElementNS(NS, 'g'); m.id = 'rpMark'; m.setAttribute('opacity', 0); svg.appendChild(m);
+    m.innerHTML = `<rect x="-20" y="-16" width="40" height="30" rx="7" fill="#E0662B"/><text x="0" y="5" text-anchor="middle" font-family="monospace" font-weight="700" font-size="14" fill="#fff"></text><path d="M-5 14 L0 20 L5 14 Z" fill="#E0662B"/>`;
+    [...pick.children].forEach((b, i)=>b.classList.toggle('on', i === cur));
+  }
+  function place(x, y, v){ const m = $('rpMark'); m.setAttribute('transform', `translate(${x},${y})`); m.setAttribute('opacity', 1); m.querySelector('text').textContent = 'i=' + v; }
+  function hop(x0, x1, v, h){
+    return new Promise(ok=>{
+      const t0 = performance.now(), dur = 420, y = BASE - 34;
+      (function f(t){
+        const k = Math.min(1, (t - t0) / dur);
+        place(x0 + (x1 - x0) * k, y - h * 4 * k * (1 - k), v);
+        if(k < 1) requestAnimationFrame(f); else ok();
+      })(t0);
+    });
+  }
+  PRESETS.forEach((a, i)=>{
+    const b = document.createElement('button'); b.type = 'button';
+    b.textContent = `range(${a.join(', ')})`;
+    b.addEventListener('click', ()=>{ if(busy) return; cur = i; draw(); });
+    pick.appendChild(b);
+  });
+  run.addEventListener('click', async ()=>{
+    if(busy) return;
+    busy = true; run.disabled = true; [...pick.children].forEach(b=>b.disabled = true);
+    draw();
+    const r = parse(PRESETS[cur]), v = vals(r);
+    let px = null;
+    for(const n of v){
+      const x = X(n);
+      if(px === null){ place(x, BASE - 80, n); await hop(x, x, n, 0); }
+      else {
+        el('path', {class:'arc', d:`M${px} ${BASE - 10} Q${(px + x) / 2} ${BASE - 62} ${x} ${BASE - 10}`});
+        await hop(px, x, n, 26);
+      }
+      svg.querySelector(`.dot[data-v="${n}"]`).classList.add('hit');
+      conAdd(out, n);
+      px = x;
+      await sleep(260);
+    }
+    const flag = svg.querySelector('.flag');
+    flag.classList.add('shake');
+    msg.innerHTML = `Чисел: <b>${v.length}</b>. До <b style="color:var(--c-stop)">${r.stop}</b> цикл не дійшов — стоп не входить.`;
+    busy = false; run.disabled = false; [...pick.children].forEach(b=>b.disabled = false);
+    if(!seen.has(cur)){ seen.add(cur); hit(); }
+  });
+  draw();
+})();
+
+makeMatching('rgPool', 'rgList', [
+  { name:'range(4)', desc:'0 1 2 3' },
+  { name:'range(1, 5)', desc:'1 2 3 4' },
+  { name:'range(3, 6)', desc:'3 4 5' },
+  { name:'range(2, 11, 2)', desc:'2 4 6 8 10' },
+  { name:'range(0, 30, 10)', desc:'0 10 20' },
+  { name:'range(5, 0, -1)', desc:'5 4 3 2 1' }
+], 'rgProgress');
+
+makeCodeTask('task1', {
+  task:'Програма рахує від 1 до 10. Зміни лише <code>range</code>, щоб вийшов відлік до Нового року: від 10 до 1.',
+  code:'for i in range(1, 11):\n    print(i)\nprint("З Новим роком!")',
+  file:'new_year.py',
+  expect:'10\n9\n8\n7\n6\n5\n4\n3\n2\n1\nЗ Новим роком!',
+  hint:'Старт — 10, стоп — 0 (він не входить), крок — -1: range(10, 0, -1).',
+  check:(out, code)=>{
+    if(!/for\s+\w+\s+in\s+range\(/.test(code)) return 'Залиш цикл for — зміни лише числа в range.';
+    if((code.match(/print\(/g) || []).length > 2) return 'Не пиши числа окремими print — нехай їх видає range.';
+    return true;
+  }
+});
+
+/* ---------- КРОК 2: ПЕРЕБІР СПИСКУ ---------- */
+(function belt(){
+  const J = ['6', '7.25', '5.5', '6.21'];
+  $('beltList').innerHTML = J.map((v, i)=>`<div class="cell"><small>[${i}]</small>${v}</div>`).join('');
+  const cells = [...$('beltList').children];
+  let k = 0;
+  function tick(){
+    cells.forEach((c, i)=>c.classList.toggle('jump', i === k));
+    $('beltJ').innerHTML = varBox('j', J[k]);
+    k = (k + 1) % J.length;
+  }
+  tick(); setInterval(tick, 1300);
+})();
+
+makeTrace('trace1', {
+  code:'jumps = [6, 7.25, 5.5, 6.21]\nbest = 0\nfor j in jumps:\n    if j > best:\n        best = j\nprint("Найкращий стрибок:", best)',
+  steps:[
+    { line:1, set:{ jumps:'[6, 7.25, 5.5, 6.21]' } },
+    { line:2, set:{ best:'0' } },
+    { line:3, set:{ j:'6' } },
+    { line:4, ask:{ q:'Умова <code>6 &gt; 0</code> — це…', opts:['True', 'False'], correct:0, why:'Виконуємо блок: best стане 6.' } },
+    { line:5, set:{ best:'6' } },
+    { line:3, set:{ j:'7.25' } },
+    { line:4, ask:{ q:'А <code>7.25 &gt; 6</code>?', opts:['True', 'False'], correct:0, why:'Новий рекорд!' } },
+    { line:5, set:{ best:'7.25' } },
+    { line:3, set:{ j:'5.5' } },
+    { line:4, ask:{ q:'<code>5.5 &gt; 7.25</code>?', opts:['True', 'False'], correct:1, why:'Рядок 5 пропускаємо — best не змінюється.' } },
+    { line:3, set:{ j:'6.21' } },
+    { line:4 },
+    { line:6, out:'Найкращий стрибок: 7.25', ask:{ q:'Елементи скінчилися — цикл завершено. Що виведе програма?', opts:['Найкращий стрибок: 6.21', 'Найкращий стрибок: 7.25', 'Найкращий стрибок: 24.96'], correct:1, why:'6.21 > 7.25 — False, тож best лишився 7.25.' } }
+  ]
+});
+
+makeCodeTask('task2', {
+  task:'Програма показує вдалі спроби — від 6 м. Додай у блок <code>if</code> рядок <code>count += 1</code>, щоб вона ще й порахувала їх.',
+  code:'jumps = [6, 7.25, 5.5, 6.21, 4.8, 6.5]\ncount = 0\nfor j in jumps:\n    if j >= 6:\n        print("Вдала спроба:", j)\nprint("Спроб від 6 м:", count)',
+  file:'jumps.py',
+  expect:'Вдала спроба: 6\nВдала спроба: 7.25\nВдала спроба: 6.21\nВдала спроба: 6.5\nСпроб від 6 м: 4',
+  hint:'Під print("Вдала спроба:", j) — з тим самим відступом: count += 1',
+  check:(out, code)=>{
+    if(!/count\s*(\+=\s*1|=\s*count\s*\+\s*1)/.test(code)) return 'Нехай програма рахує сама: count += 1 усередині if.';
+    return true;
+  }
+});
+
+/* ---------- КРОК 3: WHILE З ПАРОЛЕМ ---------- */
+(function pwGate(){
+  const out = $('pwOut'), form = $('pwForm'), inp = $('pwInput'), run = $('pwRun'), msg = $('pwMsg'), dot = $('pwDot');
+  const lines = setCode($('pwCode'), 'password = input("Введіть пароль: ")\nwhile len(password) < 6:\n    print("Закороткий пароль!")\n    password = input("Введіть пароль: ")\nprint("Пароль прийнято!")');
+  const hit = trackTask($('pw'), 2, 0);
+  const seen = new Set();
+  let busy = false, waiter = null, loops = 0;
+  function move(id){
+    return new Promise(ok=>{
+      const p = $(id), len = p.getTotalLength(), t0 = performance.now(), dur = Math.max(350, len * 3.2);
+      p.classList.add('go'); dot.setAttribute('opacity', 1);
+      (function f(t){
+        const k = Math.min(1, (t - t0) / dur), pt = p.getPointAtLength(len * k);
+        dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+        if(k < 1) requestAnimationFrame(f); else ok();
+      })(t0);
+    });
+  }
+  const lit = id=>{ document.querySelectorAll('#pwSvg .node').forEach(n=>n.classList.toggle('lit', n.id === id)); };
+  function ask(){
+    conAdd(out, 'Введіть пароль: ', 'dim');
+    form.hidden = false; inp.value = ''; inp.focus({preventScroll:true});
+    return new Promise(ok=>{ waiter = ok; });
+  }
+  form.addEventListener('submit', e=>{
+    e.preventDefault();
+    if(!waiter) return;
+    const v = inp.value;
+    out.lastElementChild.textContent = 'Введіть пароль: ' + v;
+    form.hidden = true;
+    const w = waiter; waiter = null; w(v);
+  });
+  const count = ()=>$('pwCount').textContent = 'Повторів циклу: ' + loops;
+  run.addEventListener('click', async ()=>{
+    if(busy) return;
+    busy = true; run.disabled = true; loops = 0; count();
+    conClear(out); msg.textContent = '';
+    document.querySelectorAll('#pwSvg .path').forEach(p=>p.classList.remove('go'));
+    dot.setAttribute('cx', 140); dot.setAttribute('cy', 20); dot.setAttribute('opacity', 1);
+    lit('nStart'); lineOn(lines, []); await sleep(400);
+    await move('pwA'); lit('nIn'); lineOn(lines, [0]);
+    let pass = await ask();
+    await move('pwB');
+    while(true){
+      lit('nCond'); lineOn(lines, [1]);
+      const n = [...pass].length, yes = n < 6;
+      msg.innerHTML = `<code>len("${esc(pass)}")</code> = ${n} → <code>${n} &lt; 6</code> → <b style="color:${yes ? '#2E7D46' : '#B23A2F'}">${yes ? 'True' : 'False'}</b>` + (yes ? ' — повторюємо тіло циклу.' : ' — виходимо з циклу.');
+      await sleep(900);
+      if(!yes) break;
+      loops++; count();
+      await move('pwYes'); lit('nBody'); lineOn(lines, [2]);
+      conAdd(out, 'Закороткий пароль!');
+      if(!seen.has('y')){ seen.add('y'); hit(); }
+      await sleep(400); lineOn(lines, [3]);
+      pass = await ask();
+      lit(''); await move('pwBack');
+    }
+    await move('pwNo'); lit('nEnd'); lineOn(lines, [4]);
+    conAdd(out, 'Пароль прийнято!');
+    if(!seen.has('n')){ seen.add('n'); hit(); }
+    if(!loops) msg.innerHTML += ' <br>Цикл не повторився жодного разу. Запусти ще раз і спершу введи короткий пароль.';
+    run.textContent = '↻ Ще раз';
+    busy = false; run.disabled = false;
+  });
+})();
+
+makeClassify('forWhile', [
+  { text:'Вивести таблицю множення на 7 — від 7 × 1 до 7 × 10.', correct:0, why:'Відомо: рівно 10 рядків.' },
+  { text:'Кидати кубик, доки не випаде шістка.', correct:1, why:'Наперед не відомо, з якого кидка випаде 6.' },
+  { text:'Привітати кожного учня зі списку класу.', correct:0, why:'for перебирає всі елементи списку.' },
+  { text:'Гра триває, доки в героя лишаються життя.', correct:1, why:'Повторюємо, поки умова lives > 0 дає True.' },
+  { text:'Порахувати суму всіх оцінок у списку.', correct:0, why:'Кількість оцінок — довжина списку, вона відома.' },
+  { text:'Питати відповідь, доки учень не введе правильну.', correct:1, why:'Хтось вгадає з першого разу, хтось — з п’ятого.' }
+], ['for', 'while']);
+
+/* ---------- КРОК 4: BREAK / CONTINUE ---------- */
+(function bcDemo(){
+  const out = $('bcOut'), run = $('bcRun'), msg = $('bcMsg'), tiles = $('bcTiles'), seg = $('bcSeg');
+  const hit = trackTask($('bc'), 2, 0);
+  const seen = new Set();
+  let mode = 'continue', busy = false, lines = [];
+  const src = k=>`for i in range(1, 10):\n    if i == 5:\n        ${k}\n    print(i)\nprint("Кінець")`;
+  function draw(){
+    lines = setCode($('bcCode'), src(mode));
+    conClear(out); msg.textContent = '';
+    tiles.innerHTML = Array.from({length:9}, (_, i)=>`<div class="tile">${i + 1}</div>`).join('');
+    [...seg.children].forEach(b=>b.classList.toggle('on', b.dataset.k === mode));
+  }
+  seg.addEventListener('click', e=>{ const b = e.target.closest('button'); if(!b || busy) return; mode = b.dataset.k; draw(); });
+  run.addEventListener('click', async ()=>{
+    if(busy) return;
+    busy = true; run.disabled = true; [...seg.children].forEach(b=>b.disabled = true);
+    draw();
+    const T = [...tiles.children];
+    for(let i = 1; i <= 9; i++){
+      const t = T[i - 1];
+      t.classList.add('cur'); lineOn(lines, [0]); await sleep(260);
+      lineOn(lines, [1]); await sleep(260);
+      if(i === 5){
+        lineOn(lines, [2]); t.classList.remove('cur');
+        if(mode === 'continue'){
+          t.classList.add('skip'); t.insertAdjacentHTML('beforeend', '<span class="tag">↷</span>');
+          await sleep(500); continue;
+        }
+        t.classList.add('stop'); t.insertAdjacentHTML('beforeend', '<span class="tag">🛑</span>');
+        await sleep(400);
+        T.slice(i).forEach(x=>x.classList.add('none'));
+        break;
+      }
+      lineOn(lines, [3]); conAdd(out, i);
+      t.classList.remove('cur'); t.classList.add('ok');
+      await sleep(240);
+    }
+    lineOn(lines, [4]); conAdd(out, 'Кінець');
+    msg.innerHTML = mode === 'continue'
+      ? '<b>continue</b>: число 5 пропущено, але цикл дійшов до 9.'
+      : '<b>break</b>: на 5 цикл зупинився — 6, 7, 8, 9 вже не перевірялись. Програма пішла далі, до «Кінець».';
+    busy = false; run.disabled = false; [...seg.children].forEach(b=>b.disabled = false);
+    if(!seen.has(mode)){ seen.add(mode); hit(); }
+  });
+  draw();
+})();
+
+makeChoices('bcQuiz', [
+  { pre:pyCode('for i in range(1, 6):\n    if i == 3:\n        continue\n    print(i)'), text:'Що виведе програма?', opts:['1 2', '1 2 4 5', '1 2 3 4 5'], correct:1, why:'continue пропустив лише print для 3.' },
+  { pre:pyCode('for i in range(1, 6):\n    if i == 3:\n        break\n    print(i)'), text:'Що виведе програма?', opts:['1 2', '1 2 3', '4 5'], correct:0, why:'На 3 break вийшов з циклу ще до print.' },
+  { pre:pyCode('n = 0\nwhile True:\n    n += 1\n    if n == 4:\n        break\nprint(n)'), text:'Що виведе програма?', opts:['3', '4', 'Нічого: цикл нескінченний'], correct:1, why:'while True крутиться, доки break не виведе з циклу — коли n стало 4.' }
+]);
+
+/* ---------- КРОК 5: ВКЛАДЕНІ ЦИКЛИ ---------- */
+(function cinema(){
+  const out = $('cnOut'), run = $('cnRun'), vars = $('cnVars'), hall = $('cnHall');
+  const lines = setCode($('cnCode'), 'for row in range(1, 4):\n    for seat in range(1, 5):\n        print("Ряд", row, "місце", seat)');
+  const hit = trackTask($('cn'), 1, 0);
+  const FACES = ['🙂', '😀', '😊', '🤩', '😎', '🥳'];
+  function draw(){
+    hall.innerHTML = [1, 2, 3].map(r=>`<div class="srow" data-r="${r}"><span class="rl">Ряд ${r}</span>${[1, 2, 3, 4].map(s=>`<div class="seat" data-s="${s}">${s}</div>`).join('')}</div>`).join('');
+    vars.innerHTML = '';
+    conClear(out);
+    $('cnCnt').innerHTML = 'print виконано: <b>0</b>';
+    lineOn(lines, []);
+  }
+  run.addEventListener('click', async ()=>{
+    run.disabled = true; draw();
+    let n = 0;
+    for(let r = 1; r <= 3; r++){
+      const row = hall.querySelector(`[data-r="${r}"]`);
+      hall.querySelectorAll('.srow').forEach(x=>x.classList.toggle('on', x === row));
+      lineOn(lines, [0]); vars.innerHTML = varBox('row', String(r)); await sleep(500);
+      for(let s = 1; s <= 4; s++){
+        const seat = row.querySelector(`[data-s="${s}"]`);
+        lineOn(lines, [1]); vars.innerHTML = varBox('row', String(r)) + varBox('seat', String(s));
+        seat.classList.add('cur'); await sleep(320);
+        lineOn(lines, [2]);
+        conAdd(out, `Ряд ${r} місце ${s}`);
+        seat.className = `seat full r${r}`; seat.textContent = FACES[(r * 4 + s) % FACES.length];
+        $('cnCnt').innerHTML = `print виконано: <b>${++n}</b>`;
+        await sleep(260);
+      }
+    }
+    lineOn(lines, []);
+    hall.querySelectorAll('.srow').forEach(x=>x.classList.remove('on'));
+    $('cnCnt').innerHTML = 'print виконано: <b>12</b> = 3 ряди × 4 місця';
+    run.textContent = '↻ Ще раз'; run.disabled = false;
+    hit();
+  });
+  draw();
+})();
+
+makeChoices('nestQuiz', [
+  { pre:pyCode('for a in range(2):\n    for b in range(3):\n        print("★")'), text:'Скільки зірочок виведе програма?', opts:['5', '6', '3'], correct:1, why:'2 повтори зовнішнього × 3 повтори внутрішнього = 6.' },
+  { pre:pyCode('for a in range(2):\n    for b in range(2):\n        print(a, b)'), text:'У якому порядку з’являться рядки?', opts:['0 0 · 0 1 · 1 0 · 1 1', '0 0 · 1 0 · 0 1 · 1 1', '0 0 · 1 1'], correct:0, why:'Поки a = 0, внутрішній цикл проходить b = 0 і 1; лише тоді a стає 1.' }
+]);
+
+/* ---------- ФІНАЛЬНИЙ ТЕСТ ---------- */
+makeFinalQuiz('finalQuiz', [
+  { q:'Скільки разів виведеться «Привіт»?' + pyCode('for i in range(4):\n    print("Привіт")'), opts:['3', '4', '5', '1'], correct:1, why:'range(4) дає 0, 1, 2, 3 — чотири числа.' },
+  { q:'Які числа дасть <code>range(2, 6)</code>?', opts:['2 3 4 5 6', '2 3 4 5', '3 4 5 6', '2 4 6'], correct:1, why:'Стоп не входить.' },
+  { q:'Які числа дасть <code>range(10, 0, -3)</code>?', opts:['10 7 4 1', '10 7 4 1 0', '0 3 6 9', '10 7 4'], correct:0, why:'Від 10 з кроком −3; 1 − 3 = −2 вже за стопом.' },
+  { q:'Коли зупиняється цикл <code>while</code>?', opts:['Після 10 повторів', 'Коли його умова стає False', 'Коли умова стає True', 'Ніколи'], correct:1 },
+  { q:'Що робить <code>break</code>?', opts:['Пропускає один повтор', 'Одразу виходить з циклу', 'Зупиняє всю програму з помилкою', 'Починає цикл заново'], correct:1 },
+  { q:'Що робить <code>continue</code>?', opts:['Виходить з циклу', 'Пропускає решту поточного повтору й переходить до наступного', 'Повторює рядок ще раз', 'Нічого'], correct:1 },
+  { q:'Що не так у програмі?' + pyCode('n = 1\nwhile n < 5:\n    print(n)'), opts:['Бракує двокрапки', 'n не змінюється — цикл нескінченний', 'while не працює з числами', 'Усе гаразд'], correct:1, why:'Бракує n += 1 — умова завжди True.' },
+  { q:'Скільки разів виконається <code>print</code>?' + pyCode('for a in range(3):\n    for b in range(4):\n        print(a, b)'), opts:['7', '12', '4', '3'], correct:1, why:'3 × 4 = 12.' }
+], {summary:'Тепер ти вмієш повторювати команди циклом for з range() і перебирати список, ставити умову всередину циклу, писати while для невідомої кількості повторів, керувати циклом через break і continue та будувати цикл у циклі.', html:true});
+</script>
+
+</body>
+</html>

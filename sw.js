@@ -10,7 +10,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '077bfea3fb15';
+const VERSION = 'ddd5a3dae502';
 const FILES = {
   "1/index.html": "41344042ad08",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -256,7 +256,7 @@ const FILES = {
   "7/practice-publications/index.html": "50bca79a869e",
   "7/practice-styles-toc/index.html": "f3f02ce3f93e",
   "7/practice-visual-content/index.html": "513db7d724c2",
-  "8/index.html": "b9f0b30ab856",
+  "8/index.html": "de2288c936cc",
   "8/lesson-charts/index.html": "60fb033a7e18",
   "8/lesson-complex-calculations/index.html": "da6c94f4ffb4",
   "8/lesson-conditions/index.html": "c70c17b80416",
@@ -267,6 +267,7 @@ const FILES = {
   "8/lesson-input-output/index.html": "aee70ea2474a",
   "8/lesson-lists/index.html": "f303fb07b3ec",
   "8/lesson-logical-functions/index.html": "80f26ce386b8",
+  "8/lesson-loops/index.html": "e1ee6cccfc9a",
   "8/lesson-modeling/index.html": "31d2a6f700a2",
   "8/lesson-references/index.html": "a90e1b99cdd5",
   "8/lesson-simple-calculations/index.html": "87f01081672f",
@@ -282,6 +283,7 @@ const FILES = {
   "8/practice-input-output/index.html": "b7ae54be3423",
   "8/practice-lists/index.html": "4ce9ba9bf17d",
   "8/practice-logical-functions/index.html": "e55b77c3d810",
+  "8/practice-loops/index.html": "2d304847054c",
   "8/practice-references/index.html": "e10a2589f6c4",
   "8/practice-simple-calculations/index.html": "54b6bef4b26a",
   "8/practice-variables-types/index.html": "383601c3529d",
