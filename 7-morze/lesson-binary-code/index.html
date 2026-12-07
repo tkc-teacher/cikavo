@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кодування. Двійковий код — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  /* Гама уроку: фіолетово-бірюзова «цифрова» */
+  :root{
+    --accent:#5F3DC4; --accent-dark:#4527A0; --accent-soft:#EFEAFD;
+    --label:#0C8599;
+    --bg:#F6F5FC; --line:#E2DDF5; --ink:#1A1638; --ink-soft:#58547A;
+    --hud-bar:linear-gradient(90deg,#5F3DC4,#15AABF);
+    --on:#15AABF; --on-soft:#E3FAFC; --off:#DAD6EA;
+  }
+  [hidden]{display:none !important;}
+  @keyframes pop{from{opacity:0; transform:scale(.6);}}
+
+  /* === стилі: маскот === */
+  .mascot .bit{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:13px; fill:#15AABF; animation:float 3.2s ease-in-out infinite;}
+  .mascot .bit:nth-of-type(2n){animation-delay:.8s; fill:#7950F2;}
+  .mascot .bit:nth-of-type(3n){animation-delay:1.6s;}
+  @keyframes float{0%,100%{transform:translateY(0); opacity:.35;} 50%{transform:translateY(-8px); opacity:1;}}
+  .mascot .led{animation:led 1.6s steps(1) infinite;}
+  .mascot .led.b{animation-delay:.4s;} .mascot .led.c{animation-delay:.8s;} .mascot .led.d{animation-delay:1.2s;}
+  @keyframes led{0%{fill:#15AABF;} 50%{fill:#3B2F80;}}
+
+  /* === стилі: SOS у різних кодах === */
+  .codes-tabs{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+  .codes-tab{font-family:'Baloo 2',sans-serif; font-weight:600; font-size:15px; border:2px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 16px; cursor:pointer;}
+  .codes-tab.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .codes-stage{display:grid; grid-template-columns:120px 40px 1fr; align-items:center; gap:10px; min-height:150px;}
+  @media (max-width:600px){ .codes-stage{grid-template-columns:1fr; justify-items:center; text-align:center;} .codes-arrow{transform:rotate(90deg);} }
+  .codes-src{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:40px; color:var(--accent-dark); text-align:center; background:var(--accent-soft); border-radius:var(--radius-m); padding:14px 0; width:100%;}
+  .codes-arrow{font-size:28px; color:var(--label); text-align:center;}
+  .codes-out{display:flex; flex-direction:column; gap:10px;}
+  .codes-out .cap{font-size:14px; color:var(--ink-soft);}
+  .morse{display:flex; align-items:center; gap:14px; flex-wrap:wrap;}
+  .m-lamp{width:54px; height:54px; border-radius:50%; background:#3B2F80; box-shadow:inset 0 -5px 0 rgba(0,0,0,.25); transition:background .05s, box-shadow .05s; flex-shrink:0;}
+  .m-lamp.lit{background:#FFE066; box-shadow:0 0 22px 6px rgba(255,224,102,.75);}
+  .m-signs{display:flex; gap:16px; font-family:'JetBrains Mono',monospace; font-size:26px; font-weight:700; letter-spacing:3px;}
+  .m-signs span{color:var(--off); transition:color .1s;}
+  .m-signs span.done{color:var(--accent-dark);}
+  .m-play{font-family:'Baloo 2',sans-serif; font-weight:600; font-size:14.5px; border:2px solid var(--accent); background:var(--surface); color:var(--accent-dark); border-radius:var(--radius-s); padding:5px 14px; cursor:pointer;}
+  .braille{display:flex; gap:18px;}
+  .br-cell{display:grid; grid-template-columns:repeat(2,18px); grid-template-rows:repeat(3,18px); gap:6px; padding:8px; background:#FFF8EC; border-radius:10px;}
+  .br-cell i{border-radius:50%; background:#EDE3D1;}
+  .br-cell i.d{background:#7A5B2E; box-shadow:0 2px 0 #4E3A1C;}
+  .bytes{display:flex; gap:10px; flex-wrap:wrap; font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:700;}
+  .bytes span{background:var(--on-soft); color:#0B7285; border-radius:8px; padding:4px 8px;}
+  .bytes span em{display:block; font-style:normal; font-size:11px; color:var(--ink-soft); text-align:center; font-weight:400; font-family:'Nunito Sans',sans-serif;}
+  .flags{display:flex; gap:14px;}
+  .flags svg{width:64px; height:64px;}
+
+  /* === стилі: біти-лампочки === */
+  .bits-top{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; font-size:15px;}
+  .bits-n{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:16px; width:40px; height:40px; border-radius:50%; border:2px solid var(--line); background:var(--surface); cursor:pointer;}
+  .bits-n.on{background:var(--accent); border-color:var(--accent); color:#fff;}
+  .combos{display:flex; flex-wrap:wrap; gap:8px; min-height:60px;}
+  .combo{display:flex; flex-direction:column; align-items:center; gap:4px; padding:7px 8px; border:1.5px solid var(--line); border-radius:12px; background:var(--surface); animation:pop .3s ease both;}
+  .combo .ls{display:flex; gap:4px;}
+  .combo .ls i{width:16px; height:16px; border-radius:50%; background:var(--off);}
+  .combo .ls i.l{background:var(--on); box-shadow:0 0 8px rgba(21,170,191,.7);}
+  .combo code{font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--ink-soft);}
+  .bits-sum{margin-top:12px; font-size:15.5px;}
+  .bits-sum b{font-family:'Baloo 2',sans-serif; font-size:22px; color:var(--accent-dark);}
+
+  /* === стилі: перемикачі === */
+  .switches{display:grid; grid-template-columns:repeat(8,1fr); gap:8px;}
+  @media (max-width:560px){ .switches{grid-template-columns:repeat(4,1fr);} }
+  .sw{font:inherit; color:inherit; display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 4px; border:2px solid var(--line); border-radius:var(--radius-m); background:var(--surface); cursor:pointer; user-select:none; transition:border-color .15s, background .15s, transform .1s;}
+  .sw:active{transform:scale(.96);}
+  .sw .w{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:18px; color:var(--ink-soft);}
+  .sw .p{font-size:11px; color:var(--ink-soft);}
+  .sw .tg{width:34px; height:56px; border-radius:18px; background:var(--off); position:relative; transition:background .2s;}
+  .sw .tg::after{content:''; position:absolute; left:4px; width:26px; height:26px; border-radius:50%; background:#fff; bottom:4px; box-shadow:0 2px 4px rgba(0,0,0,.2); transition:bottom .2s;}
+  .sw .d{font-family:'JetBrains Mono',monospace; font-weight:700; font-size:26px; color:var(--off);}
+  .sw.on{border-color:var(--on); background:var(--on-soft);}
+  .sw.on .tg{background:var(--on);} .sw.on .tg::after{bottom:26px;}
+  .sw.on .d, .sw.on .w{color:#0B7285;}
+  .sum-line{margin-top:14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:15px;}
+  .sum-line .bin{font-family:'JetBrains Mono',monospace; font-size:20px; font-weight:700; letter-spacing:2px; color:#0B7285;}
+  .sum-line .eq{font-family:'Baloo 2',sans-serif; font-size:24px; font-weight:800; color:var(--accent-dark);}
+  .sum-line .expl{color:var(--ink-soft); font-size:13.5px;}
+
+  /* === стилі: перекладач === */
+  .tr-panes{display:grid; grid-template-columns:1fr 34px 1fr; gap:8px; align-items:stretch;}
+  @media (max-width:640px){ .tr-panes{grid-template-columns:1fr;} .tr-mid{transform:rotate(90deg);} }
+  .tr-pane{display:flex; flex-direction:column; gap:4px;}
+  .tr-pane span{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; color:var(--ink-soft);}
+  .tr-pane textarea{flex:1; min-height:150px; resize:vertical; font-family:'Baloo 2',sans-serif; font-size:20px; line-height:1.35; padding:10px 14px; border:2px solid var(--line); border-radius:var(--radius-m); background:var(--surface); color:var(--ink); outline:none;}
+  .tr-pane textarea.mono{font-family:'JetBrains Mono',monospace; font-size:15px; color:#0B7285; background:var(--on-soft); border-color:#C5EEF3;}
+  .tr-pane textarea:focus{border-color:var(--accent);}
+  .tr-mid{display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--label);}
+  .tr-err{min-height:1.3em; font-size:13.5px; color:#C92A2A; margin-top:6px;}
+  .tr-morse{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:10px;}
+  .tr-morse .m-lamp{width:44px; height:44px;}
+  .tr-lang{display:flex; gap:6px; align-items:center; font-size:13.5px; color:var(--ink-soft); margin-left:auto;}
+  .tr-lang button{font-family:'Baloo 2',sans-serif; font-weight:600; font-size:13.5px; border:1.5px solid var(--line); background:var(--surface); border-radius:999px; padding:3px 12px; cursor:pointer; color:var(--ink);}
+  .tr-lang button.on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent-dark);}
+  .enc-chars{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 8px; min-height:92px;}
+  .ch{border:1.5px solid var(--line); border-radius:12px; background:var(--surface); padding:6px 8px; text-align:center; animation:pop .25s ease both;}
+  .ch .s{font-family:'Baloo 2',sans-serif; font-size:24px; font-weight:800; line-height:1.1; color:var(--accent-dark);}
+  .ch .s.sp{font-size:13px; color:var(--ink-soft); padding:6px 0;}
+  .ch .n{font-size:12px; color:var(--ink-soft);}
+  .ch .b{font-family:'JetBrains Mono',monospace; font-size:12px; color:#0B7285; line-height:1.35;}
+  .enc-total{display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:14.5px;}
+  @media (max-width:560px){ .enc-total{grid-template-columns:1fr;} }
+  .enc-total div{background:var(--bg); border-radius:var(--radius-s); padding:8px 12px;}
+  .enc-total b{font-family:'Baloo 2',sans-serif; font-size:18px; color:var(--accent-dark);}
+  .enc-total .no{color:#C92A2A;}
+
+  /* === стилі: драбинка одиниць === */
+  .ladder{display:flex; align-items:flex-end; gap:6px; margin:10px 0 6px; overflow-x:auto; padding-bottom:4px;}
+  .rung{flex:1; min-width:78px; display:flex; flex-direction:column; align-items:center;}
+  .rung .box{width:100%; border-radius:12px 12px 4px 4px; background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 70%,#000)); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:8px 4px; font-family:'Baloo 2',sans-serif; animation:grow .7s ease both;}
+  @keyframes grow{from{transform:scaleY(.1); transform-origin:bottom; opacity:0;}}
+  .rung .box b{font-size:19px; line-height:1;} .rung .box span{font-size:12px; opacity:.9;}
+  .ladder .arrow{align-self:center; font-family:'Baloo 2',sans-serif; font-size:13px; font-weight:700; color:var(--label); white-space:nowrap;}
+
+  /* === стилі: вишиванка === */
+  .stitch-wrap{display:flex; justify-content:center;}
+  .stitch{display:grid; grid-template-columns:auto repeat(8,34px) 26px; gap:3px; align-items:center;}
+  @media (max-width:440px){ .stitch{grid-template-columns:auto repeat(8,28px) 22px;} }
+  .stitch .code{font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:700; color:#0B7285; padding-right:8px; letter-spacing:1px;}
+  .stitch .code.cur{color:var(--label);}
+  .stitch .code.ok{color:var(--ok);}
+  .stitch .cell{aspect-ratio:1; background:#FFFDF6; border:1px solid #E9E1CC; border-radius:4px; position:relative;}
+  .stitch .cell.x::before, .stitch .cell.x::after{content:''; position:absolute; left:12%; right:12%; top:44%; height:13%; background:#C92A2A; border-radius:3px; transform:rotate(45deg);}
+  .stitch .cell.x::after{transform:rotate(-45deg);}
+  .stitch .mark{font-size:15px; color:var(--ok); text-align:center;}
+  .towel{display:none; margin-top:16px; text-align:center;}
+  .towel.show{display:block; animation:pop .5s ease both;}
+  .towel svg{width:100%; max-width:560px; height:auto;}
+</style>
+</head>
+<body data-lesson="lesson7m-binary-code" data-hud="7 клас · Двійковий код">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Дані та дії з ними · Урок 14</div>
+      <h1>Кодування.<br>Двійковий код</h1>
+      <p>Як комп'ютер записує літери, числа й малюнки лише нулями та одиницями.</p>
+      <button class="btn-primary" onclick="document.getElementById('step1').scrollIntoView()">Почати</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none">
+      <circle cx="70" cy="72" r="56" fill="#EFEAFD"/>
+      <text class="bit" x="18" y="40">1</text><text class="bit" x="112" y="34">0</text>
+      <text class="bit" x="12" y="96">0</text><text class="bit" x="120" y="92">1</text>
+      <text class="bit" x="64" y="20">1</text>
+      <g stroke="#7950F2" stroke-width="4" stroke-linecap="round">
+        <path d="M44 52h-10M44 68h-10M44 84h-10M96 52h10M96 68h10M96 84h10M56 40v-10M70 40v-10M84 40v-10M56 100v10M70 100v10M84 100v10"/>
+      </g>
+      <rect x="42" y="40" width="56" height="60" rx="10" fill="#3B2F80"/>
+      <circle class="led" cx="56" cy="56" r="5"/><circle class="led b" cx="70" cy="56" r="5"/>
+      <circle class="led c" cx="84" cy="56" r="5"/><circle class="led d" cx="63" cy="70" r="5"/>
+      <path d="M56 84 Q70 94 84 84" stroke="#15AABF" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" id="step1" data-guide>
+    <div class="step-label">Крок 1 · Кодування й декодування</div>
+    <h2>Одне повідомлення — різний вигляд</h2>
+    <ul>
+      <li><b>Кодування</b> — перетворення повідомлення за певними правилами: вигляд змінюється, а зміст — ні.</li>
+      <li><b>Декодування</b> — зворотний шлях: з коду знову отримуємо зрозуміле повідомлення.</li>
+    </ul>
+    <p class="soft">Подивись, як виглядає сигнал лиха SOS у різних кодах.</p>
+    <div class="exercise">
+      <div class="codes-tabs" id="codesTabs"></div>
+      <div class="codes-stage">
+        <div class="codes-src">SOS</div>
+        <div class="codes-arrow">➜</div>
+        <div class="codes-out" id="codesOut"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" data-guide>
+    <div class="step-label">Крок 2 · Біт</div>
+    <h2>Лише два сигнали: 0 і 1</h2>
+    <p>Комп'ютер розрізняє лише два стани сигналу: «є» і «немає». Їх позначають <b>1</b> і <b>0</b>.</p>
+    <ul>
+      <li><b>Двійкове кодування</b> — кодування за допомогою двох сигналів.</li>
+      <li><b>Біт</b> — одна двійкова цифра: 0 або 1.</li>
+      <li><b>Байт</b> — 8 бітів разом.</li>
+    </ul>
+    <p class="soft">Обери кількість бітів-лампочок і подивись, скільки різних кодів з них виходить.</p>
+    <div class="exercise">
+      <div class="bits-top">Бітів: <span id="bitsBtns" style="display:flex;gap:6px"></span></div>
+      <div class="combos" id="combos"></div>
+      <div class="bits-sum" id="bitsSum"></div>
+    </div>
+    <div class="note">Кожен новий біт подвоює кількість кодів: 2, 4, 8, 16… З <b>8 бітів</b> (1 байта) виходить <b>256</b> кодів — цього вистачає на літери, цифри й знаки.</div>
+  </section>
+
+  <section class="block" data-guide>
+    <div class="step-label">Крок 3 · Двійкові числа</div>
+    <h2>Число на перемикачах</h2>
+    <p>У двійковому числі кожна позиція має свою «вагу»: 1, 2, 4, 8, 16… — справа наліво вага подвоюється. Число дорівнює сумі ваг тих позицій, де стоїть 1.</p>
+    <p class="soft">Клацай перемикачі й дивись, яке число виходить.</p>
+    <div class="exercise">
+      <div class="switches" id="switches"></div>
+      <div class="sum-line"><span class="bin" id="binOut">00000000</span><span>=</span><span class="eq" id="sumOut">0</span><span class="expl" id="sumExpl"></span></div>
+    </div>
+    <div class="note">Запис «1101<sub>2</sub>» означає, що число записане у двійковій системі: 8 + 4 + 1 = 13.</div>
+  </section>
+
+  <section class="block" data-guide>
+    <div class="step-label">Крок 4 · Кодування тексту</div>
+    <h2>Кожна літера — свій код</h2>
+    <p>Коди символів записано в <b>кодовій таблиці</b>. Натискаєш клавішу — комп'ютер зберігає не літеру, а її код.</p>
+    <ul>
+      <li><b>ASCII</b> — 1 байт (8 бітів) на символ, 256 символів. Українських літер у ній немає.</li>
+      <li><b>Unicode</b> — 2 байти (16 бітів) на символ, 65 536 символів: є абетки всього світу.</li>
+    </ul>
+    <h3 style="margin-top:22px">Перекладач</h3>
+    <p class="soft">Пиши текст ліворуч — праворуч з'явиться код. Або вставляй код праворуч — і читай текст.</p>
+    <div class="exercise">
+      <div class="codes-tabs" id="trModes">
+        <button class="codes-tab on" data-m="bin">Двійковий код</button>
+        <button class="codes-tab" data-m="morse">Абетка Морзе</button>
+      </div>
+      <div class="tr-panes">
+        <label class="tr-pane"><span>Текст</span><textarea id="trText" maxlength="40" spellcheck="false">Hello, world!</textarea></label>
+        <div class="tr-mid">⇄</div>
+        <label class="tr-pane"><span id="trCap">Двійковий код</span><textarea id="trCode" class="mono" spellcheck="false"></textarea></label>
+      </div>
+      <div class="tr-err" id="trErr"></div>
+      <div id="trBin">
+        <div class="enc-chars" id="encChars"></div>
+        <div class="enc-total" id="encTotal"></div>
+      </div>
+      <div class="tr-morse" id="trMorse" hidden>
+        <div class="m-lamp" id="trLamp"></div>
+        <button class="m-play" id="trPlay">▶ Передати світлом</button>
+        <div class="tr-lang">Читати код як: <button data-l="ua" class="on">кирилицю</button><button data-l="lat">латиницю</button></div>
+      </div>
+    </div>
+    <div class="note">Пропуск — теж символ: він має свій код і займає місце в пам'яті.</div>
+  </section>
+
+  <section class="block" data-guide>
+    <div class="step-label">Крок 5 · Одиниці вимірювання</div>
+    <h2>Від біта до терабайта</h2>
+    <p><b>Довжина двійкового коду</b> — скільки бітів чи байтів займає повідомлення. Великі довжини вимірюють більшими одиницями:</p>
+    <div class="ladder" id="ladder"></div>
+    <ul>
+      <li>біти → байти: поділити на 8;</li>
+      <li>байти → кілобайти, КБ → МБ і далі: поділити на 1024.</li>
+    </ul>
+    <div class="note">Приклади: 32 біти = 4 байти · 2048 байтів = 2 КБ · слово «урок» в Unicode — 4 символи × 2 байти = 8 байтів.</div>
+  </section>
+
+  <section class="block" data-guide>
+    <div class="step-label">Крок 6 · Кодування зображень</div>
+    <h2>Двійкова вишиванка</h2>
+    <p>Растрове зображення — сітка пікселів, і в кожного пікселя є свій код. У двоколірному малюнку досить одного біта: <b>1</b> — стібок, <b>0</b> — порожньо.</p>
+    <p class="soft">Натисни «Декодувати» — і подивись, як 8 рядків коду перетворюються на орнамент.</p>
+    <div class="exercise">
+      <div style="text-align:center; margin-bottom:14px"><button class="m-play" id="stitchPlay">▶ Декодувати</button></div>
+      <div class="stitch-wrap"><div class="stitch" id="stitch"></div></div>
+      <div class="towel" id="towel"></div>
+    </div>
+    <div class="note">Кольоровий піксель потребує більше бітів: у моделі RGB — по байту на червоний, зелений і синій, тобто 24 біти. Звук теж кодують числами: гучність сигналу записують тисячі разів на секунду.</div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Кодування та декодування. Двійкове кодування. Одиниці вимірювання довжини двійкового коду. Кодування даних різних типів» · 7 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script>
+const bin = (n, w = 8) => n.toString(2).padStart(w, '0');
+
+/* === код: SOS у різних кодах === */
+(function(){
+  const tabs = document.getElementById('codesTabs');
+  const out = document.getElementById('codesOut');
+  const BR = { S:[2,3,4], O:[1,3,5] };          // шрифт Брайля: номери крапок
+  const cell = l => `<div class="br-cell">${[1,4,2,5,3,6].map(d=>`<i class="${BR[l].includes(d)?'d':''}"></i>`).join('')}</div>`;
+  let timer = [], autoplay = false;
+  const flag = l => l === 'S'
+    ? `<svg viewBox="0 0 64 64"><rect x="4" y="8" width="56" height="48" rx="3" fill="#fff" stroke="#1A1638" stroke-width="2"/><rect x="20" y="22" width="24" height="20" fill="#1C4FA0"/></svg>`
+    : `<svg viewBox="0 0 64 64"><rect x="4" y="8" width="56" height="48" rx="3" fill="#FFD43B" stroke="#1A1638" stroke-width="2"/><path d="M5 9 L59 9 L59 55 Z" fill="#E03131"/></svg>`;
+  const VIEWS = [
+    { name:'Абетка Морзе', html:`
+      <div class="morse"><div class="m-lamp" id="mLamp"></div>
+        <div class="m-signs" id="mSigns"><span>···</span><span>———</span><span>···</span></div>
+        <button class="m-play" id="mPlay">▶ Передати</button></div>
+      <div class="cap">Крапка — короткий спалах, тире — довгий. Так кораблі передавали SOS ліхтарем чи радіо.</div>`, init:playMorse },
+    { name:'Шрифт Брайля', html:`
+      <div class="braille">${cell('S')}${cell('O')}${cell('S')}</div>
+      <div class="cap">Опуклі крапки, які незрячі люди читають пальцями.</div>` },
+    { name:'Прапорці', html:`
+      <div class="flags">${flag('S')}${flag('O')}${flag('S')}</div>
+      <div class="cap">Морські сигнальні прапори: кожен прапор — літера.</div>` },
+    { name:'Двійковий код', html:`
+      <div class="bytes">${'SOS'.split('').map(c=>`<span>${bin(c.charCodeAt(0))}<em>${c}</em></span>`).join('')}</div>
+      <div class="cap">Так це слово зберігає комп'ютер: по 8 нулів та одиниць на літеру.</div>` }
+  ];
+  function playMorse(){
+    const lamp = document.getElementById('mLamp'), signs = [...document.querySelectorAll('#mSigns span')];
+    const btn = document.getElementById('mPlay');
+    btn.onclick = ()=>{
+      timer.forEach(clearTimeout); timer = [];
+      signs.forEach(s=>s.classList.remove('done'));
+      const seq = [1,1,1,null,3,3,3,null,1,1,1];
+      const letter = [0,0,0,null,1,1,1,null,2,2,2];
+      let t = 200;
+      seq.forEach((s, i)=>{
+        if(!s){ t += 500; return; }
+        const dur = s * 220;
+        timer.push(setTimeout(()=>lamp.classList.add('lit'), t));
+        timer.push(setTimeout(()=>{ lamp.classList.remove('lit'); if(letter[i+1] !== letter[i]) signs[letter[i]].classList.add('done'); }, t + dur));
+        t += dur + 220;
+      });
+    };
+    if(autoplay) btn.click();
+  }
+  VIEWS.forEach((v, i)=>{
+    const b = document.createElement('button');
+    b.className = 'codes-tab'; b.textContent = v.name;
+    b.onclick = ()=>{
+      timer.forEach(clearTimeout); timer = [];
+      tabs.querySelectorAll('.codes-tab').forEach(x=>x.classList.toggle('on', x === b));
+      out.innerHTML = v.html; v.init && v.init();
+    };
+    tabs.appendChild(b);
+    if(i === 0) b.click();
+  });
+  autoplay = true;
+})();
+
+/* === код: біти-лампочки === */
+(function(){
+  const btns = document.getElementById('bitsBtns'), box = document.getElementById('combos'), sum = document.getElementById('bitsSum');
+  function show(n){
+    btns.querySelectorAll('button').forEach(b=>b.classList.toggle('on', +b.textContent === n));
+    const total = 2 ** n;
+    box.innerHTML = '';
+    for(let v = 0; v < total; v++){
+      const code = bin(v, n);
+      const d = document.createElement('div');
+      d.className = 'combo'; d.style.animationDelay = (v * 0.04) + 's';
+      d.innerHTML = `<div class="ls">${[...code].map(c=>`<i class="${c==='1'?'l':''}"></i>`).join('')}</div><code>${code}</code>`;
+      box.appendChild(d);
+    }
+    sum.innerHTML = `З ${n} ${n === 1 ? 'біта' : 'бітів'} — <b>${total}</b> ${total < 5 ? 'різні коди' : 'різних кодів'} (2${n > 1 ? '<sup>' + n + '</sup>' : ''} = ${total})`;
+  }
+  [1,2,3,4].forEach(n=>{
+    const b = document.createElement('button');
+    b.className = 'bits-n'; b.textContent = n; b.onclick = ()=>show(n);
+    btns.appendChild(b);
+  });
+  show(2);
+})();
+
+/* === код: перемикачі === */
+(function(){
+  const W = [128,64,32,16,8,4,2,1];
+  const sw = document.getElementById('switches');
+  const state = [0,0,0,0,1,1,0,1];               // для початку — 13
+  W.forEach((w, i)=>{
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'sw';
+    el.innerHTML = `<span class="w">${w}</span><span class="p">2<sup>${7 - i}</sup></span><span class="tg"></span><span class="d">0</span>`;
+    el.onclick = ()=>{ state[i] ^= 1; update(); };
+    sw.appendChild(el);
+  });
+  function update(){
+    [...sw.children].forEach((el, i)=>{ el.classList.toggle('on', !!state[i]); el.querySelector('.d').textContent = state[i]; });
+    document.getElementById('binOut').textContent = state.join('');
+    document.getElementById('sumOut').textContent = state.reduce((a, b, i)=>a + b * W[i], 0);
+    const parts = W.filter((w, i)=>state[i]);
+    document.getElementById('sumExpl').textContent = parts.length > 1 ? '(' + parts.join(' + ') + ')' : '';
+  }
+  update();
+})();
+
+/* === код: перекладач === */
+(function(){
+  const UA = {А:'.-',Б:'-...',В:'.--',Г:'--.',Ґ:'--.',Д:'-..',Е:'.',Є:'..-..',Ж:'...-',З:'--..',И:'-.--',І:'..',Ї:'.---.',Й:'.---',К:'-.-',Л:'.-..',М:'--',Н:'-.',О:'---',П:'.--.',Р:'.-.',С:'...',Т:'-',У:'..-',Ф:'..-.',Х:'....',Ц:'-.-.',Ч:'---.',Ш:'----',Щ:'--.-',Ь:'-..-',Ю:'..--',Я:'.-.-'};
+  const LAT = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..'};
+  const DIG = {0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+  const PUN = {'.':'.-.-.-', ',':'--..--', '?':'..--..', '!':'-.-.--'};
+  const back = t => Object.fromEntries(Object.entries(t).filter(([k])=>k !== 'Ґ').map(([k, v])=>[v, k]));
+  const TO = { ua:{...back(UA), ...back(DIG), ...back(PUN)}, lat:{...back(LAT), ...back(DIG), ...back(PUN)} };
+  const text = document.getElementById('trText'), code = document.getElementById('trCode'), err = document.getElementById('trErr');
+  const box = document.getElementById('encChars'), tot = document.getElementById('encTotal');
+  let mode = 'bin', lang = 'ua', timers = [];
+
+  function toCode(t){
+    const skipped = new Set();
+    let out;
+    if(mode === 'bin') out = [...t].map(c=>{ const n = c.codePointAt(0); return bin(n, n < 256 ? 8 : n < 65536 ? 16 : 24); }).join(' ');
+    else out = t.trim().split(/\s+/).filter(Boolean).map(w=>[...w.toUpperCase()].map(c=>{
+      const m = UA[c] || LAT[c] || DIG[c] || PUN[c];
+      if(!m) skipped.add(c);
+      return m;
+    }).filter(Boolean).join(' ')).filter(Boolean).join(' / ');
+    err.textContent = skipped.size ? `Цих знаків немає в абетці Морзе: ${[...skipped].join(' ')}` : '';
+    return out;
+  }
+  function toText(c){
+    let bad = false, out;
+    if(mode === 'bin') out = c.trim().split(/\s+/).filter(Boolean).map(g=>{
+      const n = parseInt(g, 2);
+      if(!/^[01]{1,24}$/.test(g) || n > 0x10FFFF || (n < 32 && n !== 10)){ bad = true; return '�'; }
+      return String.fromCodePoint(n);
+    }).join('');
+    else out = c.replace(/[·•]/g, '.').replace(/[—–−_]/g, '-').trim().split(/\s*[\/|]\s*|\s{3,}/).map(w=>
+      w.trim().split(/\s+/).filter(Boolean).map(l=>{ const ch = TO[lang][l]; if(!ch) bad = true; return ch || '?'; }).join('')).join(' ');
+    err.textContent = !bad ? '' : mode === 'bin'
+      ? 'У двійковому коді лише 0 і 1, коди символів — через пропуск. Коди 0–31 службові, літер у них немає.'
+      : 'Деякі коди не знайдено. Крапка — «.», тире — «-», літери — через пропуск, слова — через «/».';
+    return out;
+  }
+  function tiles(){
+    const chars = [...text.value];
+    box.innerHTML = chars.map(c=>{
+      const n = c.codePointAt(0);
+      const b = n < 256 ? bin(n) : bin(n, n < 65536 ? 16 : 24).replace(/(.{8})(?=.)/g, '$1<br>');
+      const sym = c === ' ' ? 'пропуск' : c === '\n' ? 'Enter' : c.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      return `<div class="ch"><div class="s${c === ' ' || c === '\n' ? ' sp' : ''}">${sym}</div><div class="n">${n}</div><div class="b">${b}</div></div>`;
+    }).join('');
+    const ascii = chars.every(c=>c.codePointAt(0) < 128);
+    const uni = chars.reduce((a, c)=>a + (c.codePointAt(0) > 0xFFFF ? 4 : 2), 0);
+    tot.innerHTML = `<div>ASCII: ${ascii ? `<b>${chars.length} Б</b> (${chars.length * 8} бітів)` : '<span class="no">не вміє кириличних літер</span>'}</div>
+      <div>Unicode: <b>${uni} Б</b> (${uni * 8} бітів)${uni > chars.length * 2 ? ' — емодзі займає 4 байти' : ''}</div>`;
+  }
+  function fromText(){ code.value = toCode(text.value); tiles(); }
+  text.addEventListener('input', fromText);
+  code.addEventListener('input', ()=>{ text.value = toText(code.value); tiles(); });
+
+  document.querySelectorAll('#trModes .codes-tab').forEach(b=>b.addEventListener('click', ()=>{
+    mode = b.dataset.m; stop();
+    document.querySelectorAll('#trModes .codes-tab').forEach(x=>x.classList.toggle('on', x === b));
+    document.getElementById('trCap').textContent = b.textContent;
+    document.getElementById('trBin').hidden = mode !== 'bin';
+    document.getElementById('trMorse').hidden = mode !== 'morse';
+    fromText();
+  }));
+  document.querySelectorAll('.tr-lang button').forEach(b=>b.addEventListener('click', ()=>{
+    lang = b.dataset.l;
+    document.querySelectorAll('.tr-lang button').forEach(x=>x.classList.toggle('on', x === b));
+    if(code.value.trim()){ text.value = toText(code.value); tiles(); }
+  }));
+
+  const lamp = document.getElementById('trLamp'), play = document.getElementById('trPlay');
+  function stop(){ timers.forEach(clearTimeout); timers = []; lamp.classList.remove('lit'); play.textContent = '▶ Передати світлом'; }
+  play.addEventListener('click', ()=>{
+    if(timers.length){ stop(); return; }
+    const U = 180; let t = 100;
+    for(const ch of code.value.replace(/[·•]/g, '.').replace(/[—–−_]/g, '-')){
+      if(ch === '.' || ch === '-'){
+        const d = ch === '.' ? U : 3 * U;
+        timers.push(setTimeout(()=>lamp.classList.add('lit'), t));
+        timers.push(setTimeout(()=>lamp.classList.remove('lit'), t + d));
+        t += d + U;
+      } else if(ch === ' ' || ch === '/') t += 2 * U;
+    }
+    if(!timers.length) return;
+    play.textContent = '■ Зупинити';
+    timers.push(setTimeout(stop, t));
+  });
+  fromText();
+})();
+
+/* === код: драбинка одиниць === */
+(function(){
+  const U = [['біт','0/1','#B197FC',50],['байт','Б','#9775FA',60],['кілобайт','КБ','#7950F2',72],['мегабайт','МБ','#5F3DC4',86],['гігабайт','ГБ','#15AABF',100],['терабайт','ТБ','#0B7285',120]];
+  document.getElementById('ladder').innerHTML = U.map(([n, s, c, h], i)=>
+    (i ? `<div class="arrow">×${i === 1 ? 8 : 1024}</div>` : '') +
+    `<div class="rung"><div class="box" style="--c:${c};height:${h}px;animation-delay:${i * .12}s"><b>${s}</b><span>${n}</span></div></div>`).join('');
+})();
+
+/* === код: вишиванка === */
+(function(){
+  const P = ['00011000','00111100','01100110','11011011','11011011','01100110','00111100','00011000'];
+  const grid = document.getElementById('stitch'), btn = document.getElementById('stitchPlay'), towel = document.getElementById('towel');
+  const rows = P.map(code=>{
+    const lab = document.createElement('div'); lab.className = 'code'; lab.textContent = code; grid.appendChild(lab);
+    const cells = [...code].map(()=>{ const c = document.createElement('div'); c.className = 'cell'; grid.appendChild(c); return c; });
+    const mark = document.createElement('div'); mark.className = 'mark'; grid.appendChild(mark);
+    return { lab, cells, mark };
+  });
+  let timers = [];
+  btn.onclick = ()=>{
+    timers.forEach(clearTimeout); timers = [];
+    towel.classList.remove('show');
+    rows.forEach(r=>{ r.cells.forEach(c=>c.classList.remove('x')); r.lab.className = 'code'; r.mark.textContent = ''; });
+    let t = 200;
+    P.forEach((code, r)=>{
+      timers.push(setTimeout(()=>rows[r].lab.classList.add('cur'), t));
+      [...code].forEach((c, k)=>{
+        if(c === '1') timers.push(setTimeout(()=>rows[r].cells[k].classList.add('x'), t));
+        t += 70;
+      });
+      timers.push(setTimeout(()=>{ rows[r].lab.className = 'code ok'; rows[r].mark.textContent = '✓'; }, t));
+      t += 150;
+    });
+    timers.push(setTimeout(showTowel, t + 200));
+    btn.textContent = '↻ Ще раз';
+  };
+  function showTowel(){
+    const s = 7, w = P.length * s;
+    let g = '';
+    for(let rep = 0; rep < 7; rep++)
+      P.forEach((code, r)=>[...code].forEach((c, k)=>{
+        if(c === '1') g += `<rect x="${20 + rep * (w + 10) + k * s}" y="${20 + r * s}" width="${s - 1}" height="${s - 1}" rx="1" fill="${(r + k + rep) % 2 ? '#C92A2A' : '#1A1638'}"/>`;
+      }));
+    const W = 40 + 7 * (w + 10) - 10;
+    towel.innerHTML = `<svg viewBox="0 0 ${W} ${w + 40}"><rect width="${W}" height="${w + 40}" rx="6" fill="#FFFDF6" stroke="#E9E1CC"/>${g}</svg>
+      <p class="soft">8 рядків по 8 бітів = 64 біти, тобто 8 байтів.</p>`;
+    towel.classList.add('show');
+  }
+})();
+
+/* === код: фінальний тест === */
+const mix = qs=>qs.map(q=>{ const o = shuffle(q.opts.map((t, i)=>({t, i}))); return {...q, opts:o.map(x=>x.t), correct:o.findIndex(x=>x.i === q.correct)}; });
+makeFinalQuiz('finalQuiz', mix([
+  { q:'Що відбувається під час кодування повідомлення?', opts:['Змінюється вигляд, зміст лишається', 'Змінюється зміст', 'Повідомлення стає коротшим', 'Повідомлення зникає'], correct:0 },
+  { q:'Як називають перетворення коду на зрозуміле повідомлення?', opts:['Декодування', 'Кодування', 'Сортування', 'Копіювання'], correct:0 },
+  { q:'Що таке біт?', opts:['Одна двійкова цифра: 0 або 1', 'Вісім цифр', 'Одна літера', 'Один піксель'], correct:0 },
+  { q:'Скільки різних кодів можна скласти з 8 бітів?', opts:['8', '16', '64', '256'], correct:3, why:'2⁸ = 256.' },
+  { q:'Яке число записано двійковим кодом 1010?', opts:['10', '1010', '5', '12'], correct:0, why:'8 + 2 = 10.' },
+  { q:'Скільки байтів у 1 кілобайті?', opts:['1024', '512', '8', '100'], correct:0 },
+  { q:'Скільки байтів займе слово «урок» в Unicode?', opts:['8', '4', '16', '32'], correct:0, why:'4 символи × 2 байти = 8 байтів.' },
+  { q:'Чорно-білий малюнок 8 × 8 пікселів (1 біт на піксель) займає…', opts:['8 байтів', '8 бітів', '64 байти', '1 кілобайт'], correct:0, why:'64 біти ÷ 8 = 8 байтів.' }
+]), {summary:'Тепер ти знаєш, як комп\'ютер кодує текст, числа й зображення нулями та одиницями і як вимірюють довжину двійкового коду.'});
+</script>
+
+</body>
+</html>
