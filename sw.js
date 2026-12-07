@@ -10,7 +10,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = 'e44dbb011290';
+const VERSION = '3c1e1d7e0d00';
 const FILES = {
   "1/index.html": "41344042ad08",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -289,9 +289,10 @@ const FILES = {
   "8/practice-references/index.html": "e10a2589f6c4",
   "8/practice-simple-calculations/index.html": "54b6bef4b26a",
   "8/practice-variables-types/index.html": "383601c3529d",
-  "9/index.html": "e0825137aab3",
+  "9/index.html": "046ff16e67bc",
   "9/lesson-3d-models/index.html": "eeb41881949f",
   "9/lesson-3d-shapes-transform/index.html": "252027d28be5",
+  "9/lesson-3d-simple-figure/index.html": "081017957e9c",
   "9/lesson-3d-software/index.html": "295cc96ca5df",
   "9/lesson-create-tables/images/sheets.svg": "9103d588a7de",
   "9/lesson-create-tables/index.html": "217671b69cf3",
@@ -312,6 +313,7 @@ const FILES = {
   "9/lesson-sql-query/index.html": "531519cea2c5",
   "9/practice-3d-models/index.html": "756112073b81",
   "9/practice-3d-shapes-transform/index.html": "910c6cb09953",
+  "9/practice-3d-simple-figure/index.html": "dbd930cc3f7d",
   "9/practice-3d-software/index.html": "bf66e53c781b",
   "9/practice-create-tables/index.html": "517ed4993d84",
   "9/practice-db-forms/index.html": "6c6e6f24f722",
@@ -389,7 +391,7 @@ const FILES = {
   "assets/logos/forms.svg": "3389fcdcdca7",
   "assets/logos/sheets.svg": "9103d588a7de",
   "assets/logos/slides.svg": "338550adc4e3",
-  "assets/mini3d.js": "7bfdc21acdf4",
+  "assets/mini3d.js": "7bd8ab853b71",
   "assets/practice.css": "3b76bd527633",
   "assets/practice.js": "291d7b0b55f6",
   "assets/python.css": "a6012ad5ad1d",

@@ -106,7 +106,7 @@ function grad(color){
 }
 
 /* Малює модель m з поглядом v → вміст SVG (рядок).
-   v: W H S yaw pitch oy dy D; mode 'wire'|'clay'|'color'|'render'; floor+ground+shadow;
+   v: W H S yaw pitch oy dx dy D; mode 'wire'|'clay'|'color'|'render'; floor+ground+shadow;
    ghost — модель пунктиром; axes — значок осей;
    grid:{n, y} — робоча площина Tinkercad розміром 2n×2n з клітинками 1 (= 10 мм);
    marks:[{p:[x,y,z], kind:'handle'|'side'|'top'|'dot'|'hot'|'label'|'lift'|'rot'|'arc', text, ang, hit, on}] — маркери поверх моделі;
@@ -114,7 +114,7 @@ function grad(color){
    arc — дуга-стрілка обертання в площині e1–e2: {kind:'arc', c, e1, e2, r, a0, a1} (кути в градусах; без p кружечок клацання — посередині дуги). */
 function render3d(m, v){
   const cyw=Math.cos(v.yaw), syw=Math.sin(v.yaw), cp=Math.cos(v.pitch), sp=Math.sin(v.pitch);
-  const D=v.D||9, S=v.S, CX=v.W/2, CY=v.H/2+(v.dy||0), oy=v.oy||0;
+  const D=v.D||9, S=v.S, CX=v.W/2+(v.dx||0), CY=v.H/2+(v.dy||0), oy=v.oy||0;
   const rd=p=>{const x1=p[0]*cyw+p[2]*syw, z1=-p[0]*syw+p[2]*cyw; return [x1, p[1]*cp-z1*sp, p[1]*sp+z1*cp];};
   const rot=p=>rd([p[0],p[1]-oy,p[2]]);
   const pr=q=>{const f=D/(D-q[2]); return [CX+q[0]*S*f, CY-q[1]*S*f, f];};

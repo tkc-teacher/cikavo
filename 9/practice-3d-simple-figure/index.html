@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Кружка в Tinkercad — Проста 3D-фігура</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#0F7C8C,#D6336C); --accent:#0F7C8C; --accent-dark:#0A5A66; --accent-soft:#E1F3F5; --bg:#F3F8F9; --line:#D9E8EB; --hl:#F2643D; }
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:18px; line-height:1; display:inline-block; vertical-align:middle; white-space:nowrap; direction:ltr; font-feature-settings:'liga'; overflow:hidden; width:1em;}
+  .h1-ico{height:1.3em; width:auto; vertical-align:-.2em; margin-right:.15em;}
+  .v3d{display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none;}
+  .v3d.grab{cursor:grab; touch-action:none;}
+
+  /* Що має вийти */
+  .result{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:center; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-l); padding:12px 18px;}
+  @media (max-width:600px){ .result{grid-template-columns:1fr;} }
+  .result ul{margin:0; padding-left:20px; font-size:15px;}
+  .result ul li{margin:4px 0;}
+
+  /* Клавіші */
+  .key{display:inline-block; min-width:22px; text-align:center; font:600 13px 'Roboto',sans-serif; color:#1F2937; background:#fff; border:1px solid #B9C1CF; border-bottom-width:3px; border-radius:5px; padding:1px 6px; margin:0 1px; white-space:nowrap;}
+
+  /* Підсвітка того, що треба натиснути: рамка + курсор */
+  .hl{outline:2.5px solid var(--hl); outline-offset:2px; border-radius:6px; position:relative; z-index:2; animation:hlp 1.6s ease-in-out infinite;}
+  .hl::after{content:''; position:absolute; right:-9px; bottom:-15px; width:18px; height:22px; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 22'%3E%3Cpath d='M2 1v17l4.5-4 3 7 3-1.3-3-6.8H16z' fill='white' stroke='black' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;}
+  @keyframes hlp{50%{outline-color:rgba(242,100,61,.3);}}
+  /* Підсвічена позначка на 3D-сцені (точка Align, число розміру, конус) */
+  .mk-hit.on > circle:first-child{fill:#F2643D; opacity:.35; animation:mkp 1.6s ease-in-out infinite;}
+  @keyframes mkp{50%{opacity:.12;}}
+
+  /* Вікно редактора Tinkercad */
+  .tcw{border:1px solid #CBD3E1; border-radius:10px; overflow:hidden; background:#fff; font-family:'Roboto',sans-serif; font-size:12.5px; color:#1F2937; margin:10px 0 6px; box-shadow:0 2px 10px rgba(20,40,90,.06);}
+  .tcw-top{display:flex; align-items:center; gap:10px; height:42px; padding:0 10px; border-bottom:1px solid #E3E8F0;}
+  .tc-logo{display:grid; grid-template-columns:repeat(3,8px); gap:1.5px; flex-shrink:0;}
+  .tc-logo i{width:8px; height:8px; border-radius:1.5px; background:#1477D1;}
+  .tc-logo i:nth-child(3n+2){background:#F2643D;} .tc-logo i:nth-child(4n){background:#2FA84F;} .tc-logo i:nth-child(5){background:#F4C542;}
+  .tcw-name{font-size:14px; padding:3px 6px; border-radius:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .tcw-act{margin-left:auto; display:flex; gap:6px; align-items:center;}
+  .tb{border:1px solid #CBD3E1; border-radius:4px; padding:3px 10px; background:#fff; font-size:12px; white-space:nowrap; color:#1F2937;}
+  .tb.pri{background:#1477D1; color:#fff; border-color:#1477D1;}
+  @media (max-width:560px){ .tcw-act .tb:not(.pri){display:none;} }
+  .tcw-tools{display:flex; align-items:center; gap:2px; height:34px; padding:0 8px; border-bottom:1px solid #E3E8F0;}
+  .ti{min-width:28px; height:26px; display:flex; align-items:center; justify-content:center; gap:4px; border-radius:4px; color:#3F4B5E; padding:0 3px;}
+  .ti span:not(.ms){font-size:12px;}
+  .ti .ms{flex-shrink:0;}
+  @media (max-width:560px){ .tcw-tools{gap:0; padding:0 4px;} .ti{min-width:24px; padding:0 2px;} }
+  .grow{flex:1;}
+  .tcw-main{display:grid; grid-template-columns:46px minmax(0,1fr) 150px;}
+  .tcw-left{display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 0;}
+  .vcube{width:36px; height:36px;}
+  .vcube.hl{outline-offset:1px;}
+  .rb{width:24px; height:24px; border-radius:50%; border:1px solid #CBD3E1; display:flex; align-items:center; justify-content:center; background:#fff; color:#3F4B5E;}
+  .rb .ms{font-size:15px;}
+  .tcw-scene{position:relative; min-height:200px;}
+  .tcw-snap{position:absolute; right:8px; bottom:6px; font-size:11px; color:#5B6578; background:rgba(255,255,255,.85); border-radius:4px; padding:1px 5px;}
+  .tcw-right{border-left:1px solid #E3E8F0; padding:8px;}
+  .tcw-sel{border:1px solid #CBD3E1; border-radius:4px; padding:3px 6px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:12px;}
+  .shp{display:grid; grid-template-columns:1fr 1fr; gap:4px;}
+  .shp div{text-align:center; font-size:10.5px; border-radius:6px; padding:2px 0 3px; color:#3F4B5E;}
+  .shp svg{width:100%; height:auto; display:block;}
+  .shp div.hl{outline-offset:0;}
+  @media (max-width:640px){ .tcw-main{grid-template-columns:40px minmax(0,1fr);} .tcw-right{grid-column:1/-1; border-left:0 !important; border-top:1px solid #E3E8F0;} .tcw-right .shp{grid-template-columns:repeat(6,minmax(0,1fr));} .insp{width:132px;} }
+  /* Панель фігури (інспектор) */
+  .insp{position:absolute; top:8px; right:8px; width:156px; background:#fff; border:1px solid #CBD3E1; border-radius:6px; box-shadow:0 4px 14px rgba(0,0,0,.14); padding:6px 8px 8px; z-index:2;}
+  .insp-h{display:flex; justify-content:space-between; align-items:center; font-weight:500; margin-bottom:6px;}
+  .insp-h .ms{font-size:15px; color:#5B6578;}
+  .insp-row{display:flex; gap:6px;}
+  .insp-b{flex:1; border:1px solid #CBD3E1; border-radius:4px; padding:4px 2px; display:flex; align-items:center; gap:5px; justify-content:center; font-size:12px;}
+  .insp-b.sel{border-color:#1477D1; box-shadow:0 0 0 2px #D6E8FB;}
+  .sw{width:14px; height:14px; border-radius:3px; border:1px solid rgba(0,0,0,.2);}
+  .sw.hole{background:repeating-linear-gradient(45deg,#C3C8D2 0 3px,#fff 3px 5px);}
+  .pal{display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin-top:7px;}
+  .pal i{aspect-ratio:1; border-radius:3px; border:1px solid rgba(0,0,0,.12);}
+
+  /* Пара кадрів «було → стало» */
+  .pair{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0 6px;}
+  @media (max-width:640px){ .pair{grid-template-columns:1fr;} }
+  .pair > div{min-width:0;}
+  .pair .tcw{margin:0;}
+  .cap{font:700 13.5px 'Baloo 2',sans-serif; color:var(--accent-dark); margin:0 0 3px 2px;}
+  /* Компактне вікно (у парі): без бічних панелей і кнопок верхньої смуги */
+  .tcw.compact .tcw-act, .tcw.compact .tcw-right, .tcw.compact .tcw-left{display:none;}
+  .tcw.compact .tcw-main{grid-template-columns:minmax(0,1fr);}
+  .tcw.compact .tcw-tools{overflow:hidden;}
+  .tcw.compact .tcw-tools .ti:nth-child(-n+2){display:none;}
+</style>
+</head>
+<body data-hud="9 клас · Практична · Кружка в Tinkercad">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 9 клас · Проста 3D-фігура з базових форм</div>
+    <h1><svg class="h1-ico" id="h1Ico" viewBox="0 0 100 100" aria-hidden="true"></svg> Кружка</h1>
+    <p>Збери кружку з трьох базових фігур: двох циліндрів і тора.</p>
+    <div class="meta"><span>⏱ 20 хв</span><span>🧊 Tinkercad (tinkercad.com)</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="result">
+      <div id="resultView"></div>
+      <ul>
+        <li><b>Корпус</b> — циліндр 40 × 40 × 50 мм.</li>
+        <li><b>Порожнина</b> — циліндр-отвір, тож у кружки є стінки по 3 мм і <b>дно</b>.</li>
+        <li><b>Ручка</b> — тор, поставлений сторч.</li>
+        <li>Усе разом — <b>одна група</b>: усередині кружки ручки не видно.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи нову модель</h3>
+        <ol>
+          <li>Відкрий <b>tinkercad.com</b> і увійди шкільним акаунтом.</li>
+          <li><span class="menu">Create → 3D Design</span>.</li>
+          <li>Клацни випадкову назву вгорі ліворуч і напиши: <b>Кружка — Прізвище</b>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Корпус</h3>
+        <ol>
+          <li>Перетягни <b>Cylinder</b> на робочу площину.</li>
+          <li>Клацни числа біля ручок і введи: <b>40</b>, <b>40</b> і висоту <b>50</b>.</li>
+          <li><span class="menu">Solid</span> → обери колір кружки.</li>
+        </ol>
+        <div class="tcw" id="ed2"></div>
+        <div class="check-val">Перевір себе: 40.00 × 40.00 × 50.00 — товстий високий циліндр.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Порожнина</h3>
+        <ol>
+          <li>Ще один <b>Cylinder</b> — постав його поруч, не на корпус.</li>
+          <li>Розміри: <b>34</b>, <b>34</b> і висота <b>50</b>.</li>
+          <li>На панелі Shape — <span class="menu">Hole</span>: циліндр стане смугастим отвором.</li>
+          <li>Підніми отвір на 3 мм — це буде дно: <span class="key">Ctrl</span>+<span class="key">↑</span> ×3 (або потягни чорний конус).</li>
+        </ol>
+        <div class="tcw" id="ed3"></div>
+        <div class="tip">Отвір вищий за корпус (3 + 50 = 53 мм) — так верх кружки точно буде відкритий.</div>
+        <div class="check-val">Перевір себе: над отвором число <b>3.00</b> — на стільки він піднятий.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Отвір — у центр корпусу</h3>
+        <ol>
+          <li>Виділи обидві фігури: <span class="key">Ctrl</span>+<span class="key">A</span>.</li>
+          <li><span class="menu">Align</span> (<span class="key">L</span>) → клацни <b>середні</b> чорні точки на двох осях площини: <b>спереду</b> і <b>ліворуч</b>.</li>
+          <li>Точки висоти не чіпай — інакше отвір опуститься й дно зникне.</li>
+        </ol>
+        <div class="tcw" id="ed4"></div>
+        <div class="check-val">Перевір себе: на ViewCube клацни <b>TOP</b> — смугасте коло рівно посередині, стінка всюди однакова.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Ручка — тор сторч</h3>
+        <ol>
+          <li>Перетягни <b>Torus</b> на площину збоку від кружки.</li>
+          <li>Розміри: <b>30</b>, <b>30</b> і висота <b>6</b>.</li>
+          <li>Потягни вигнуту стрілку <b>праворуч</b> на <b>90°</b> — тор стане сторч, а його дірка дивитиметься <b>на тебе</b>.</li>
+          <li>Натисни <span class="key">D</span> — тор опуститься на площину.</li>
+        </ol>
+        <div class="pair">
+          <div><div class="cap">Було</div><div class="tcw" id="ed5a"></div></div>
+          <div><div class="cap">Стало</div><div class="tcw" id="ed5b"></div></div>
+        </div>
+        <div class="tip">Дірка тора дивиться на кружку чи вгору? Ти потягнув іншу стрілку: <span class="key">Ctrl</span>+<span class="key">Z</span> і спробуй сусідню.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">6</div>
+      <div>
+        <h3>Приладнай ручку</h3>
+        <ol>
+          <li>Клацни корпус, затисни <span class="key">Shift</span> і клацни тор — виділено дві фігури (отвір — ні).</li>
+          <li><span class="menu">Align</span> → <b>середні</b> точки на <b>всіх трьох</b> осях — тор стане посередині кружки й на середині висоти.</li>
+          <li>Клацни на порожньому місці, потім лише на тор. Посунь його праворуч на 20 мм: <span class="key">Shift</span>+<span class="key">→</span> ×2.</li>
+        </ol>
+        <div class="pair">
+          <div><div class="cap">Після Align</div><div class="tcw" id="ed6a"></div></div>
+          <div><div class="cap">Після Shift + → ×2</div><div class="tcw" id="ed6b"></div></div>
+        </div>
+        <div class="tip">Тепер центр тора — рівно на стінці кружки: половина ручки зовні, половина всередині. Внутрішню половину виріже отвір на наступному кроці.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">7</div>
+      <div>
+        <h3>Group — і кружка готова</h3>
+        <ol>
+          <li>Виділи все: <span class="key">Ctrl</span>+<span class="key">A</span>.</li>
+          <li><span class="menu">Group</span> (<span class="key">Ctrl</span>+<span class="key">G</span>) — отвір виріже порожнину в корпусі й зайву частину ручки.</li>
+          <li>На панелі Shape обери колір кружки.</li>
+        </ol>
+        <div class="pair">
+          <div><div class="cap">Перед Group</div><div class="tcw" id="ed7a"></div></div>
+          <div><div class="cap">Після Group</div><div class="tcw" id="ed7b"></div></div>
+        </div>
+        <div class="tip">Щось не так? <span class="menu">Ungroup</span> (<span class="key">Ctrl</span>+<span class="key">Shift</span>+<span class="key">G</span>) розбере групу назад — виправ і згрупуй знову.</div>
+        <div class="check-val">Перевір себе: на <b>TOP</b> усередині кружки ручки не видно, а на <b>FRONT</b> ручка праворуч, посередині висоти.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">8</div>
+      <div>
+        <h3>Роздивися й поділись</h3>
+        <ol>
+          <li>Затисни праву кнопку миші й потягни — подивись на кружку з усіх боків, зазирни всередину.</li>
+          <li>Клацни логотип Tinkercad → на картці моделі <span class="ms">settings</span> → <span class="menu">Properties</span> → <span class="menu">Privacy</span>: <b>Shareable</b> → <span class="menu">Save changes</span>.</li>
+          <li>Скопіюй посилання й додай його в завдання Google Classroom: <span class="menu">Додати або створити → Посилання</span> → <span class="menu">Здати</span>.</li>
+        </ol>
+        <p>Тут теж можна покрутити — мишею чи пальцем:</p>
+        <div class="tcw" id="ed8"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Проста 3D-фігура з базових форм» · 9 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script src="../../assets/mini3d.js"></script>
+<script>
+/* ---------- Кружка (1 одиниця = 10 мм; y — висота) ---------- */
+const MUG='#D6336C', HOLE='#C3C8D2', TOR='#F4C542';
+const BR=2, BH=5, IR=1.7, IB=.3;          // корпус 40 × 50, порожнина 34, дно 3 мм
+const TR=1.2, Tr=.3;                      // тор 30 × 30 × 6: радіус кола 12 мм, трубка 6 мм
+const cyl=(r,y0,y1,c,x=0,z=0,o)=>prism(ngon(r,32,x,z),'y',y0,y1,c,o);
+// Тор — намистинки по колу; phi — нахил від площини (90 — сторч, дірка дивиться вперед)
+function torus(cx,cy,cz,R,r,color,phi=0,skip){
+  const out=[], s=Math.sin(phi*Math.PI/180), c=Math.cos(phi*Math.PI/180);
+  for(let i=0;i<30;i++){ const t=i*2*Math.PI/30, x=cx+R*Math.cos(t), y=cy-R*Math.sin(t)*s, z=cz+R*Math.sin(t)*c;
+    if(!(skip&&skip(x,y,z))) out.push({ball:true,c:[x,y,z],r,color}); }
+  return out;
+}
+/* Фігура з порожниною: зовнішній і внутрішній контури ([x,z]), від y0 до y1, дно порожнини — yb */
+function hollow(outer, inner, y0, y1, yb, color){
+  const F=(pts,n)=>({pts, n:unit(n), c:avg(pts), color, decals:[], kids:[]});
+  const faces=[], N=outer.length;
+  const side=(a,b,ya,yb_,out)=>{ const pts=[[a[0],ya,a[1]],[b[0],ya,b[1]],[b[0],yb_,b[1]],[a[0],yb_,a[1]]];
+    let n=[b[1]-a[1],0,-(b[0]-a[0])]; const c=avg(pts);
+    if((dot(n,[c[0],0,c[2]])>0)!==out) n=n.map(v=>-v); return F(pts,n); };
+  for(let i=0;i<N;i++){ const j=(i+1)%N;
+    faces.push(side(outer[i],outer[j],y0,y1,true));
+    faces.push(side(inner[i],inner[j],yb,y1,false));
+    faces.push(F([[outer[i][0],y1,outer[i][1]],[outer[j][0],y1,outer[j][1]],[inner[j][0],y1,inner[j][1]],[inner[i][0],y1,inner[i][1]]],[0,1,0]));
+  }
+  faces.push(F(inner.map(p=>[p[0],yb,p[1]]),[0,1,0])); faces.push(F(outer.map(p=>[p[0],y0,p[1]]),[0,-1,0]));
+  return {faces, center:[0,(y0+y1)/2,0]};
+}
+/* Етапи: st 1 — корпус; 2 — + отвір поруч; 3 — отвір у центрі; 4 — + тор лежить; 5 — тор сторч;
+   6 — тор у центрі; 7 — тор на стінці; 8 — група. o — інші параметри */
+const HO={x:4.4, z:1.0};                  // де стоїть отвір до вирівнювання
+function mug(st, o={}){
+  const m=mdl(), col=o.color||MUG;
+  if(st>=8){
+    m.add(hollow(ngon(BR,32),ngon(IR,32),0,BH,IB,col));
+    torus(BR,BH/2,0,TR,Tr,col,90,(x,y,z)=>Math.hypot(x,z)<BR-.05).forEach(b=>m.add(b));
+    return m;
+  }
+  m.add(cyl(BR,0,BH,col));
+  if(st>=2){ const at=st>=3?{x:0,z:0}:HO; m.add(cyl(IR,IB,IB+BH,HOLE,at.x,at.z,{hole:true})); }
+  if(st>=4){
+    const t= st===4 ? {x:4.2,y:Tr,z:2,phi:0} : st===5 ? {x:4.2,y:TR+Tr,z:2,phi:90} : st===6 ? {x:0,y:BH/2,z:0,phi:90} : {x:BR,y:BH/2,z:0,phi:90};
+    torus(t.x,t.y,t.z,TR,Tr,TOR,t.phi).forEach(b=>m.add(b));
+  }
+  return m;
+}
+
+const ms=n=>`<span class="ms">${n}</span>`;
+const LOGO='<div class="tc-logo"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+const one=f=>()=>{ const m=mdl(); f(m); return m; };
+const thumbs={
+  Box:one(m=>m.add(box(0,1,0,2,2,2,'#E8433A'))),
+  Cylinder:one(m=>m.add(cyl(1,0,2,'#F29A2E'))),
+  Sphere:one(m=>m.add({ball:true,c:[0,1,0],r:1.05,color:'#3D7FE0'})),
+  Roof:one(m=>m.add(prism([[-1,0],[1,0],[0,2]],'z',-1,1,'#2FA84F'))),
+  Cone:one(m=>m.add(cone(24,1,2,0,0,0,'#8E5BD9'))),
+  Torus:one(m=>torus(0,.36,0,.85,.36,'#2F6FE0').forEach(b=>m.add(b)))
+};
+const svgOf=(m,o)=>`<svg viewBox="0 0 ${o.W} ${o.H}">${render3d(m, Object.assign({yaw:0.6,pitch:0.42,mode:'render',oy:1},o))}</svg>`;
+const PAL=['#E8433A','#F29A2E','#F4C542','#2FA84F','#3D7FE0','#8E5BD9','#D6336C','#14B8A6','#8B5A2B','#FFFFFF','#9AA3B2','#4B5563'];
+
+/* Вікно редактора. cfg: tool — підсвічена кнопка; shape — підсвічена фігура; vcube — підсвічений ViewCube;
+   insp — панель фігури {color, hole, hlHole, palette, pick, title}; scene — {m, marks, yaw, pitch, S, oy, drag, spin} */
+function editor(id, cfg){
+  const el=document.getElementById(id), h=k=>cfg.tool===k?' hl':'';
+  const tools=[['copy','content_copy'],['paste','content_paste'],['dup','library_add'],['del','delete'],['undo','undo'],['redo','redo']]
+    .map(([k,i])=>`<span class="ti${h(k)}">${ms(i)}</span>`).join('');
+  const right=[['align','align_horizontal_center','Align'],['mirror','flip',''],['group','join','Group']]
+    .map(([k,i,t])=>`<span class="ti${h(k)}">${ms(i)}${t?`<span>${t}</span>`:''}</span>`).join('');
+  const shapes=Object.keys(thumbs).map(k=>`<div class="${cfg.shape===k?'hl':''}">${svgOf(thumbs[k](),{W:60,H:52,S:11,oy:1.1})}${k}</div>`).join('');
+  let insp='';
+  if(cfg.insp){ const c=cfg.insp;
+    insp=`<div class="insp"><div class="insp-h">${c.title||'Shape'} <span>${ms('lightbulb')} ${ms('lock_open')}</span></div>
+      <div class="insp-row"><div class="insp-b${c.hole?'':' sel'}"><span class="sw" style="background:${c.color||MUG}"></span>Solid</div><div class="insp-b${c.hole?' sel':''}${c.hlHole?' hl':''}"><span class="sw hole"></span>Hole</div></div>
+      ${c.palette?`<div class="pal">${PAL.map(x=>`<i style="background:${x}"${x===c.pick?' class="hl"':''}></i>`).join('')}</div>`:''}</div>`;
+  }
+  el.classList.toggle('compact',!!cfg.compact);
+  el.innerHTML=`<div class="tcw-top">${LOGO}<span class="tcw-name">Кружка — Прізвище</span>
+      <div class="tcw-act">${ms('person_add')}<span class="tb">Import</span><span class="tb">Export</span><span class="tb pri">Send To</span></div></div>
+    <div class="tcw-tools">${tools}<span class="grow"></span>${right}</div>
+    <div class="tcw-main">
+      <div class="tcw-left">
+        <svg class="vcube${cfg.vcube?' hl':''}" viewBox="0 0 40 40"><path d="M20 4l15 8-15 8-15-8z" fill="#EEF2F8" stroke="#8A97AD"/><path d="M5 12l15 8v16L5 28z" fill="#DCE3EE" stroke="#8A97AD"/><path d="M20 20l15-8v16l-15 8z" fill="#C9D3E3" stroke="#8A97AD"/><text x="20" y="14" font-size="5" text-anchor="middle" fill="#5B6578" font-family="Roboto">TOP</text><text x="12" y="27" font-size="4.2" text-anchor="middle" fill="#5B6578" font-family="Roboto" transform="rotate(27 12 27)">FRONT</text><text x="28" y="27" font-size="4.2" text-anchor="middle" fill="#5B6578" font-family="Roboto" transform="rotate(-27 28 27)">RIGHT</text></svg>
+        <span class="rb">${ms('home')}</span><span class="rb">${ms('fit_screen')}</span><span class="rb">${ms('add')}</span><span class="rb">${ms('remove')}</span></div>
+      <div class="tcw-scene">${insp}<span class="tcw-snap">Snap Grid 1.0 mm ▾</span></div>
+      <div class="tcw-right"><div class="tcw-sel">Basic Shapes ${ms('arrow_drop_down')}</div><div class="shp">${shapes}</div></div>
+    </div>`;
+  const s=cfg.scene||{};
+  return viewer(el.querySelector('.tcw-scene'), s.m||mdl(), {W:480,H:300,S:s.S||V.S,yaw:s.yaw??V.yaw,pitch:s.pitch??V.pitch,oy:s.oy??V.oy,dx:s.dx??(cfg.insp?-45:0),dy:s.dy??V.dy,
+    mode:'render',grid:{n:6},marks:s.marks||[],drag:!!s.drag,spin:s.spin||0,minP:0.1,maxP:1.4});
+}
+const V={S:24, oy:2.6, dy:10, yaw:0.5, pitch:0.42};
+
+/* Ручки виділення: x0..x1, y0..y1 (висота), z0..z1; lab — числа розмірів [ширина, глибина, висота] */
+const handles=(x0,x1,y0,y1,z0,z1,lab)=>[
+  ...[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([x,z])=>({p:[x,y0,z],kind:'handle'})),
+  {p:[(x0+x1)/2,y1,(z0+z1)/2],kind:'top'}, {p:[(x0+x1)/2,y1+.9,(z0+z1)/2],kind:'lift'},
+  ...(lab?[{p:[(x0+x1)/2,y0,z1+1.1],kind:'label',text:lab[0]},{p:[x1+1.5,y0,(z0+z1)/2],kind:'label',text:lab[1]},{p:[x1+1.5,y1,z1],kind:'label',text:lab[2]}]:[])
+];
+const on=(mk,k)=>Object.assign(mk,{hit:k,on:true,hr:12});
+/* Точки Align для рамки x0..x1, y0..y1, z0..z1; hot — підсвічені ('x1', 'z1', 'y1') */
+function dots(x0,x1,y0,y1,z0,z1,hot=[]){
+  const out=[], cx=(x0+x1)/2, cz=(z0+z1)/2;
+  [x0,cx,x1].forEach((x,k)=>out.push({p:[x,y0,z1+.8],kind:'dot',...(hot.includes('x'+k)?{hit:'x'+k,on:true,hr:10}:{})}));
+  [z0,cz,z1].forEach((z,k)=>out.push({p:[x0-.8,y0,z],kind:'dot',...(hot.includes('z'+k)?{hit:'z'+k,on:true,hr:10}:{})}));
+  [y0,(y0+y1)/2,y1].forEach((y,k)=>out.push({p:[x1+.8,y,z1+.8],kind:'dot',...(hot.includes('y'+k)?{hit:'y'+k,on:true,hr:10}:{})}));
+  return out;
+}
+
+/* ---------- Ілюстрації ---------- */
+document.getElementById('h1Ico').innerHTML=render3d(mug(8), {W:100,H:100,S:12,yaw:0.2,pitch:0.4,oy:2.4,dy:4,mode:'render'});
+viewer(document.getElementById('resultView'), mug(8), {W:320,H:240,S:26,yaw:0.25,pitch:0.45,oy:2.4,dy:6,mode:'render',grid:{n:5},drag:true,spin:0.35,minP:0.1,maxP:1.4});
+
+// 2. Корпус
+editor('ed2', {shape:'Cylinder', insp:{palette:true, pick:MUG}, scene:{m:mug(1), marks:handles(-BR,BR,0,BH,-BR,BR,['40.00','40.00','50.00'])}});
+// 3. Отвір поруч, піднятий на 3 мм
+editor('ed3', {insp:{hole:true, hlHole:true}, scene:{m:mug(2), S:21, oy:2.8, marks:[
+  ...handles(HO.x-IR,HO.x+IR,IB,IB+BH,HO.z-IR,HO.z+IR,['34.00','34.00','50.00']).filter(k=>k.kind!=='lift'),
+  on({p:[HO.x,IB+BH+.9,HO.z],kind:'lift'},'lift'), {p:[HO.x-1.7,IB+BH+.9,HO.z],kind:'label',text:'3.00'}]}});
+// 4. Align: середні точки на площині
+editor('ed4', {tool:'align', insp:{title:'Shapes (2)'}, scene:{m:mug(2), S:21, oy:2.8,
+  marks:dots(-BR,HO.x+IR,0,IB+BH,-BR,HO.z+IR,['x1','z1'])}});
+// 5. Тор лежить → тор сторч
+editor('ed5a', {compact:true, shape:'Torus', scene:{m:mug(4), S:22, oy:2.6, yaw:.55, marks:[
+  {kind:'arc',c:[4.2,.02,2],e1:[1,0,0],e2:[0,0,1],r:TR+Tr+.7,a0:200,a1:240},
+  {kind:'arc',c:[4.2,Tr,2+TR+Tr],e1:[1,0,0],e2:[0,1,0],r:TR+Tr+.6,a0:110,a1:150},
+  on({kind:'arc',c:[4.2+TR+Tr,Tr,2],e1:[0,0,1],e2:[0,1,0],r:TR+Tr+.6,a0:20,a1:60},'arc')]}});
+editor('ed5b', {compact:true, scene:{m:mug(5), S:22, oy:2.6, yaw:.55}});
+// 6. Align по трьох осях → Shift + → ×2
+editor('ed6a', {compact:true, tool:'align', scene:{m:mug(6), S:22, oy:2.6, yaw:.4, marks:dots(-BR,BR,0,BH,-BR,BR,['x1','z1','y1'])}});
+editor('ed6b', {compact:true, scene:{m:mug(7), S:22, oy:2.6, yaw:.2}});
+// 7. Перед Group → після Group
+editor('ed7a', {compact:true, tool:'group', scene:{m:mug(7), S:22, oy:2.6, yaw:.2, marks:handles(-BR,BR+TR+Tr,0,IB+BH,-BR,BR)}});
+editor('ed7b', {compact:true, scene:{m:mug(8), S:22, oy:2.6, yaw:.2}});
+// 8. Готова кружка — крутиться
+editor('ed8', {vcube:false, scene:{m:mug(8), S:26, oy:2.4, dy:6, yaw:.25, pitch:.5, drag:true}});
+</script>
+</body>
+</html>
