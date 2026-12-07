@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Двійкова вишиванка — Кодування. Двійковий код</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#5F3DC4,#15AABF); --accent:#5F3DC4; --accent-dark:#4527A0; --accent-soft:#EFEAFD; --bg:#F6F5FC; --line:#E2DDF5; --ink:#1A1638; --ink-soft:#58547A; }
+  /* Таблиця-зразок у вигляді Google Таблиць */
+  .gs{border-collapse:collapse; font-family:'Roboto',sans-serif; font-size:13px; background:#fff;}
+  .gs th{background:#F8F9FA; color:#5F6368; font-weight:400; font-size:11px; border:1px solid #E1E1E1; height:20px; padding:0 4px;}
+  .gs td{border:1px solid #E1E1E1; height:21px; min-width:21px; padding:0; text-align:center; color:#202124;}
+  .gs td.a{min-width:64px; text-align:left; padding:0 6px; font-weight:500;}
+  .gs td.one{background:#C92A2A; color:#C92A2A;}
+  .gs td.zero{color:#fff;}
+  .gs.raw td.one{background:#fff; color:#202124;}
+  .gs.raw td.zero{color:#202124;}
+  .gs td.mir{background:#E8F0FE;}
+  .gs.raw td.mir.one{background:#E8F0FE;}
+  .gs td.f{font-size:11px; color:#1A73E8; padding:0 4px;}
+  .two{display:flex; gap:18px; flex-wrap:wrap; align-items:flex-start;}
+  .two > div{flex:1; min-width:280px;}
+  .vy{width:1.15em; height:1.15em; vertical-align:-.2em; margin-right:8px;}
+  .cap{font-size:13px; color:var(--ink-soft); margin:4px 0 0;}
+
+  /* Кодова таблиця літер */
+  .abc{display:grid; grid-template-columns:repeat(auto-fill,minmax(86px,1fr)); gap:6px;}
+  .abc div{background:var(--surface); border:1.5px solid var(--line); border-radius:10px; padding:4px 6px; display:flex; align-items:center; gap:8px;}
+  .abc b{font-family:'Baloo 2',sans-serif; font-size:20px; color:var(--accent-dark); min-width:16px; text-align:center;}
+  .abc code{font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:700; color:#0B7285; letter-spacing:.5px;}
+  .abc small{display:block; font-size:10px; color:var(--ink-soft); font-family:'Nunito Sans',sans-serif; font-weight:400; letter-spacing:0;}
+</style>
+</head>
+<body data-hud="7 клас · Практична · Двійкова вишиванка">
+<div class="container">
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 7 клас · Кодування. Двійковий код</div>
+    <h1><svg class="vy" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M22 6 L12 10 L2 30 L11 35 L16 26 L16 60 L48 60 L48 26 L53 35 L62 30 L52 10 L42 6 Q32 14 22 6 Z" fill="#fff" stroke="#1A1638" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M3.5 27 L10 30.5 M5 24 L11.5 27.5 M60.5 27 L54 30.5 M59 24 L52.5 27.5" stroke="#C92A2A" stroke-width="2.4"/>
+      <g fill="#C92A2A"><rect x="30" y="16" width="4" height="4"/><rect x="26" y="20" width="4" height="4"/><rect x="34" y="20" width="4" height="4"/><rect x="30" y="24" width="4" height="4" fill="#1A1638"/><rect x="26" y="28" width="4" height="4"/><rect x="34" y="28" width="4" height="4"/><rect x="30" y="32" width="4" height="4"/><rect x="30" y="40" width="4" height="4"/><rect x="30" y="48" width="4" height="4" fill="#1A1638"/></g>
+      <path d="M17 55 H47" stroke="#C92A2A" stroke-width="3" stroke-dasharray="3 2"/>
+    </svg>Двійкова вишиванка</h1>
+    <p>Закодуй своє ім'я нулями та одиницями — і нехай Google Таблиці вишиють з нього орнамент.</p>
+    <div class="meta"><span>⏱ 20–25 хв</span><span><img src="../../assets/logos/sheets.svg" alt="">Google Таблиці</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <p>Приклад для слова <b>ЗІРКА</b>. Кожна літера — рядок, 1 — червоний хрестик, 0 — порожньо.</p>
+    <div class="two">
+      <div><div class="sheet-wrap" id="sampleRaw"></div><p class="cap">Спершу — коди. Блакитні стовпчики — дзеркальна половина, її рахують формули.</p></div>
+      <div><div class="sheet-wrap" id="sampleDone"></div><p class="cap">Після умовного форматування — вишиванка.</p></div>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Кодова таблиця</h2>
+    <p>Код літери — її номер в абетці, записаний 6 бітами.</p>
+    <div class="abc" id="abc"></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи таблицю</h3>
+        <div class="variants">
+          <div class="variant">
+            <div class="v-title">🎓 Через Google Classroom</div>
+            <ol>
+              <li>Відкрий завдання → <span class="menu">Переглянути вказівки</span>.</li>
+              <li>У блоці «Ваша робота»: <span class="menu">Додати або створити → Таблиці</span>.</li>
+            </ol>
+          </div>
+          <div class="variant">
+            <div class="v-title">📁 Через Google Диск</div>
+            <ol>
+              <li><span class="menu">Створити → Google Таблиці</span>.</li>
+              <li>Назви файл: <b>Двійкова вишиванка — Прізвище</b>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Квадратні клітинки</h3>
+        <ol>
+          <li>Клацни заголовок стовпця <b>B</b>, затисни <span class="mono">Shift</span> і клацни заголовок <b>M</b>.</li>
+          <li>Правою кнопкою на виділених заголовках → <span class="menu">Змінити розмір стовпців</span>.</li>
+          <li>Впиши <b>21</b> → <span class="menu">OK</span>. Тепер клітинки B–M квадратні.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Ім'я — по літері в рядок</h3>
+        <ol>
+          <li>У <b>A1</b> напиши <b>Ім'я</b>.</li>
+          <li>Починаючи з <b>A2</b>, впиши своє ім'я великими літерами — <b>одна літера в клітинку</b>, униз стовпцем.</li>
+        </ol>
+        <div class="tip">Довге ім'я? Досить перших 8 літер. Апостроф пропускай — це не літера.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Закодуй</h3>
+        <ol>
+          <li>Знайди свою першу літеру в <b>кодовій таблиці</b> вище.</li>
+          <li>Впиши її 6 цифр у клітинки <b>B–G</b> того ж рядка — <b>одна цифра в клітинку</b>.</li>
+          <li>Так само закодуй решту літер.</li>
+        </ol>
+        <div class="check-val">Перевір себе: у рядку літери А — п'ять нулів і одиниця в стовпці G.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Дзеркало формулами</h3>
+        <p>Друга половина візерунка — та сама, але навпаки. Її порахують формули.</p>
+        <ol>
+          <li>У рядок 2 впиши формули:
+            <div class="sheet-wrap"><table class="gs">
+              <tr><th>H</th><th>I</th><th>J</th><th>K</th><th>L</th><th>M</th></tr>
+              <tr><td class="f">=G2</td><td class="f">=F2</td><td class="f">=E2</td><td class="f">=D2</td><td class="f">=C2</td><td class="f">=B2</td></tr>
+            </table></div>
+          </li>
+          <li>Виділи <b>H2:M2</b> → <span class="mono">Ctrl</span> + <span class="mono">C</span>.</li>
+          <li>Виділи клітинки H–M у рядках решти літер → <span class="mono">Ctrl</span> + <span class="mono">V</span>.</li>
+        </ol>
+        <div class="tip">Формули самі підлаштуються під свій рядок: у рядку 3 вийде =G3, =F3…</div>
+        <div class="check-val">Перевір себе: рядок літери А тепер 000001 100000 — дві одиниці посередині.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">6</div>
+      <div>
+        <h3>Вишиваємо</h3>
+        <ol>
+          <li>Виділи всі клітинки з нулями та одиницями (B2 до M останнього рядка).</li>
+          <li><span class="menu">Формат → Умовне форматування</span>.</li>
+          <li><span class="menu">Форматувати клітинки, якщо…</span> → <span class="menu">Дорівнює</span> → впиши <b>1</b>.</li>
+          <li>У стилі форматування: колір заливки — <b>червоний</b>, колір тексту — теж <b>червоний</b> → <span class="menu">Готово</span>.</li>
+          <li><span class="menu">+ Додати інше правило</span> → <span class="menu">Дорівнює</span> → <b>0</b> → колір тексту <b>білий</b> → <span class="menu">Готово</span>.</li>
+        </ol>
+        <div class="tip">Ти кодуєш ім'я, а таблиця його <b>декодує</b> — перетворює коди на малюнок.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">7</div>
+      <div>
+        <h3>Скільки бітів у вишиванці?</h3>
+        <ol>
+          <li>У <b>A11</b> напиши <b>Бітів:</b>, а в <b>A12</b> — формулу <span class="mono">=COUNTA(A2:A9)*6</span> (літери × 6 бітів).</li>
+          <li>У <b>A13</b> напиши <b>Байтів:</b>, а в <b>A14</b> — формулу, яка ділить біти на 8.</li>
+        </ol>
+        <div class="check-val">Перевір себе: для слова ЗІРКА — 30 бітів, 3,75 байта.</div>
+      </div>
+    </div>
+
+  </section>
+</div>
+<footer><span class="page-name">Практична робота · «Двійкова вишиванка» · 7 клас</span></footer>
+<script src="../../assets/practice.js"></script>
+<script>
+const ABC = 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ';
+const code = ch => (ABC.indexOf(ch) + 1).toString(2).padStart(6, '0');
+
+document.getElementById('abc').innerHTML = [...ABC].map((c, i)=>
+  `<div><b>${c}</b><code>${code(c)}<small>№ ${i + 1}</small></code></div>`).join('');
+
+function sheet(word, raw){
+  const cols = 'ABCDEFGHIJKLM';
+  let h = `<table class="gs${raw ? ' raw' : ''}"><tr><th></th>${[...cols].map(c=>`<th>${c}</th>`).join('')}</tr>`;
+  h += `<tr><th>1</th><td class="a">Ім'я</td>${'<td></td>'.repeat(12)}</tr>`;
+  [...word].forEach((ch, r)=>{
+    const bits = code(ch), all = bits + [...bits].reverse().join('');
+    h += `<tr><th>${r + 2}</th><td class="a">${ch}</td>` +
+      [...all].map((b, k)=>`<td class="${b === '1' ? 'one' : 'zero'}${k >= 6 ? ' mir' : ''}">${b}</td>`).join('') + '</tr>';
+  });
+  return h + '</table>';
+}
+document.getElementById('sampleRaw').innerHTML = sheet('ЗІРКА', true);
+document.getElementById('sampleDone').innerHTML = sheet('ЗІРКА', false).replace(/ mir/g, '');
+</script>
+</body>
+</html>
