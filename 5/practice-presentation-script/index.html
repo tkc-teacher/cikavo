@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Рослинні символи України в Google Презентаціях</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#3B5BDB,#E03131); --accent:#3B5BDB; --accent-dark:#2C44A8; --accent-soft:#E7ECFF; --bg:#F5F7FF; --line:#DCE2F7; }
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:20px; line-height:1; display:inline-block; vertical-align:middle; white-space:nowrap; direction:ltr; font-feature-settings:'liga'; overflow:hidden; width:1em;}
+  .g{font-family:'Roboto',sans-serif; font-size:14px; color:#1F1F1F;}
+  kbd{display:inline-block; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13.5px; line-height:1; padding:4px 7px 3px; border-radius:6px; background:#fff; border:1.5px solid #C9D2F2; box-shadow:0 2px 0 #C9D2F2; white-space:nowrap;}
+  .hlt{outline:2.5px solid #FAB005; outline-offset:1px; border-radius:6px;}
+
+  /* Слайд: усе в cqw, тож текст масштабується разом зі слайдом */
+  .sl{aspect-ratio:16/9; background:#fff; border:1px solid #DADCE0; border-radius:6px; position:relative; overflow:hidden; font-family:'Roboto',sans-serif; container-type:inline-size;}
+  .sl::before{content:''; position:absolute; left:0; right:0; bottom:0; height:7%; background:linear-gradient(180deg,#3B5BDB 50%,#FCC419 50%);}
+  .sl > *{position:relative; z-index:1;}
+  .sl h4{font-weight:700; color:#2C44A8; margin:0;}
+  .sl.title{display:flex; flex-direction:column; justify-content:center; padding:0 8%;}
+  .sl.title h4{font-size:9.5cqw; line-height:1.08; margin-bottom:3cqw;}
+  .sl.title p{font-size:5.6cqw; margin:0; color:#5F6368;}
+  .sl.body{padding:5.5% 7%;}
+  .sl.body h4{font-size:8.5cqw; margin-bottom:4cqw;}
+  .sl.body .cols{display:grid; grid-template-columns:1.35fr 1fr; gap:5cqw; align-items:center;}
+  .sl.body li{font-size:4.8cqw; line-height:1.25; margin:0 0 2.4cqw; color:#3C4043;}
+  .sl.body ul{margin:0; padding-left:6cqw;}
+  .sl.body p.wall{font-size:3.1cqw; line-height:1.3; color:#3C4043; margin:0; text-align:justify;}
+  .sl .photo{aspect-ratio:4/3; border-radius:2cqw; background:#F1F5FF; display:flex; align-items:center; justify-content:center;}
+  .sl .photo svg{width:90%; height:90%;}
+  .sl.only{padding:6% 7%;}
+  .sl.only h4{font-size:8.5cqw;}
+  .sl.end{display:flex; align-items:center; justify-content:center;}
+  .sl.end h4{font-size:10cqw;}
+
+  .deck{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px;}
+  @media (max-width:640px){ .deck{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  .deck figure{margin:0;}
+  .deck figcaption{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13.5px; color:var(--accent-dark); margin-bottom:4px;}
+
+  /* Вибір символів */
+  .syms{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:10px 0;}
+  @media (max-width:600px){ .syms{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  .sym{position:relative; display:flex; flex-direction:column; justify-content:flex-start; text-align:left; font:inherit; color:inherit; background:#fff; border:2px solid var(--line); border-radius:var(--radius-m); padding:10px 12px; cursor:pointer; transition:border-color .15s, box-shadow .15s;}
+  .sym:hover{border-color:var(--accent);}
+  .sym.on{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);}
+  .sym.on::after{content:'✓'; position:absolute; right:8px; top:6px; width:24px; height:24px; border-radius:50%; background:var(--accent); color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:14px;}
+  .sym.no{animation:shk .3s;}
+  @keyframes shk{25%{transform:translateX(-4px);} 75%{transform:translateX(4px);}}
+  .sym svg{width:100%; height:78px; display:block;}
+  .sym b{font-family:'Baloo 2',sans-serif; font-size:17px; color:var(--accent-dark); display:block; margin:4px 0 2px;}
+  .sym ul{margin:0; padding-left:18px; font-size:13.5px; color:var(--ink-soft);}
+  .sym li{margin:0 0 2px;}
+  .scen{width:100%; border-collapse:collapse; font-size:14.5px; background:#FFFDF5; border:2px solid #EADFB8; border-radius:var(--radius-m);}
+  .scen td{padding:7px 10px; border-top:1px dashed #E3D6A6;}
+  .scen tr:first-child td{border-top:none;}
+  .scen td:first-child{white-space:nowrap; font-family:'Baloo 2',sans-serif; font-weight:700; color:#E03131; width:1%;}
+  .scen .empty{color:#ADB5BD; font-style:italic;}
+  .scen-head{font-family:'Baloo 2',sans-serif; font-weight:700; color:#7A5C12; margin:14px 0 6px;}
+
+  /* Кадри-ілюстрації: кадр → стрілка → кадр */
+  .flow{display:flex; align-items:flex-start; gap:8px; margin:10px 0 8px;}
+  .fl{flex:1 1 0; min-width:0;}
+  .fl-n{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13.5px; color:var(--accent-dark); margin-bottom:5px; line-height:1.2;}
+  .fl-n.bad{color:#C92A2A;} .fl-n.good{color:#2B8A3E;}
+  .fl-arr{align-self:center; color:#9AA6CF;}
+  .fl-arr .ms{font-size:24px;}
+  @media (max-width:640px){ .flow{flex-direction:column; align-items:stretch;} .fl-arr{text-align:center;} .fl-arr .ms{transform:rotate(90deg);} }
+
+  /* Меню й панелі Google */
+  .pop{background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.2); padding:6px 0; font-size:13px;}
+  .pop > div{display:flex; align-items:center; gap:12px; padding:7px 14px; white-space:nowrap;}
+  .pop .ms{color:#444746; font-size:18px;}
+  .pop .sub{margin-left:auto;}
+  .pop hr{border:0; border-top:1px solid #E1E3E1; margin:5px 0;}
+  .pop .on{background:#E3EAF8; box-shadow:inset 0 0 0 2.5px #FAB005;}
+  .tools{display:flex; align-items:center; gap:4px; background:#EDF2FA; border-radius:999px; padding:4px 10px; width:max-content; max-width:100%; overflow:hidden; white-space:nowrap; margin-bottom:8px;}
+  .tools .ms{color:#444746; font-size:19px; padding:3px; width:auto;}
+  .tools .sep{width:1px; height:20px; background:#C7C7C7; margin:0 4px; flex-shrink:0;}
+  .tools .font{font-size:13px; color:#444746; padding:2px 6px;}
+  .tools .fs{display:inline-block; min-width:30px; text-align:center; border:1px solid #747775; border-radius:4px; font-size:13px; padding:1px 4px;}
+  .side{background:#fff; border:1px solid #DADCE0; border-radius:8px; padding:10px; font-size:13px;}
+  .side-h{display:flex; align-items:center; justify-content:space-between; font-size:14px; margin-bottom:8px;}
+  .side-h .ms{font-size:18px; color:#5F6368;}
+  .search{display:flex; align-items:center; gap:6px; border:1px solid #DADCE0; border-radius:999px; padding:5px 10px; margin-bottom:8px;}
+  .search .ms{font-size:18px; color:#5F6368;}
+  .imgs{display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:8px;}
+  .imgs div{aspect-ratio:1; border-radius:4px; background:#F1F5FF; display:flex; align-items:center; justify-content:center; overflow:hidden; position:relative;}
+  .imgs svg{width:92%; height:92%;}
+  .imgs .on{box-shadow:inset 0 0 0 3px #1A73E8;}
+  .imgs .blur svg{filter:blur(2.5px);}
+  .imgs .stretch svg{transform:scale(1.5,.6);}
+  .imgs .wm::after{content:'© STOCK'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; transform:rotate(-30deg); font-weight:800; font-size:12px; color:rgba(255,255,255,.9); text-shadow:0 0 2px rgba(0,0,0,.6);}
+  .imgs .x::before{content:'✕'; position:absolute; right:2px; top:0; z-index:2; color:#E03131; font-weight:800; font-size:13px;}
+  .btn-blue{display:inline-block; background:#0B57D0; color:#fff; border-radius:999px; padding:5px 16px; font-weight:500; font-size:12.5px;}
+  .right{text-align:right;}
+  .themes{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .side.narrow{max-width:360px;}
+  .screen kbd{color:#1F1F1F;}
+  .themes .sl{border-radius:4px;}
+  .themes .on{box-shadow:0 0 0 3px #1A73E8;}
+  .th-dark{background:#212529;} .th-dark h4{color:#fff !important;} .th-dark::before{background:#FCC419;}
+  .th-loud{background:#E64980;} .th-loud h4{color:#FFD43B !important;} .th-loud::before{background:#7950F2;}
+  .th-plain::before{display:none;} .th-plain h4{color:#1F1F1F !important;}
+  .strip{background:#F9FBFD; border:1px solid #DADCE0; border-radius:8px; padding:10px; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px;}
+  @media (max-width:560px){ .strip{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  .thumb{display:grid; grid-template-columns:10px 1fr; gap:3px; align-items:start; font-size:11px; color:#5F6368;}
+  .thumb .sl{border-radius:3px;}
+  .screen{background:#111; border-radius:8px; padding:6% 7% 4%; display:flex; flex-direction:column; align-items:center; gap:10px;}
+  .screen .sl{width:100%; border:none;}
+  .screen .keys{display:flex; gap:6px; align-items:center; color:#ccc; font-size:12.5px; flex-wrap:wrap; justify-content:center;}
+  .gs-show{display:inline-flex; align-items:center; gap:6px; border:1px solid #747775; border-radius:999px; padding:6px 12px; font-weight:500; font-size:13px; white-space:nowrap; background:#fff;}
+  .gs-show .ms{font-size:18px;}
+  .rules{margin:8px 0 0; padding-left:20px;}
+  .rules li{margin-bottom:3px;}
+</style>
+</head>
+<body data-hud="5 клас · Практична · Рослинні символи України">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 5 клас · Комп'ютерні презентації</div>
+    <h1>🌻 Рослинні символи України</h1>
+    <p>Спершу склади сценарій, а потім за ним створи презентацію з п'яти слайдів.</p>
+    <div class="meta"><span>⏱ 35 хв</span><span><img src="../../assets/logos/slides.svg" alt="">Google Презентації</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="deck">
+      <figure><figcaption>Слайд 1</figcaption><div class="sl" data-sl="title"></div></figure>
+      <figure><figcaption>Слайд 2</figcaption><div class="sl" data-sl="kalyna"></div></figure>
+      <figure><figcaption>Слайд 3</figcaption><div class="sl" data-sl="sun"></div></figure>
+      <figure><figcaption>Слайд 4</figcaption><div class="sl" data-sl="willow"></div></figure>
+      <figure><figcaption>Слайд 5</figcaption><div class="sl" data-sl="end"></div></figure>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Склади сценарій</h3>
+        <p>Клацни <b>три символи</b>, про які розповіси. Сценарій нижче заповниться сам.</p>
+        <div class="syms" id="syms"></div>
+        <div class="scen-head">📝 Мій сценарій</div>
+        <table class="scen" id="scen"></table>
+        <div class="tip">Не закривай цю сторінку: сценарій і факти знадобляться далі.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Створи презентацію</h3>
+        <div class="variants">
+          <div class="variant">
+            <div class="v-title">🎓 Через Google Classroom</div>
+            <ol>
+              <li>Відкрий завдання → <span class="menu">Переглянути вказівки</span>.</li>
+              <li><span class="menu">Додати або створити → Презентації</span>.</li>
+            </ol>
+          </div>
+          <div class="variant">
+            <div class="v-title">📁 Через Google Диск</div>
+            <ol>
+              <li><span class="menu">+ Створити</span>.</li>
+              <li><span class="menu">Google Презентації</span>.</li>
+            </ol>
+          </div>
+        </div>
+        <p>Назви її: <b>Рослинні символи — Прізвище</b>.</p>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Обери одну тему для всіх слайдів</h3>
+        <ol>
+          <li><span class="menu">Слайд → Змінити тему</span>.</li>
+          <li>Клацни світлу тему, на якій темний текст добре видно.</li>
+        </ol>
+        <div class="flow g">
+          <div class="fl"><div class="fl-n">Панель «Теми»</div>
+            <div class="side narrow">
+              <div class="side-h">Теми<span class="ms">close</span></div>
+              <div class="themes">
+                <div class="sl th-plain" data-sl="mini"></div>
+                <div class="sl on" data-sl="mini"></div>
+                <div class="sl th-dark" data-sl="mini"></div>
+                <div class="sl th-loud" data-sl="mini"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tip">Темна тема теж годиться, але тоді текст має бути світлим. Яскраво-рожеве тло з жовтим текстом важко читати.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Спершу — заголовки за сценарієм</h3>
+        <ol>
+          <li>На слайді 1 напиши назву, а нижче — своє ім'я, прізвище й клас.</li>
+          <li>Додай ще 4 слайди: <kbd>Ctrl</kbd> + <kbd>M</kbd>.</li>
+          <li>Впиши в них <b>лише заголовки</b> зі сценарію.</li>
+        </ol>
+        <div class="strip g">
+          <div class="thumb">1<div class="sl" data-sl="title"></div></div>
+          <div class="thumb">2<div class="sl" data-sl="h-kalyna"></div></div>
+          <div class="thumb">3<div class="sl" data-sl="h-sun"></div></div>
+          <div class="thumb">4<div class="sl" data-sl="h-willow"></div></div>
+          <div class="thumb">5<div class="sl" data-sl="end"></div></div>
+        </div>
+        <div class="check-val">Перевір себе: у стрічці ліворуч 5 слайдів, у тому ж порядку, що й у сценарії.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Допиши ключові слова</h3>
+        <ol>
+          <li>На слайдах 2–4 напиши по 2–3 коротких пункти з картки символу. Новий пункт — <kbd>Enter</kbd>.</li>
+          <li>Виділи пункти й постав розмір шрифту <b>24</b> або більше.</li>
+        </ol>
+        <div class="tools g"><span class="ms">add</span><span class="ms">undo</span><span class="ms">redo</span><span class="sep"></span><span class="font">Roboto</span><span class="ms" style="font-size:16px;">arrow_drop_down</span><span class="sep"></span><span class="ms">remove</span><span class="fs hlt">24</span><span class="ms">add</span><span class="sep"></span><span class="ms">format_bold</span><span class="ms">format_italic</span></div>
+        <div class="flow">
+          <div class="fl"><div class="fl-n bad">✕ Суцільний текст</div><div class="sl" data-sl="wall"></div></div>
+          <div class="fl-arr"><span class="ms">arrow_forward</span></div>
+          <div class="fl"><div class="fl-n good">✓ Ключові слова</div><div class="sl" data-sl="kalynaText"></div></div>
+        </div>
+        <div class="tip">Решту розповіси сам — слайд лише підказує слухачам головне.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">6</div>
+      <div>
+        <h3>Додай ілюстрації</h3>
+        <ol>
+          <li><span class="menu">Вставити → Зображення → Пошук в Інтернеті</span>.</li>
+          <li>Напиши назву рослини й натисни <kbd>Enter</kbd>.</li>
+          <li>Обери чітке фото до теми й натисни <span class="menu">Вставити</span>.</li>
+          <li>Перетягни його праворуч. Розмір змінюй лише за <b>кутовий</b> квадратик.</li>
+        </ol>
+        <div class="flow g">
+          <div class="fl"><div class="fl-n">Вставити → Зображення</div>
+            <div class="pop">
+              <div><span class="ms">text_fields</span>Текстове поле</div>
+              <div class="on"><span class="ms">image</span>Зображення<span class="ms sub">arrow_right</span></div>
+              <div><span class="ms">category</span>Фігура<span class="ms sub">arrow_right</span></div>
+              <hr>
+              <div><span class="ms">upload</span>Завантажити з комп'ютера</div>
+              <div class="on"><span class="ms">search</span>Пошук в Інтернеті</div>
+              <div><span class="ms">add_to_drive</span>Диск</div>
+            </div>
+          </div>
+          <div class="fl-arr"><span class="ms">arrow_forward</span></div>
+          <div class="fl"><div class="fl-n">Обирай уважно</div>
+            <div class="side">
+              <div class="side-h">Пошук зображень<span class="ms">close</span></div>
+              <div class="search"><span class="ms">search</span>калина</div>
+              <div class="imgs">
+                <div class="blur x" data-pic="kalyna"></div>
+                <div class="on" data-pic="kalyna"></div>
+                <div class="wm x" data-pic="kalyna"></div>
+                <div class="x" data-pic="mak"></div>
+                <div class="stretch x" data-pic="kalyna"></div>
+                <div data-pic="kalyna2"></div>
+              </div>
+              <div class="right"><span class="btn-blue">Вставити</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tip">✕ — не годиться: розмита, з водяним знаком, не та рослина, розтягнута.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">7</div>
+      <div>
+        <h3>Перевір і покажи</h3>
+        <p>Перевір кожен слайд:</p>
+        <ul class="rules">
+          <li>не більше 3 пунктів, шрифт від 24;</li>
+          <li>текст добре видно на тлі;</li>
+          <li>фото чітке, до теми, не розтягнуте.</li>
+        </ul>
+        <p>Тоді клацни слайд 1 → <span class="menu">Слайд-шоу</span>. Гортай <kbd>→</kbd>, вийти — <kbd>Esc</kbd>.</p>
+        <div class="flow g">
+          <div class="fl" style="flex:.6;"><div class="fl-n">Угорі праворуч</div><div class="gs-show hlt"><span class="ms">slideshow</span>Слайд-шоу</div></div>
+          <div class="fl-arr"><span class="ms">arrow_forward</span></div>
+          <div class="fl"><div class="screen"><div class="sl" data-sl="sun"></div><div class="keys"><kbd>←</kbd><kbd>→</kbd> гортати · <kbd>Esc</kbd> вийти</div></div></div>
+        </div>
+        <div class="check-val">Готово, якщо 5 слайдів ідуть за сценарієм і кожен проходить перевірку.</div>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Рослинні символи України» · 5 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script>
+/* Малюнки рослин */
+const PIC = {
+  kalyna:`<svg viewBox="0 0 100 80"><path d="M50 4 Q52 20 48 34" stroke="#5C940D" stroke-width="2.5" fill="none"/><path d="M50 14 Q30 4 16 16 Q20 32 40 26 Q46 22 50 14Z" fill="#40C057"/><path d="M50 12 Q72 0 86 14 Q80 30 60 24 Q54 20 50 12Z" fill="#2F9E44"/><path d="M48 34 L34 46 M48 34 L48 52 M48 34 L62 46" stroke="#5C940D" stroke-width="2"/>${[[30,50],[38,46],[46,52],[54,48],[62,50],[34,58],[42,60],[50,62],[58,58],[66,56],[38,68],[46,70],[54,68],[62,66],[46,77]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#E03131"/><circle cx="${x - 1.6}" cy="${y - 1.6}" r="1.4" fill="#FFC9C9"/>`).join('')}</svg>`,
+  kalyna2:`<svg viewBox="0 0 100 80"><rect width="100" height="80" fill="#E7F5FF"/><path d="M10 10 Q50 30 90 18" stroke="#8C5A3C" stroke-width="3" fill="none"/>${[[40,32],[46,38],[52,32],[44,46],[50,44],[56,40],[48,52],[54,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#C92A2A"/>`).join('')}<path d="M48 24 L50 30" stroke="#8C5A3C" stroke-width="2"/><ellipse cx="70" cy="28" rx="10" ry="5" fill="#2F9E44" transform="rotate(20 70 28)"/></svg>`,
+  sun:`<svg viewBox="0 0 100 80"><path d="M50 44 V80" stroke="#2F9E44" stroke-width="4"/><path d="M50 64 Q34 56 26 66 Q38 72 50 66Z" fill="#40C057"/><path d="M50 58 Q66 50 74 60 Q62 66 50 60Z" fill="#2F9E44"/>${Array.from({length:14},(_, i)=>`<ellipse cx="50" cy="12" rx="5" ry="11" fill="${i % 2 ? '#FAB005' : '#FCC419'}" transform="rotate(${i * 360 / 14} 50 30)"/>`).join('')}<circle cx="50" cy="30" r="12" fill="#7F4F24"/><circle cx="50" cy="30" r="8" fill="#5C3A1E"/></svg>`,
+  willow:`<svg viewBox="0 0 100 80"><rect x="0" y="66" width="100" height="14" fill="#A5D8FF"/><path d="M8 72 H30 M60 74 H90" stroke="#74C0FC" stroke-width="2"/><path d="M46 70 Q48 50 44 34 L52 34 Q50 52 54 70Z" fill="#8C5A3C"/><ellipse cx="48" cy="26" rx="30" ry="18" fill="#69DB7C"/>${[20,26,32,38,44,50,56,62,68,74].map((x, i)=>`<path d="M${x} ${22 + (i % 3) * 2} Q${x - 3} ${44 + (i % 2) * 6} ${x - 1} ${58 + (i % 3) * 4}" stroke="#2F9E44" stroke-width="2.4" fill="none" stroke-linecap="round"/>`).join('')}</svg>`,
+  barvinok:`<svg viewBox="0 0 100 80"><path d="M10 70 Q50 58 90 72" stroke="#2B8A3E" stroke-width="3" fill="none"/><ellipse cx="26" cy="62" rx="10" ry="5" fill="#2B8A3E" transform="rotate(-20 26 62)"/><ellipse cx="74" cy="64" rx="10" ry="5" fill="#2B8A3E" transform="rotate(20 74 64)"/>${Array.from({length:5},(_, i)=>`<path d="M50 34 Q40 16 50 10 Q62 14 54 32Z" fill="#5C7CFA" transform="rotate(${i * 72} 50 34)"/>`).join('')}<circle cx="50" cy="34" r="5" fill="#fff"/><circle cx="50" cy="34" r="2" fill="#4C6EF5"/></svg>`,
+  mak:`<svg viewBox="0 0 100 80"><path d="M50 40 Q52 60 48 80" stroke="#5C940D" stroke-width="3" fill="none"/><circle cx="38" cy="30" r="16" fill="#E03131"/><circle cx="62" cy="30" r="16" fill="#E03131"/><circle cx="50" cy="20" r="16" fill="#F03E3E"/><circle cx="50" cy="38" r="15" fill="#C92A2A"/><circle cx="50" cy="30" r="7" fill="#212529"/><g fill="#212529"><circle cx="40" cy="28" r="1.6"/><circle cx="60" cy="28" r="1.6"/><circle cx="44" cy="38" r="1.6"/><circle cx="56" cy="38" r="1.6"/><circle cx="50" cy="20" r="1.6"/></g></svg>`,
+  dub:`<svg viewBox="0 0 100 80"><path d="M40 72 Q42 40 38 10" stroke="#5C940D" stroke-width="2.5" fill="none"/>${[[38,18,10],[30,28,9],[47,28,9],[30,42,10],[48,42,10],[33,56,9],[46,56,9],[40,64,7],[39,30,10],[40,46,10]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#5C940D"/>`).join('')}<path d="M40 14 Q40 40 40 70" stroke="#82C91E" stroke-width="1.5"/><ellipse cx="72" cy="58" rx="9" ry="12" fill="#C68B3F"/><path d="M62 50 Q72 40 82 50 Q72 54 62 50Z" fill="#7F4F24"/><path d="M72 44 V38" stroke="#7F4F24" stroke-width="2.5"/></svg>`
+};
+
+const SYMS = [
+  {k:'kalyna', n:'Калина', f:['Символ краси й рідного дому', 'Червоні ягоди тримаються до зими', 'Пісня «Ой у лузі червона калина»']},
+  {k:'willow', n:'Верба', f:['Росте біля води', 'Гілочки святять на Вербну неділю', '«Без верби й калини нема України»']},
+  {k:'sun', n:'Соняшник', f:['Квітка, схожа на сонце', 'Молоді квітки повертаються за сонцем', 'З насіння роблять олію']},
+  {k:'barvinok', n:'Барвінок', f:['Вічнозелений — символ життя', 'Сині квіти навесні', 'Його вплітали у вінки']},
+  {k:'mak', n:'Мак', f:['Символ пам\'яті загиблих захисників', 'Яскраво-червоні пелюстки', 'З насіння печуть маківники']},
+  {k:'dub', n:'Дуб', f:['Символ сили й довголіття', 'Живе сотні років', 'Плоди — жолуді']}
+];
+
+/* Слайди-ілюстрації */
+const ul = a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const KEY = {kalyna:['Символ рідного дому', 'Ягоди — до зими', '«Червона калина»'], sun:['Квітка-сонце', 'Повертається за сонцем', 'Насіння — на олію'], willow:['Росте біля води', 'Вербна неділя', '«Без верби й калини…»']};
+const body = (t, k)=>['body', `<h4>${t}</h4><div class="cols">${ul(KEY[k])}<div class="photo">${PIC[k]}</div></div>`];
+const SLIDES = {
+  title:  ['title', '<h4>Рослинні символи України</h4><p>Олена Коваль, 5-А клас</p>'],
+  mini:   ['title', '<h4>Заголовок</h4><p>Підзаголовок</p>'],
+  kalyna: body('Калина', 'kalyna'),
+  sun:    body('Соняшник', 'sun'),
+  willow: body('Верба', 'willow'),
+  'h-kalyna':['only', '<h4>Калина</h4>'], 'h-sun':['only', '<h4>Соняшник</h4>'], 'h-willow':['only', '<h4>Верба</h4>'],
+  wall:   ['body', '<h4>Калина</h4><p class="wall">Калина — це кущ, який здавна росте біля українських осель, тому її вважають символом рідного дому, краси й дівочої вроди. Навесні вона вкривається білими квітами, а восени — червоними ягодами, які тримаються на гілках до самої зими. Про калину складено багато пісень, наприклад «Ой у лузі червона калина».</p>'],
+  kalynaText:['body', `<h4>Калина</h4>${ul(KEY.kalyna)}`],
+  end:    ['end', '<h4>Дякую за увагу!</h4>']
+};
+document.querySelectorAll('[data-sl]').forEach(el=>{
+  const [kind, html] = SLIDES[el.dataset.sl];
+  el.classList.add(kind); el.innerHTML = html;
+});
+document.querySelectorAll('[data-pic]').forEach(el=>{ el.innerHTML = PIC[el.dataset.pic]; });
+
+/* Крок 1: вибір символів і сценарій */
+(function(){
+  const box = document.getElementById('syms'), scen = document.getElementById('scen');
+  const picked = [];
+  SYMS.forEach(s=>{
+    const b = document.createElement('button');
+    b.className = 'sym';
+    b.innerHTML = `${PIC[s.k]}<b>${s.n}</b>${ul(s.f)}`;
+    b.onclick = ()=>{
+      const i = picked.indexOf(s);
+      if(i >= 0){ picked.splice(i, 1); b.classList.remove('on'); }
+      else if(picked.length < 3){ picked.push(s); b.classList.add('on'); }
+      else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
+      draw();
+    };
+    box.appendChild(b);
+  });
+  function draw(){
+    const rows = [['Слайд 1', 'Рослинні символи України · ім\'я, прізвище, клас']];
+    for(let i = 0; i < 3; i++){
+      const s = picked[i];
+      rows.push([`Слайд ${i + 2}`, s ? `<b>${s.n}</b> · 2–3 ключові слова й фото` : '<span class="empty">обери символ</span>']);
+    }
+    rows.push(['Слайд 5', 'Дякую за увагу!']);
+    scen.innerHTML = rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+  }
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Розроблення сценарію презентації та добір ілюстрацій. Створення презентації. Правила оформлення презентації — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  :root{
+    --accent:#3B5BDB; --accent-dark:#2C44A8; --accent-soft:#E7ECFF;
+    --label:#E03131;
+    --bg:#F5F7FF; --line:#DCE2F7;
+    --hud-bar:linear-gradient(90deg,#3B5BDB,#E03131);
+  }
+  .block ul{padding-left:22px;}
+  #recapPool{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px;}
+  @media (max-width:720px){ #recapPool{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:440px){ #recapPool{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  #recapPool .match-chip{margin:0; display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.2; min-height:44px;}
+  .block li{margin-bottom:5px;}
+
+  /* Крок 1: три етапи */
+  .stages{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:14px 0 4px; counter-reset:st;}
+  @media (max-width:620px){ .stages{grid-template-columns:1fr;} }
+  .stage{background:var(--surface); border:2px solid var(--line); border-radius:var(--radius-m); padding:12px 14px; position:relative;}
+  .stage svg{width:100%; height:86px; display:block; margin-bottom:6px;}
+  .stage b{font-family:'Baloo 2',sans-serif; font-size:17px; color:var(--accent-dark); display:block;}
+  .stage b::before{counter-increment:st; content:counter(st) '. '; color:var(--label);}
+  .stage span{font-size:14px; color:var(--ink-soft);}
+
+  /* Крок 2: сценарій і розкадровка */
+  .script{background:#FFFDF5; border:2px solid #EADFB8; border-radius:var(--radius-m); padding:14px 16px 10px; margin:14px 0; box-shadow:3px 3px 0 #F3EBCD;}
+  .script h3{font-family:'Baloo 2',sans-serif; margin:0 0 8px; font-size:17px; color:#7A5C12;}
+  .script table{width:100%; border-collapse:collapse; font-size:14.5px;}
+  .script td{padding:6px 8px; border-top:1px dashed #E3D6A6; vertical-align:top;}
+  .script td:first-child{white-space:nowrap; font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--label); width:1%;}
+  .sort-buckets.slides .bucket{border:2px solid #C9D2F2; background:#fff; border-radius:12px; min-height:130px; position:relative;}
+  .sort-buckets.slides .bucket::after{content:''; position:absolute; left:0; right:0; bottom:0; height:6px; border-radius:0 0 10px 10px; background:linear-gradient(90deg,#3B5BDB,#E03131); opacity:.5;}
+  .sort-buckets.slides .bucket:hover{border-color:var(--accent);}
+  .sort-chip{display:inline-flex; align-items:center; gap:8px;}
+  .chip-ico{width:46px; height:36px; flex-shrink:0;}
+
+  /* Крок 3: добір ілюстрацій */
+  .pick-head{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--accent-dark); font-size:17px; margin-bottom:10px;}
+  .pick-head small{font-size:14px; color:var(--ink-soft);}
+  .pick-wrap{display:grid; grid-template-columns:1.1fr 1fr; gap:16px; align-items:center;}
+  @media (max-width:640px){ .pick-wrap{grid-template-columns:1fr;} }
+  .slide{aspect-ratio:16/9; background:#fff; border:1px solid #CBD3EE; border-radius:10px; position:relative; overflow:hidden; container-type:inline-size; font-family:'Nunito Sans',sans-serif; box-shadow:0 2px 6px rgba(44,68,168,.12);}
+  .pk-slide{display:grid; grid-template-columns:1fr 1.15fr; align-items:center; gap:4cqw; padding:5cqw 6cqw;}
+  .pk-slide h4{font-family:'Baloo 2',sans-serif; font-size:10cqw; margin:0; color:#2C44A8; line-height:1.1;}
+  .pk-slide p{font-size:4.8cqw; margin:2cqw 0 0; color:#495057; line-height:1.3;}
+  .pk-hole{aspect-ratio:4/3; border:.6cqw dashed #ADB9E3; border-radius:2cqw; display:flex; align-items:center; justify-content:center; color:#ADB9E3; font-size:9cqw; overflow:hidden; background:#F8F9FF;}
+  .pk-hole.filled{border-style:solid; border-color:#2F9E44; background:#fff; animation:pop .35s ease;}
+  @keyframes pop{from{transform:scale(.8);} to{transform:scale(1);}}
+  .pk-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .pk-opt{aspect-ratio:4/3; border:2px solid var(--line); border-radius:var(--radius-s); background:#fff; cursor:pointer; padding:0; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center; transition:border-color .15s, transform .15s;}
+  .pk-opt:hover{border-color:var(--accent); transform:translateY(-2px);}
+  .pk-opt.wrong-flash{border-color:var(--coral); animation:shakeX .35s ease;}
+  .pk-opt.used{opacity:.35; cursor:default; transform:none;}
+  .pic-in{width:100%; height:100%; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;}
+  .pic-in svg{width:86%; height:86%;}
+  .pic-in.blur svg{filter:blur(3.5px);}
+  .pic-in.stretch svg{transform:scale(1.55,.62);}
+  .pic-in .wm{position:absolute; inset:0; display:flex; flex-direction:column; justify-content:space-around; align-items:center; transform:rotate(-24deg) scale(1.3); font-family:'Montserrat',sans-serif; font-weight:800; font-size:13px; letter-spacing:1px; color:rgba(255,255,255,.85); text-shadow:0 0 2px rgba(0,0,0,.55); pointer-events:none;}
+  .pk-hole .pic-in .wm{display:none;}
+  .pk-msg{min-height:44px; margin:12px 0 0; font-size:14.5px; color:var(--ink-soft); text-align:center;}
+  .pk-msg.bad{color:#B8412A;}
+  .pk-msg.good{color:#256B36; font-weight:700;}
+
+  /* Крок 4: правила */
+  .rules{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0;}
+  @media (max-width:600px){ .rules{grid-template-columns:1fr;} }
+  .rule{display:flex; gap:12px; align-items:center; background:var(--surface); border:2px solid var(--line); border-radius:var(--radius-m); padding:10px 12px; font-size:14.5px;}
+  .rule svg{width:52px; height:40px; flex-shrink:0;}
+  .rule b{color:var(--accent-dark);}
+
+  /* Крок 4: знайди помилки на слайді */
+  .doc-slide{max-width:640px; margin:0 auto; user-select:none; -webkit-user-select:none;}
+  .z{position:absolute; cursor:pointer; border-radius:1.2cqw; transition:box-shadow .15s;}
+  .z:hover{box-shadow:0 0 0 .5cqw rgba(59,91,219,.35);}
+  .z.found{box-shadow:0 0 0 .6cqw #E03131; cursor:default;}
+  .z.ok-flash{box-shadow:0 0 0 .6cqw #2F9E44;}
+  .z .tag{position:absolute; left:50%; top:-1.2cqw; transform:translate(-50%,-50%); background:#E03131; color:#fff; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:2.3cqw; line-height:1; padding:.8cqw 1.6cqw .6cqw; border-radius:99px; white-space:nowrap; z-index:2;}
+  .z.miss{animation:shakeX .35s ease;}
+  .bad-title{left:4%; top:3%; font-size:7cqw; line-height:1.1; padding:0 1.5cqw; font-weight:800;}
+  .bad-title span:nth-child(1){font-family:'Pacifico',cursive; color:#F03E3E;}
+  .bad-title span:nth-child(2){font-family:'Marck Script',cursive; color:#7950F2;}
+  .bad-title span:nth-child(3){font-family:'Lobster',cursive; color:#12B886;}
+  .bad-sub{left:4%; top:21%; font-size:3.4cqw; color:#FFE066; font-weight:700; padding:.5cqw 1.5cqw;}
+  .bad-text{left:4%; top:31%; width:54%; font-size:1.75cqw; line-height:1.35; color:#495057; padding:1cqw 1.5cqw; text-align:justify;}
+  .bad-pic{left:61%; top:12%; width:36%; height:46%; display:flex; align-items:center; justify-content:center; overflow:hidden;}
+  .bad-pic svg{width:80%; transform:scale(1.7,.6);}
+  .bad-off{left:66%; top:61%; width:20%; height:28%; display:flex; align-items:center; justify-content:center;}
+  .bad-off svg{height:100%;}
+  .d-foot{left:4%; bottom:3%; font-size:2.2cqw; color:#868E96; padding:.4cqw 1.2cqw;}
+  .d-num{right:3%; bottom:3%; font-size:2.4cqw; color:#868E96; padding:.4cqw 1.4cqw; font-weight:700;}
+  .good-slide{position:absolute; inset:0; display:grid; grid-template-columns:1.2fr 1fr; align-items:center; gap:3cqw; padding:5cqw 6cqw 8cqw; opacity:0; pointer-events:none; transition:opacity .6s;}
+  .good-slide h4{font-family:'Baloo 2',sans-serif; font-size:8cqw; color:#2C44A8; margin:0 0 2cqw; line-height:1;}
+  .good-slide ul{margin:0; padding-left:4.5cqw !important; font-size:3.6cqw; color:#212529; line-height:1.35;}
+  .good-slide li{margin-bottom:1.4cqw !important;}
+  .good-slide svg{width:100%;}
+  .doc-slide.fixed .good-slide{opacity:1;}
+  .doc-slide.fixed .z:not(.d-foot):not(.d-num){opacity:0; pointer-events:none; transition:opacity .4s;}
+  .doc-slide.fixed .z{box-shadow:none;}
+  .doc-slide.fixed .tag{display:none;}
+  .fix-bar{display:flex; justify-content:center; align-items:center; gap:10px; margin-top:12px; min-height:36px; flex-wrap:wrap; font-weight:700; color:var(--ink-soft);}
+  .fix-btn{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; border:2px solid var(--accent); background:#fff; color:var(--accent-dark); border-radius:999px; padding:4px 16px 3px; cursor:pointer;}
+  .fix-btn.on{background:var(--accent); color:#fff;}
+</style>
+</head>
+<body data-lesson="lesson5-presentation-script" data-hud="5 клас · Сценарій презентації">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Комп'ютерні презентації</div>
+      <h1>Спершу план, а потім слайди</h1>
+      <p>Складемо сценарій, доберемо ілюстрації й оформимо слайди так, щоб їх було легко читати.</p>
+      <button class="btn-primary" onclick="document.getElementById('recap').scrollIntoView()">Почати</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none">
+      <circle cx="70" cy="70" r="58" fill="#E7ECFF"/>
+      <rect x="30" y="26" width="64" height="88" rx="7" fill="#FFFDF5" stroke="#2C44A8" stroke-width="4"/>
+      <rect x="48" y="18" width="28" height="14" rx="4" fill="#3B5BDB"/>
+      <circle cx="42" cy="50" r="5" fill="#E03131"/><rect x="52" y="47" width="32" height="6" rx="3" fill="#ADB9E3"/>
+      <circle cx="42" cy="68" r="5" fill="#E03131"/><rect x="52" y="65" width="26" height="6" rx="3" fill="#ADB9E3"/>
+      <circle cx="42" cy="86" r="5" fill="#E03131"/><rect x="52" y="83" width="30" height="6" rx="3" fill="#ADB9E3"/>
+      <path d="M90 118 L106 98" stroke="#8C5A3C" stroke-width="4" stroke-linecap="round"/>
+      <g transform="translate(78 64) scale(.56)">
+        <path d="M30 46 L6 34 L10 50Z" fill="#343A40"/>
+        <ellipse cx="50" cy="46" rx="25" ry="19" fill="#868E96"/>
+        <path d="M32 48 Q48 72 72 46 Q60 38 40 42Z" fill="#F03E3E"/>
+        <circle cx="68" cy="30" r="14" fill="#F03E3E"/>
+        <path d="M54 28 A14 14 0 0 1 82 26 Q70 20 54 28Z" fill="#212529"/>
+        <path d="M55 30 Q62 14 82 28 L82 24 Q70 10 54 26Z" fill="#212529"/>
+        <circle cx="72" cy="29" r="2.6" fill="#fff"/><circle cx="72.5" cy="29" r="1.5" fill="#111"/>
+        <path d="M81 31 L89 34 L81 37Z" fill="#212529"/>
+        <path d="M36 42 Q50 36 60 46 Q48 54 36 42Z" fill="#343A40"/>
+        <path d="M40 46 Q48 44 56 48" stroke="#fff" stroke-width="2.4"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" id="recap">
+    <div class="step-label recap">Повторення · Комп'ютерні презентації</div>
+    <h2>Що ти вже знаєш</h2>
+    <p class="soft">Обери термін, а потім клацни пояснення, яке йому відповідає.</p>
+    <div class="exercise">
+      <div class="match-pool" id="recapPool"></div>
+      <div id="recapList"></div>
+      <div class="progress-line" id="recapProgress"></div>
+    </div>
+  </section>
+
+  <section class="block" id="step1">
+    <div class="step-label">Крок 1 · Три етапи</div>
+    <h2>Як народжується презентація</h2>
+    <p>Презентацію створюють у три етапи — і слайди з'являються лише на другому.</p>
+    <div class="stages">
+      <div class="stage">
+        <svg viewBox="0 0 120 80"><rect x="34" y="8" width="52" height="66" rx="5" fill="#FFFDF5" stroke="#2C44A8" stroke-width="3"/><rect x="48" y="3" width="24" height="10" rx="3" fill="#3B5BDB"/><circle cx="44" cy="26" r="3.5" fill="#E03131"/><rect x="51" y="23" width="26" height="5" rx="2.5" fill="#ADB9E3"/><circle cx="44" cy="40" r="3.5" fill="#E03131"/><rect x="51" y="37" width="20" height="5" rx="2.5" fill="#ADB9E3"/><circle cx="44" cy="54" r="3.5" fill="#E03131"/><rect x="51" y="51" width="24" height="5" rx="2.5" fill="#ADB9E3"/><path d="M92 62 L104 24 L110 26 L98 64Z" fill="#FAB005" stroke="#8C5A3C" stroke-width="2"/></svg>
+        <b>Планування</b><span>тема й мета, сценарій, добір фактів і картинок</span>
+      </div>
+      <div class="stage">
+        <svg viewBox="0 0 120 80"><rect x="14" y="12" width="92" height="56" rx="5" fill="#fff" stroke="#3B5BDB" stroke-width="3"/><rect x="22" y="20" width="44" height="7" rx="3.5" fill="#2C44A8"/><rect x="22" y="33" width="34" height="5" rx="2.5" fill="#ADB9E3"/><rect x="22" y="43" width="28" height="5" rx="2.5" fill="#ADB9E3"/><rect x="70" y="32" width="28" height="28" rx="4" fill="#FFE3E3"/><circle cx="84" cy="44" r="7" fill="#F03E3E"/><path d="M8 72 H112" stroke="#C9D2F2" stroke-width="3" stroke-linecap="round"/></svg>
+        <b>Створення</b><span>оформлення, слайди, текст і зображення</span>
+      </div>
+      <div class="stage">
+        <svg viewBox="0 0 120 80"><rect x="40" y="6" width="74" height="46" rx="3" fill="#fff" stroke="#3B5BDB" stroke-width="3"/><rect x="48" y="14" width="36" height="6" rx="3" fill="#2C44A8"/><rect x="48" y="26" width="26" height="4" rx="2" fill="#ADB9E3"/><rect x="86" y="24" width="20" height="20" rx="3" fill="#FFE3E3"/><circle cx="20" cy="34" r="9" fill="#FAB005"/><path d="M8 76 Q8 50 20 48 Q32 50 32 76Z" fill="#E03131"/><path d="M28 56 L44 40" stroke="#E03131" stroke-width="5" stroke-linecap="round"/><circle cx="64" cy="70" r="6" fill="#ADB9E3"/><circle cx="82" cy="70" r="6" fill="#ADB9E3"/><circle cx="100" cy="70" r="6" fill="#ADB9E3"/></svg>
+        <b>Демонстрація</b><span>репетиція і показ перед слухачами</span>
+      </div>
+    </div>
+    <h3 style="margin-top:18px;">Який це етап?</h3>
+    <div id="stageList"></div>
+  </section>
+
+  <section class="block" id="step2">
+    <div class="step-label">Крок 2 · Сценарій</div>
+    <h2>Сценарій — план презентації</h2>
+    <p><b>Сценарій презентації</b> — план, у якому записано, скільки буде слайдів, що буде на кожному і в якому порядку.</p>
+    <p class="soft">Розклади матеріали Даринки по слайдах за її сценарієм.</p>
+    <div class="script">
+      <h3>📝 Сценарій «Птахи біля годівнички»</h3>
+      <table>
+        <tr><td>Слайд 1</td><td>назва презентації та хто її підготував</td></tr>
+        <tr><td>Слайд 2</td><td>пташка з чорною «краваткою»: фото і як вона співає</td></tr>
+        <tr><td>Слайд 3</td><td>червоногрудий птах: фото і коли він до нас прилітає</td></tr>
+        <tr><td>Слайд 4</td><td>як допомогти птахам: фото годівнички і що туди насипати</td></tr>
+      </table>
+    </div>
+    <div class="exercise">
+      <div class="sort-buckets slides">
+        <div class="bucket" id="sl1"><div class="bucket-title">Слайд 1</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="sl2"><div class="bucket-title">Слайд 2</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="sl3"><div class="bucket-title">Слайд 3</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="sl4"><div class="bucket-title">Слайд 4</div><div class="bucket-items"></div></div>
+      </div>
+      <div class="sort-pool" id="scriptPool"></div>
+      <div class="progress-line" id="scriptProgress"></div>
+    </div>
+  </section>
+
+  <section class="block" id="step3">
+    <div class="step-label">Крок 3 · Ілюстрації</div>
+    <h2>Добираємо ілюстрації</h2>
+    <p>Добра ілюстрація:</p>
+    <ul>
+      <li>відповідає темі слайда;</li>
+      <li>чітка — не розмита й не розтягнута;</li>
+      <li>дозволена до використання — фото з водяним знаком фотобанку брати не можна.</li>
+    </ul>
+    <div class="exercise" id="pick">
+      <div class="pick-head"><span>Обери ілюстрацію для слайда</span><small id="pkCount"></small></div>
+      <div class="pick-wrap">
+        <div class="slide pk-slide" id="pkSlide"></div>
+        <div class="pk-opts" id="pkOpts"></div>
+      </div>
+      <p class="pk-msg" id="pkMsg"></p>
+    </div>
+  </section>
+
+  <section class="block" id="step4">
+    <div class="step-label">Крок 4 · Правила оформлення</div>
+    <h2>Слайд, який легко читати</h2>
+    <div class="rules">
+      <div class="rule"><svg viewBox="0 0 52 40"><rect x="2" y="2" width="48" height="36" rx="4" fill="#fff" stroke="#3B5BDB" stroke-width="2.5"/><rect x="8" y="9" width="28" height="6" rx="3" fill="#2C44A8"/><rect x="8" y="21" width="20" height="4" rx="2" fill="#ADB9E3"/><rect x="8" y="29" width="16" height="4" rx="2" fill="#ADB9E3"/></svg><span><b>Мало тексту:</b> одна думка на слайді, ключові слова замість речень.</span></div>
+      <div class="rule"><svg viewBox="0 0 52 40"><text x="4" y="34" font-family="Baloo 2, sans-serif" font-weight="800" font-size="34" fill="#2C44A8">А</text><text x="30" y="34" font-family="Baloo 2, sans-serif" font-weight="800" font-size="18" fill="#ADB9E3">а</text></svg><span><b>Великий шрифт</b> — видно й із задньої парти.</span></div>
+      <div class="rule"><svg viewBox="0 0 52 40"><text x="1" y="28" font-family="Nunito Sans, sans-serif" font-weight="800" font-size="17" fill="#2C44A8">Аа</text><text x="27" y="28" font-family="Baloo 2, sans-serif" font-weight="700" font-size="17" fill="#E03131">Аа</text></svg><span><b>1–2 шрифти</b>, прості, без завитків.</span></div>
+      <div class="rule"><svg viewBox="0 0 52 40"><rect x="2" y="2" width="23" height="36" rx="4" fill="#fff" stroke="#DCE2F7" stroke-width="2"/><text x="13.5" y="26" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="14" fill="#1B1B3A">Аа</text><rect x="27" y="2" width="23" height="36" rx="4" fill="#2C44A8"/><text x="38.5" y="26" text-anchor="middle" font-family="Baloo 2, sans-serif" font-weight="800" font-size="14" fill="#fff">Аа</text></svg><span><b>Контраст:</b> темний текст на світлому тлі чи навпаки.</span></div>
+      <div class="rule"><svg viewBox="0 0 52 40"><circle cx="12" cy="20" r="9" fill="#3B5BDB"/><circle cx="26" cy="20" r="9" fill="#E03131"/><circle cx="40" cy="20" r="9" fill="#FAB005"/></svg><span><b>Небагато кольорів</b>, однаковий стиль усіх слайдів.</span></div>
+      <div class="rule"><svg viewBox="0 0 52 40"><rect x="2" y="2" width="48" height="36" rx="4" fill="#fff" stroke="#3B5BDB" stroke-width="2.5"/><rect x="8" y="8" width="36" height="24" rx="3" fill="#E7ECFF"/><circle cx="18" cy="17" r="4" fill="#FAB005"/><path d="M8 32 L22 20 L30 27 L36 22 L44 32Z" fill="#2F9E44"/></svg><span><b>Ілюстрації</b> до теми, не розтягнуті.</span></div>
+    </div>
+    <p class="soft">Знайди на слайді <b>5 помилок</b> оформлення і клацни їх.</p>
+    <div class="exercise">
+      <div class="slide doc-slide" id="docSlide">
+        <div class="z bad-title" data-err="Забагато шрифтів"><span>Сні</span><span>гу</span><span>р!!!</span></div>
+        <div class="z bad-sub" data-err="Немає контрасту">Червоногрудий гість наших садів</div>
+        <div class="z bad-text" data-err="Забагато дрібного тексту">Снігур — невеликий птах із родини в'юркових. У самця яскраві червоні груди, чорна шапочка й сіра спинка, а в самки груди сіро-коричневі. Снігурі живуть у хвойних і мішаних лісах на півночі, а до нас прилітають узимку, коли випадає сніг, — звідси й назва. Вони живляться насінням дерев і бур'янів, бруньками та ягодами, особливо люблять горобину. Снігурі тримаються невеликими зграйками, рухаються повільно й спокійно, тож їх легко роздивитися на гілках. Співають тихо, ніби посвистують. Навесні вони відлітають назад у ліси, де будують гнізда й виводять пташенят.</div>
+        <div class="z bad-pic" data-err="Розтягнута картинка"></div>
+        <div class="z bad-off" data-err="Картинка не до теми">
+          <svg viewBox="0 0 60 90"><path d="M14 38 L30 88 L46 38Z" fill="#E8A35C" stroke="#A0622D" stroke-width="2"/><path d="M18 50 L40 50 M22 62 L37 62 M25 74 L34 74" stroke="#A0622D" stroke-width="2"/><circle cx="30" cy="26" r="16" fill="#FFA8C5"/><circle cx="18" cy="34" r="10" fill="#FFF3BF"/><circle cx="42" cy="34" r="10" fill="#B2F2BB"/><circle cx="30" cy="9" r="5" fill="#E03131"/></svg>
+        </div>
+        <div class="z d-foot" data-ok>Птахи біля годівнички</div>
+        <div class="z d-num" data-ok>3</div>
+        <div class="good-slide">
+          <div>
+            <h4>Снігур</h4>
+            <ul><li>Червоні груди, чорна шапочка</li><li>Прилітає, коли випаде сніг</li><li>Любить ягоди горобини</li></ul>
+          </div>
+          <div id="goodPic"></div>
+        </div>
+      </div>
+      <div class="fix-bar" id="fixBar"></div>
+    </div>
+    <div class="trivia"><b>Правило 10-20-30</b> Гая Кавасакі: не більше 10 слайдів, не довше 20 хвилин, шрифт не менше 30 пт.</div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Розроблення сценарію презентації та добір ілюстрацій. Створення презентації. Правила оформлення презентації» · 5 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script>
+/* ---------- Малюнки ---------- */
+const BIRD = {
+  tit:    {back:'#8DA83A', belly:'#FCC419', head:'#212529', cheek:'#fff',    wing:'#5C7CFA'},
+  bull:   {back:'#868E96', belly:'#F03E3E', head:'#F03E3E', cheek:'#F03E3E', wing:'#343A40', cap:true},
+  sparrow:{back:'#A0522D', belly:'#E9DCC9', head:'#8D6E63', cheek:'#F1E7DA', wing:'#6D4C41'}
+};
+function bird(k){
+  const C = BIRD[k];
+  return `<svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid meet">
+    <path d="M4 72 Q50 64 96 72" stroke="#8C5A3C" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M30 46 L6 34 L10 50Z" fill="${C.wing}"/>
+    <ellipse cx="50" cy="46" rx="25" ry="19" fill="${C.back}"/>
+    <path d="M32 48 Q48 72 72 46 Q60 38 40 42Z" fill="${C.belly}"/>
+    ${k === 'tit' ? '<path d="M60 42 Q58 54 52 63" stroke="#212529" stroke-width="4.5" fill="none" stroke-linecap="round"/>' : ''}
+    <circle cx="68" cy="30" r="14" fill="${C.head}"/>
+    ${C.cap ? '<path d="M54 30 Q58 14 72 16 Q82 18 82 27 Q70 22 54 30Z" fill="#212529"/>' : `<ellipse cx="69" cy="35" rx="8" ry="6" fill="${C.cheek}"/>`}
+    <circle cx="72" cy="28" r="2.8" fill="#fff"/><circle cx="72.6" cy="28" r="1.6" fill="#111"/>
+    <path d="M81 30 L90 33 L81 36Z" fill="#495057"/>
+    <path d="M36 42 Q50 36 60 46 Q48 54 36 42Z" fill="${C.wing}"/>
+    ${k === 'bull' ? '<path d="M40 46 Q48 43 56 47" stroke="#fff" stroke-width="2.4" fill="none"/>' : ''}
+    <path d="M46 63 V70 M56 63 V70" stroke="#495057" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`;
+}
+function feeder(){
+  return `<svg viewBox="0 0 100 80"><path d="M50 0 V12" stroke="#868E96" stroke-width="2"/><path d="M18 30 L50 10 L82 30Z" fill="#C2255C"/><rect x="26" y="30" width="5" height="30" fill="#8C5A3C"/><rect x="69" y="30" width="5" height="30" fill="#8C5A3C"/><rect x="18" y="58" width="64" height="9" rx="2" fill="#A0622D"/><g fill="#343A40"><ellipse cx="34" cy="56" rx="2.5" ry="1.6"/><ellipse cx="42" cy="55" rx="2.5" ry="1.6"/><ellipse cx="50" cy="56.5" rx="2.5" ry="1.6"/><ellipse cx="58" cy="55" rx="2.5" ry="1.6"/><ellipse cx="66" cy="56" rx="2.5" ry="1.6"/></g><g fill="#FFF3BF"><ellipse cx="38" cy="56.5" rx="2" ry="1.4"/><ellipse cx="54" cy="55" rx="2" ry="1.4"/><ellipse cx="62" cy="57" rx="2" ry="1.4"/></g><path d="M4 76 H96" stroke="#DEE2E6" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+function birdhouse(){
+  return `<svg viewBox="0 0 100 80"><rect x="46" y="58" width="8" height="22" fill="#8C5A3C"/><rect x="30" y="20" width="40" height="42" rx="2" fill="#E8A35C"/><path d="M24 24 L50 4 L76 24Z" fill="#2F9E44"/><circle cx="50" cy="36" r="7" fill="#5C3A1E"/><rect x="47" y="47" width="6" height="3" rx="1.5" fill="#8C5A3C"/></svg>`;
+}
+const pic = (svg, mode = '')=>`<div class="pic-in ${mode}">${svg}${mode === 'wm' ? '<div class="wm"><span>© PHOTOSTOCK</span><span>© PHOTOSTOCK</span><span>© PHOTOSTOCK</span></div>' : ''}</div>`;
+const ico = svg=>svg.replace('<svg ', '<svg class="chip-ico" ');
+
+/* ---------- ПОВТОРЕННЯ ---------- */
+makeMatching('recapPool', 'recapList', [
+  { name:'Презентація', desc:'Спосіб подати інформацію слухачам, щоб зацікавити чи переконати' },
+  { name:'Слайд', desc:'Окрема екранна сторінка презентації' },
+  { name:'Проєктор', desc:'Показує слайди з комп\'ютера на великому екрані' },
+  { name:'Слайдова', desc:'Слайди змінюються після клацання' },
+  { name:'Потокова', desc:'Відтворюється сама, як відеофільм' },
+  { name:'Інтерактивна', desc:'Глядач сам обирає, що дивитися' },
+  { name:'За сценарієм', desc:'Порядок слайдів визначено наперед' },
+  { name:'Гіперпосилання', desc:'Після клацання відкриває інший слайд, файл чи сайт' }
+], 'recapProgress');
+
+/* ---------- КРОК 1: етапи ---------- */
+makeClassify('stageList', [
+  { text:'Оля вирішує, про що буде виступ і що однокласники мають з нього дізнатися.', correct:0 },
+  { text:'Марко записує в зошиті, що буде на першому, другому й третьому слайді.', correct:0, why:'Це сценарій — його складають ще до того, як відкрити програму.' },
+  { text:'Софія вставляє на слайд фото й підганяє його розмір.', correct:1 },
+  { text:'Денис обирає для презентації тему оформлення й додає новий слайд.', correct:1 },
+  { text:'Напередодні виступу Тимко вдома розповідає все мамі й засікає час.', correct:2, why:'Це репетиція — вона теж частина демонстрації.' },
+  { text:'Аня виходить до дошки, а на екрані з\'являється її перший слайд.', correct:2 }
+], ['Планування', 'Створення', 'Демонстрація']);
+
+/* ---------- КРОК 2: розкадровка за сценарієм ---------- */
+makeSortBoard('scriptPool', { s1:'sl1', s2:'sl2', s3:'sl3', s4:'sl4' }, [
+  { text:'«Птахи біля годівнички»', bucket:'s1' },
+  { text:'Підготувала Даринка, 5-Б клас', bucket:'s1' },
+  { text:'Фото', icon:ico(bird('tit')), bucket:'s2' },
+  { text:'Співає дзвінко: «цінь-цінь»', bucket:'s2' },
+  { text:'Фото', icon:ico(bird('bull')), bucket:'s3' },
+  { text:'З\'являється в наших садах, коли випаде сніг', bucket:'s3' },
+  { text:'Фото', icon:ico(feeder()), bucket:'s4' },
+  { text:'Насіння соняшнику, несолоне сало. Хліба — не можна!', bucket:'s4' }
+], 'scriptProgress');
+
+/* ---------- КРОК 3: добір ілюстрацій ---------- */
+(function(){
+  const WHY = {
+    off:'Ця картинка не до теми слайда — глядачі заплутаються.',
+    blur:'Картинка розмита — на великому екрані нічого не роздивишся.',
+    stretch:'Картинку розтягнуто — пташка вийшла неприродна. Розмір змінюй за кутовий маркер.',
+    wm:'На фото водяний знак фотобанку: таке зображення не можна брати без дозволу.'
+  };
+  const ROUNDS = [
+    { t:'Синиця', p:'Співає «цінь-цінь», любить сало.', opts:[
+      {svg:bird('tit'), m:''}, {svg:bird('tit'), m:'stretch'}, {svg:bird('tit'), m:'wm'}, {svg:bird('bull'), m:'off', why:'Це снігур, а не синиця. Ілюстрація має відповідати темі слайда.'} ]},
+    { t:'Снігур', p:'Прилітає до нас, коли випаде сніг.', opts:[
+      {svg:bird('bull'), m:''}, {svg:bird('bull'), m:'blur'}, {svg:bird('bull'), m:'stretch'}, {svg:bird('sparrow'), m:'off', why:'Це горобець, а слайд про снігура.'} ]},
+    { t:'Годівничка', p:'Насипай насіння, а не хліб.', opts:[
+      {svg:feeder(), m:''}, {svg:feeder(), m:'wm'}, {svg:feeder(), m:'blur'}, {svg:birdhouse(), m:'off', why:'Це шпаківня — будиночок для гнізда, а не годівничка.'} ]}
+  ];
+  const box = document.getElementById('pick'), slide = document.getElementById('pkSlide'), opts = document.getElementById('pkOpts'),
+        msg = document.getElementById('pkMsg'), count = document.getElementById('pkCount');
+  const hit = trackTask(box, ROUNDS.length, ROUNDS.length + 2);
+  let r = 0, busy = false;
+  function show(){
+    const R = ROUNDS[r];
+    count.textContent = `Слайд ${r + 1} з ${ROUNDS.length}`;
+    slide.innerHTML = `<div><h4>${R.t}</h4><p>${R.p}</p></div><div class="pk-hole" id="pkHole">?</div>`;
+    opts.innerHTML = '';
+    shuffle([...R.opts]).forEach(o=>{
+      const b = document.createElement('button');
+      b.className = 'pk-opt';
+      b.innerHTML = pic(o.svg, o.m === 'off' ? '' : o.m);
+      b.onclick = ()=>{
+        if(busy || b.classList.contains('used')) return;
+        if(o.m === ''){
+          busy = true;
+          const hole = document.getElementById('pkHole');
+          hole.innerHTML = pic(o.svg); hole.classList.add('filled');
+          opts.querySelectorAll('.pk-opt').forEach(x=>x.classList.add('used'));
+          addNeurons(1); hit();
+          msg.className = 'pk-msg good';
+          msg.textContent = 'Чітка, до теми й без чужих написів — саме те ✓';
+          setTimeout(()=>{
+            r++; busy = false;
+            if(r < ROUNDS.length){ msg.className = 'pk-msg'; msg.textContent = ''; show(); }
+            else { addNeurons(2); count.textContent = 'Готово ✓'; msg.textContent = 'Усі слайди отримали добрі ілюстрації ✓'; }
+          }, 1600);
+        } else {
+          b.classList.remove('wrong-flash'); void b.offsetWidth; b.classList.add('wrong-flash');
+          b.classList.add('used');
+          msg.className = 'pk-msg bad';
+          msg.textContent = o.why || WHY[o.m];
+        }
+      };
+      opts.appendChild(b);
+    });
+  }
+  show();
+})();
+
+/* ---------- КРОК 4: знайди помилки на слайді ---------- */
+(function(){
+  const slide = document.getElementById('docSlide'), bar = document.getElementById('fixBar');
+  slide.querySelector('.bad-pic').innerHTML = bird('bull');
+  document.getElementById('goodPic').innerHTML = bird('bull');
+  const errs = [...slide.querySelectorAll('[data-err]')];
+  const hit = trackTask(slide, errs.length, errs.length + 2);
+  let found = 0;
+  const status = ()=>{ bar.textContent = `Знайдено помилок: ${found} з ${errs.length}`; };
+  slide.querySelectorAll('.z').forEach(z=>z.addEventListener('click', ()=>{
+    if(slide.classList.contains('fixed') || z.classList.contains('found')) return;
+    if('ok' in z.dataset){
+      z.classList.remove('miss'); void z.offsetWidth; z.classList.add('miss', 'ok-flash');
+      setTimeout(()=>z.classList.remove('ok-flash'), 600);
+      bar.textContent = 'Тут усе гаразд: колонтитул і номер слайда — це нормально.';
+      setTimeout(status, 1800);
+      return;
+    }
+    z.classList.add('found');
+    z.insertAdjacentHTML('beforeend', `<span class="tag">${z.dataset.err}</span>`);
+    found++; addNeurons(1); hit(); status();
+    if(found === errs.length){
+      addNeurons(2);
+      setTimeout(()=>{
+        slide.classList.add('fixed');
+        bar.innerHTML = '<span>Виправлено за правилами ✨</span><button class="fix-btn" data-v="0">Було</button><button class="fix-btn on" data-v="1">Стало</button>';
+        bar.querySelectorAll('.fix-btn').forEach(b=>b.onclick = ()=>{
+          slide.classList.toggle('fixed', b.dataset.v === '1');
+          bar.querySelectorAll('.fix-btn').forEach(x=>x.classList.toggle('on', x === b));
+        });
+      }, 1200);
+    }
+  }));
+  status();
+})();
+
+/* ---------- ФІНАЛЬНИЙ ТЕСТ ---------- */
+makeFinalQuiz('finalQuiz', [
+  { q:'Сценарій презентації — це…', opts:['тема оформлення слайдів', 'план: що буде на кожному слайді і в якому порядку', 'показ слайдів перед класом', 'папка з фотографіями'], correct:1 },
+  { q:'З чого починають роботу над презентацією?', opts:['Додають анімацію', 'Показують її класу', 'Визначають тему й мету', 'Обирають шрифт'], correct:2 },
+  { q:'На якому етапі проводять репетицію?', opts:['Демонстрація', 'Планування', 'Створення', 'Репетиція не потрібна'], correct:0 },
+  { q:'Яку ілюстрацію краще взяти для слайда?', opts:['Найяскравішу, хоч і не до теми', 'Фото з водяним знаком фотобанку', 'Розтягнуту на весь слайд', 'Чітку картинку до теми слайда'], correct:3 },
+  { q:'Який текст на слайді вдалий?', opts:['Кілька ключових слів великим шрифтом', 'Увесь текст доповіді дрібним шрифтом', 'Кожне слово іншим шрифтом', 'Світло-жовтий текст на білому тлі'], correct:0 },
+  { q:'Скільки шрифтів радять використовувати в презентації?', opts:['Щонайменше 5', '1–2', 'На кожному слайді новий', 'Скільки є в програмі'], correct:1 },
+  { q:'Яке поєднання кольорів легко читати?', opts:['Жовтий текст на білому', 'Сірий текст на сірому', 'Темно-синій текст на світлому тлі', 'Червоний текст на зеленому'], correct:2 }
+], {summary:'Тепер ти знаєш, що презентацію спершу планують і складають сценарій, добирають чіткі ілюстрації до теми, а слайди оформлюють за правилами: мало тексту, великий шрифт, контраст і єдиний стиль.'});
+</script>
+
+</body>
+</html>

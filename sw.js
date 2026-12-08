@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '5f41d0d48dec';
+const VERSION = '42ad693af6b2';
 const FILES = {
   "1/index.html": "41344042ad08",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -23,7 +23,7 @@ const FILES = {
   "1/lesson-mouse/index.html": "466b82d46eb9",
   "1/lesson-power-on-off/index.html": "594eb2458278",
   "1/lesson-program-window/index.html": "854b32d9afba",
-  "5/index.html": "21ba1a682208",
+  "5/index.html": "66c1cc454071",
   "5/lesson-classroom-intro/index.html": "084848ae855a",
   "5/lesson-computer-systems/images/blok-zhyvlennya.jpg": "bc75061070f3",
   "5/lesson-computer-systems/images/materynska-plata.jpg": "6cff84da6e0d",
@@ -70,6 +70,7 @@ const FILES = {
   "5/lesson-networks-internet/images/starlink-launch.jpg": "abbcd8d7acab",
   "5/lesson-networks-internet/images/starlink-ukraine.jpg": "f96c02180d0f",
   "5/lesson-networks-internet/index.html": "cc086ebabc77",
+  "5/lesson-presentation-script/index.html": "68296b409846",
   "5/lesson-presentation-software/index.html": "fb48bed86e8e",
   "5/lesson-web-search/images/bing.svg": "ff0f5b38b23f",
   "5/lesson-web-search/images/chrome.svg": "2bb1a2c9b9ae",
@@ -92,6 +93,7 @@ const FILES = {
   "5/practice-info-reliability/images/pile-6.svg": "6e547cee2ddd",
   "5/practice-info-reliability/images/pile-7.svg": "ce6cef58089e",
   "5/practice-info-reliability/index.html": "1726d6feeb6d",
+  "5/practice-presentation-script/index.html": "5bfdfff05659",
   "5/practice-presentation-software/index.html": "7f1359a26fa6",
   "5/test-internet-info-processes/images/bing.svg": "ff0f5b38b23f",
   "5/test-internet-info-processes/images/chrome.svg": "2bb1a2c9b9ae",
