@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '42ad693af6b2';
+const VERSION = 'cc6ce73ddaef';
 const FILES = {
   "1/index.html": "41344042ad08",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -106,7 +106,7 @@ const FILES = {
   "5/test-internet-info-processes/images/os-windows.svg": "0f6b74d8d8ed",
   "5/test-internet-info-processes/images/yahoo.svg": "e70397f3f789",
   "5/test-internet-info-processes/index.html": "619b9bd9b673",
-  "6/index.html": "8d5b8899137c",
+  "6/index.html": "8ea1be1786cf",
   "6/lesson-collaboration/images/calendar.svg": "de808e757869",
   "6/lesson-collaboration/images/chat.svg": "af89ff67fc90",
   "6/lesson-collaboration/images/classroom.svg": "43f9a06289c1",
@@ -119,6 +119,8 @@ const FILES = {
   "6/lesson-collaboration/images/slides.svg": "338550adc4e3",
   "6/lesson-collaboration/index.html": "c3e2c31c3d01",
   "6/lesson-doc-images/index.html": "36a7d911df3b",
+  "6/lesson-doc-tables/images/docs.svg": "d733975d6599",
+  "6/lesson-doc-tables/index.html": "f30cb5aec3f3",
   "6/lesson-email-basics/index.html": "590c9768a675",
   "6/lesson-email-etiquette/index.html": "791bf5d4d10b",
   "6/lesson-email-safety/index.html": "72e699aac56a",
@@ -138,6 +140,7 @@ const FILES = {
   "6/lesson-text-editing/images/docs.svg": "d733975d6599",
   "6/lesson-text-editing/index.html": "6c2c1c00f76b",
   "6/practice-doc-images/index.html": "9ecb1dc790d4",
+  "6/practice-doc-tables/index.html": "69edaaad15a4",
   "6/practice-font-formatting/index.html": "9cf0147febe6",
   "6/practice-lists/images/uac-logo.png": "3f5d39e88b7a",
   "6/practice-lists/index.html": "38a6feee6d93",
