@@ -1,16 +1,20 @@
-/* Офлайн-режим сайту (PWA): service worker зберігає весь сайт у сховищі браузера.
+/* Офлайн-режим застосунку cikavo.me (PWA): service worker зберігає сайт на пристрої.
+   Реєструє його лише вікно встановленого застосунку (assets/app.js), у браузері сайт — тільки онлайн.
 
    Як працює:
    - Список файлів і їхні хеші (FILES) вписує _tools/build-offline.py — запускати після кожної зміни сайту
      (check-lessons.py нагадує, якщо список застарів). Решту файлу можна правити вручну.
-   - Після першого відкриття сайту з інтернетом усі файли фоном завантажуються в сховище «cikavo-offline».
-     Далі зберігаються лише файли зі зміненим хешем, тож оновлення — маленькі.
+   - Встановлення зберігає лише ядро (CORE: головна, списки тем, assets/ без Skulpt і основні шрифти, ≈0,7 МБ) —
+     це кілька секунд, тож застосунок починає працювати без інтернету майже одразу.
+   - Решта сайту докачується фоном після запуску (сторінки надсилають 'sync'); обрив зв'язку нічого не скасовує:
+     збережене лишається, наступне відкриття з інтернетом докачає решту. Зберігаються лише файли зі зміненим хешем.
+   - Кожен файл сайту, отриманий з мережі (відкритий урок, його картинки й скрипти), теж одразу зберігається.
    - Запити: спершу мережа (щоб онлайн завжди було свіже), без мережі або якщо вона не відповіла за TIMEOUT — збережена копія.
-   - Сторінки повідомляють про стан збереження через postMessage (assets/app.js) — так головна показує прогрес.
+   - Сторінки дізнаються про стан збереження через postMessage (assets/app.js).
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '3c1e1d7e0d00';
+const VERSION = '5f41d0d48dec';
 const FILES = {
   "1/index.html": "41344042ad08",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -322,7 +326,7 @@ const FILES = {
   "9/practice-sort-filter-pivot/index.html": "a05bcffc229f",
   "9/practice-sql-query/index.html": "84e457311077",
   "about/index.html": "38ef3f3546f3",
-  "assets/app.js": "46ae10985cae",
+  "assets/app.js": "3cfe522916fc",
   "assets/app/apple-touch-icon.png": "b074c794285f",
   "assets/app/icon-192.png": "1ac7401e6668",
   "assets/app/icon-512.png": "a688a139a7b1",
@@ -402,7 +406,7 @@ const FILES = {
   "assets/topic-icons.js": "a16dda910dcb",
   "assets/topics.css": "d01bde2517e9",
   "assets/topics.js": "f2385758220e",
-  "index.html": "d891969030f5",
+  "index.html": "cde8a03822fb",
   "labs/avatar-maker/index.html": "d69159521977",
   "labs/avatar-maker/logo.svg": "9dea4c88ab3a",
   "labs/frog-jump/index.html": "296fc4955ae2",
@@ -436,15 +440,25 @@ const CACHE = 'cikavo-offline';
 const HASH = 'x-cikavo-hash';     // хеш вмісту в заголовку збереженої відповіді — за ним видно, чи файл актуальний
 const TIMEOUT = 4000;             // скільки чекати мережу, перш ніж віддати збережену копію
 const PARALLEL = 6;
-const urlOf = p => new URL(p, self.registration.scope).href;
+// ядро — зберігається під час встановлення: без нього не відкривається жодна сторінка
+const CORE = /^(index\.html|manifest\.webmanifest|[^/]+\/index\.html|assets\/[^/]+\.(css|js)|assets\/app\/.+|assets\/fonts\/(fonts\.css|baloo2-.+|nunito-sans-.+))$/;
+const SCOPE = new URL(self.registration.scope);
+const urlOf = p => new URL(p, SCOPE).href;
+const relOf = url => {                          // адреса → шлях у FILES (або null, якщо такого файлу на сайті немає)
+  let path = url.pathname;
+  if(!path.startsWith(SCOPE.pathname)) return null;
+  path = path.slice(SCOPE.pathname.length);
+  if(path === '' || path.endsWith('/')) path += 'index.html';
+  try{ path = decodeURIComponent(path); }catch(e){ return null; }
+  return path in FILES ? path : null;
+};
 
 let syncing = null, lastSync = 0, status = null;
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  // перше збереження (або оновлення) — у межах встановлення; обірвався зв'язок — встановлення повториться під час наступного відкриття,
-  // а вже збережені файли лишаються
-  e.waitUntil(sync().then(r => { if(r.netErr) throw new Error('немає мережі'); }));
+  // лише ядро; не вдалося — встановлення повториться під час наступного відкриття (а попередня версія, якщо є, працює далі)
+  e.waitUntil(saveList(Object.keys(FILES).filter(p => CORE.test(p))).then(r => { if(r.netErr) throw new Error('немає мережі'); }));
 });
 
 self.addEventListener('activate', e => {
@@ -460,17 +474,17 @@ self.addEventListener('activate', e => {
 self.addEventListener('message', e => {
   if(e.data !== 'sync') return;
   if(syncing || Date.now() - lastSync < 20000){ if(status) e.source?.postMessage(status); return; }
-  e.waitUntil(sync());   // дозавантажити те, чого бракує (наприклад, коли попереднє збереження обірвалось)
+  e.waitUntil(sync());   // докачати решту сайту (і те, чого бракує після обірваного збереження)
 });
 
 function sync(){
-  if(!syncing) syncing = doSync().finally(() => { syncing = null; lastSync = Date.now(); });
+  if(!syncing) syncing = saveList(Object.keys(FILES), true).finally(() => { syncing = null; lastSync = Date.now(); });
   return syncing;
 }
 
-async function doSync(){
+// зберегти файли зі списку, яких ще немає чи які змінились; report — повідомляти сторінкам про прогрес
+async function saveList(paths, report){
   const cache = await caches.open(CACHE);
-  const paths = Object.keys(FILES);
   const todo = [];
   for(const p of paths){
     const r = await cache.match(urlOf(p));
@@ -478,23 +492,26 @@ async function doSync(){
   }
   const total = paths.length;
   let done = total - todo.length, netErr = 0, next = 0, sent = 0;
-  report({state:todo.length ? 'saving' : 'ready', done, total});
+  const say = report ? tell : () => {};
+  say({state:todo.length ? 'saving' : 'ready', done, total});
   async function worker(){
     while(next < todo.length){
       const p = todo[next++];
-      try{ await saveFile(cache, p); done++; }
-      catch(err){ if(!err.http) netErr++; }
-      if(Date.now() - sent > 300){ sent = Date.now(); report({state:'saving', done, total}); }
+      try{
+        const res = await fetch(urlOf(p), {cache:'no-cache'});
+        if(!res.ok) throw Object.assign(new Error(res.status), {http:true});
+        await store(cache, p, res);
+        done++;
+      }catch(err){ if(!err.http) netErr++; }
+      if(Date.now() - sent > 300){ sent = Date.now(); say({state:'saving', done, total}); }
     }
   }
   await Promise.all(Array.from({length:PARALLEL}, worker));
-  report({state:done === total ? 'ready' : 'partial', done, total});
+  say({state:done === total ? 'ready' : 'partial', done, total});
   return {done, total, netErr};
 }
 
-async function saveFile(cache, p){
-  const res = await fetch(urlOf(p), {cache:'no-cache'});
-  if(!res.ok) throw Object.assign(new Error(res.status), {http:true});
+async function store(cache, p, res){
   const buf = await res.arrayBuffer();
   const sum = await crypto.subtle.digest('SHA-256', buf);
   const hash = [...new Uint8Array(sum)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
@@ -503,7 +520,7 @@ async function saveFile(cache, p){
   await cache.put(urlOf(p), new Response(buf, {status:200, headers}));
 }
 
-async function report(msg){
+async function tell(msg){
   status = {type:'cikavo-offline', version:VERSION, ...msg};
   for(const c of await self.clients.matchAll({type:'window', includeUncontrolled:true})) c.postMessage(status);
 }
@@ -513,18 +530,22 @@ self.addEventListener('fetch', e => {
   if(req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
   if(url.origin !== self.location.origin) return;
-  e.respondWith(respond(req, url));
+  e.respondWith(respond(e, req, url));
 });
 
-async function respond(req, url){
-  let key = url.origin + url.pathname;
-  if(key.endsWith('/')) key += 'index.html';
-  const fromCache = () => caches.open(CACHE).then(c => c.match(key));
+async function respond(e, req, url){
+  const rel = relOf(url);
+  const fromCache = () => rel ? caches.open(CACHE).then(c => c.match(urlOf(rel))) : Promise.resolve(undefined);
   if(self.navigator.onLine === false){
     const hit = await fromCache();
     if(hit) return hit;
   }
-  const net = fetch(req);
+  // відповідь мережі — ще й копія на пристрій (файл сайту, ще не збережений чи змінений)
+  const net = fetch(req).then(res => {
+    if(rel && res.ok && res.status === 200 && res.type === 'basic' && !res.redirected)
+      e.waitUntil(keepCopy(rel, res.clone()));
+    return res;
+  });
   let timer;
   const slow = new Promise(r => { timer = setTimeout(r, TIMEOUT, 'slow'); });
   try{
@@ -539,6 +560,15 @@ async function respond(req, url){
     if(req.mode === 'navigate') return offlinePage();
     throw err;
   }
+}
+
+async function keepCopy(rel, res){
+  try{
+    const cache = await caches.open(CACHE);
+    const old = await cache.match(urlOf(rel));
+    if(old && old.headers.get(HASH) === FILES[rel]) return;   // уже збережено актуальну копію
+    await store(cache, rel, res);
+  }catch(e){}
 }
 
 function offlinePage(){
