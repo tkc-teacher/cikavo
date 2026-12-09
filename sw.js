@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = 'cc6ce73ddaef';
+const VERSION = '2f901629937d';
 const FILES = {
   "1/index.html": "41344042ad08",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -186,7 +186,7 @@ const FILES = {
   "7-morze/practice-info-trash/images/case-photo.jpg": "7061d3bd00b7",
   "7-morze/practice-info-trash/index.html": "2e86460341be",
   "7-morze/practice-tech-diagnostics/index.html": "b7540f8804ff",
-  "7/index.html": "e09645d1e572",
+  "7/index.html": "7753e97428dd",
   "7/lesson-browser/images/chrome.png": "473ec12b2dff",
   "7/lesson-browser/images/edge.png": "67248885ec68",
   "7/lesson-browser/images/firefox.png": "8050a584964c",
@@ -210,6 +210,7 @@ const FILES = {
   "7/lesson-google-docs/images/docs.svg": "d733975d6599",
   "7/lesson-google-docs/images/drive.svg": "3d14c519af7b",
   "7/lesson-google-docs/index.html": "34f72eef2fd6",
+  "7/lesson-headers-templates/index.html": "68d95695b7f1",
   "7/lesson-info-products/index.html": "b97bdd04210e",
   "7/lesson-online-communication/index.html": "fac5184f8e3f",
   "7/lesson-os-software/images/android.png": "0ee86cda6f70",
@@ -245,6 +246,7 @@ const FILES = {
   "7/lesson-visual-content/images/sunset-4.png": "2456a07a97a5",
   "7/lesson-visual-content/images/sunset.jpg": "2455851b0541",
   "7/lesson-visual-content/index.html": "662151816ea1",
+  "7/practice-headers-templates/index.html": "f5b0250d33fe",
   "7/practice-info-products/images/bear.jpg": "be5e3d05f381",
   "7/practice-info-products/images/beetle.jpg": "2c6eeb6a6a07",
   "7/practice-info-products/images/bison.jpg": "028a1918fe34",

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Колонтитули, нумерація сторінок і шаблони — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  /* Гама «газета»: індиго й бурштин */
+  :root{
+    --accent:#4C51BF; --accent-dark:#363A96; --accent-soft:#ECEDFB;
+    --label:#D9480F; --bg:#F6F6FC; --line:#E0E1F4;
+    --hud-bar:linear-gradient(90deg,#4C51BF,#F59F00);
+    --amb:#F59F00; --amb-soft:#FFF4DB; --amb-ink:#9A5B00;
+    --g-blue:#1A73E8; --g-ink:#1F1F1F; --g-soft:#444746; --g-line:#DADCE0; --g-bar:#EDF2FA; --g-canvas:#F9FBFD;
+  }
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:20px; line-height:1; display:inline-block; vertical-align:middle; letter-spacing:normal; text-transform:none; white-space:nowrap; direction:ltr; -webkit-font-smoothing:antialiased; font-feature-settings:'liga'; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20; overflow:hidden; width:1em;}
+  .fb{font-size:14.5px; min-height:1.4em; margin-top:12px;}
+  .wrong-flash{animation:wflash .6s;}
+  @keyframes wflash{30%{background:#FFE3E3; box-shadow:0 0 0 2px #E03131;}}
+  .ill{display:block; width:100%; height:auto; margin:6px 0 14px;}
+  .task-card{display:flex; align-items:center; gap:14px; background:var(--accent-soft); border-radius:var(--radius-m); padding:13px 18px; margin-bottom:14px; min-height:60px;}
+  .task-card .tnum{font-weight:800; font-size:13px; color:var(--accent-dark); white-space:nowrap;}
+  .task-card .ttext{font-weight:700; font-size:15.5px;}
+
+  /* ---------- Google Документ ---------- */
+  .gd{position:relative; border:1px solid var(--g-line); border-radius:12px; background:var(--g-canvas); font-family:'Roboto',sans-serif; color:var(--g-ink); box-shadow:0 2px 10px rgba(0,0,0,.06);}
+  .gd-top{display:flex; align-items:center; gap:10px; padding:9px 14px 0;}
+  .gd-top img{width:20px; height:28px;}
+  .gd-top .nm{font-size:16px;}
+  .gd-top .nm .ms{font-size:18px; color:var(--g-soft); margin-left:6px;}
+  .gd-top .share{margin-left:auto; background:#C2E7FF; border-radius:999px; padding:6px 14px; font-size:13px; font-weight:500; display:flex; align-items:center; gap:6px; color:#001D35;}
+  .gd-top .share .ms{font-size:17px;}
+  .gd-menu{display:flex; gap:2px; padding:1px 0 3px 40px; font-size:13.5px; flex-wrap:wrap;}
+  .gd-menu span{padding:3px 7px; border-radius:4px; cursor:default;}
+  .gd-menu span.act{cursor:pointer;}
+  .gd-menu span.act:hover, .gd-menu span.open{background:#E1E5EA;}
+  .gd-menu span.pulse{animation:gpulse 1.6s ease-in-out infinite;}
+  @keyframes gpulse{50%{box-shadow:0 0 0 3px #FFD8A8; background:#FFF4E6;}}
+  .gd-tools{display:flex; align-items:center; gap:3px; background:var(--g-bar); border-radius:999px; margin:2px 10px 0; padding:4px 10px; color:var(--g-soft); font-size:13px; white-space:nowrap; overflow:hidden;}
+  .gd-tools .ms{font-size:18px;}
+  .gd-tools .sep{width:1px; height:18px; background:#C4C7C5; margin:0 5px; flex-shrink:0;}
+  .gd-tools .tx{padding:0 4px;}
+  .gd-tools .size{border:1px solid #747775; border-radius:4px; padding:2px 6px; color:var(--g-ink);}
+  .gpop{background:#fff; border-radius:8px; padding:6px 0; box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3); font-family:Arial,sans-serif; font-size:13.5px; color:var(--g-ink); min-width:190px;}
+  .gpop .it{display:flex; align-items:center; gap:10px; padding:6px 14px 6px 12px; cursor:pointer; white-space:nowrap;}
+  .gpop .it:hover, .gpop .it.open{background:#F1F3F4;}
+  .gpop .it .ms{font-size:19px; color:var(--g-soft);}
+  .gpop .it .arr{margin-left:auto; padding-left:14px;}
+  .gpop .div{height:1px; background:var(--g-line); margin:6px 0;}
+  .gd-drop{position:absolute; z-index:6; display:flex; align-items:flex-start; gap:4px; flex-wrap:wrap;}
+  .gd-drop[hidden]{display:none;}
+  .pnopts{display:grid; grid-template-columns:repeat(2,52px); gap:8px; padding:6px 12px 8px;}
+  .pnopt{width:52px; height:66px; border:1px solid var(--g-line); border-radius:4px; background:#fff; position:relative; cursor:pointer; padding:0;}
+  .pnopt:hover{border-color:var(--g-blue); background:#F8FAFF;}
+  .pnopt::before{content:''; position:absolute; left:9px; right:9px; top:22px; height:22px; background:repeating-linear-gradient(#DADCE0 0 3px, transparent 3px 7px);}
+  .pnopt b{position:absolute; right:6px; font:500 10px 'Roboto',sans-serif; color:var(--g-blue);}
+  .pnopt b.t{top:5px;} .pnopt b.b{bottom:5px;}
+  .pnopt i{position:absolute; left:6px; font:400 8.5px 'Roboto',sans-serif; color:#80868B; font-style:normal;}
+  .pnopt i.t{top:6px;} .pnopt i.b{bottom:6px;}
+
+  /* сторінки */
+  .gpages{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; padding:14px 14px 18px;}
+  .gp3{position:relative; background:#fff; border:1px solid var(--g-line); border-radius:3px; box-shadow:0 1px 3px rgba(60,64,67,.15); aspect-ratio:21/29.7; display:flex; flex-direction:column; font-family:Arial,sans-serif; font-size:9.5px; color:#000; min-width:0;}
+  .hz{position:relative; min-height:13%; padding:7% 9% 2%; display:flex; align-items:flex-end; justify-content:space-between; gap:4px; border-bottom:1px dashed transparent; transition:background .3s;}
+  .hz.foot{padding:2% 9% 7%; align-items:flex-start; border-bottom:0; border-top:1px dashed transparent;}
+  .hz.on{border-color:#9AA0A6;}
+  .hz.click{cursor:pointer;}
+  .hz.click:hover{background:#F1F5FE;}
+  .hz.fresh{animation:fresh 1.3s ease;}
+  @keyframes fresh{0%,40%{background:#FFF3BF;}}
+  .hz .hl-txt{color:#5F6368;}
+  .hz .pn{font-weight:700; color:var(--accent);}
+  .pbody{flex:1; padding:3% 9%; overflow:hidden;}
+  .pbody .ttl{font-size:2.1em; font-weight:700; line-height:1.1; margin-top:30%; color:var(--accent-dark);}
+  .pbody .sub{color:#666; margin-top:6%;}
+  .pbody .h{font-size:1.35em; font-weight:700; margin:4% 0 3%;}
+  .pbody .ln{height:4px; border-radius:2px; background:#E3E6EA; margin:5px 0;}
+  .pbody .ph{height:22%; border-radius:4px; background:linear-gradient(135deg,#C5CAF5,#FFE3A3); margin:6px 0;}
+  .hopt{position:absolute; left:6%; right:6%; top:calc(13% + 4px); z-index:3; background:#fff; border:1px solid var(--g-line); border-radius:6px; box-shadow:0 2px 6px rgba(60,64,67,.2); padding:5px 7px; display:flex; align-items:center; gap:4px; font:11px 'Roboto',sans-serif; white-space:nowrap; overflow:hidden;}
+  .hopt[hidden]{display:none;}
+  .hopt label{display:flex; align-items:center; gap:5px; cursor:pointer;}
+  .hopt label.pulse{animation:gpulse 1.6s ease-in-out infinite; border-radius:4px;}
+  .hopt .op{margin-left:auto; color:var(--g-blue); font-weight:500;}
+  .gd-tools .tb{border-radius:4px; padding:2px; cursor:pointer; display:inline-flex;}
+  .gd-tools .tb:hover{background:#DCE3EE;}
+  .gd-tools .tb.on{background:#D3E3FD; color:#0B57D0;}
+  .gd-tools .tb.pulse{animation:gpulse 1.6s ease-in-out infinite;}
+  .gpages.editing .pbody, .gpages.editing .hz.foot{opacity:.4;}
+  .gpages.editing .hz:not(.foot){border-bottom:1px dashed #1A73E8;}
+  .gpages .hz .hl-txt.bold{font-weight:700; color:#202124;}
+  .hz .caret{display:inline-block; width:1px; height:1.1em; background:#000; vertical-align:text-bottom; margin-left:1px; animation:caret 1s steps(1) infinite;}
+  @keyframes caret{50%{opacity:0;}}
+  .hz.dbl{animation:gpulseZ 1.6s ease-in-out infinite;}
+  @keyframes gpulseZ{50%{background:#FFF4E6; box-shadow:inset 0 0 0 2px #FFC078;}}
+  .pbody{cursor:text;}
+
+  /* інструкція «Як змінити колонтитул» */
+  .frames{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:8px 0 14px;}
+  .frame{margin:0; background:#fff; border:1px solid var(--line); border-radius:var(--radius-m); padding:12px; display:flex; flex-direction:column; gap:10px;}
+  .frame figcaption{display:flex; gap:9px; align-items:flex-start; font-weight:700; font-size:14.5px; line-height:1.35;}
+  .frame .num{flex-shrink:0; width:24px; height:24px; border-radius:50%; background:var(--label); color:#fff; display:flex; align-items:center; justify-content:center; font:800 14px 'Baloo 2',sans-serif;}
+  .fpage{position:relative; background:var(--g-canvas); border:1px solid var(--g-line); border-radius:10px; padding:10px; height:150px; overflow:hidden; font-family:Arial,sans-serif; font-size:11px;}
+  .fpage .pg{background:#fff; border:1px solid var(--g-line); border-radius:3px; box-shadow:0 1px 3px rgba(60,64,67,.15); height:100%; display:flex; flex-direction:column;}
+  .fpage .fh{padding:10px 12px 6px; color:#5F6368; position:relative;}
+  .fpage .fh.ed{border-bottom:1px dashed #1A73E8; color:#202124;}
+  .fpage .fh.hot{background:#FFF4E6; box-shadow:inset 0 0 0 2px #FFC078;}
+  .fpage .fb2{flex:1; padding:6px 12px;}
+  .fpage .fb2 i{display:block; height:4px; border-radius:2px; background:#E3E6EA; margin:6px 0;}
+  .fpage .fb2.dim{opacity:.4;}
+  .fpage .bar{position:absolute; left:20px; right:20px; top:44px; background:#fff; border:1px solid var(--g-line); border-radius:6px; box-shadow:0 2px 6px rgba(60,64,67,.2); padding:4px 7px; display:flex; gap:6px; align-items:center; font:10.5px 'Roboto',sans-serif; white-space:nowrap;}
+  .fpage .bar .op{margin-left:auto; color:#1A73E8; font-weight:500;}
+  .fpage .ptr{position:absolute; width:18px; height:22px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));}
+  .fpage .rip{position:absolute; width:26px; height:26px; border-radius:50%; border:2px solid #F76707; animation:rip 1.4s ease-out infinite;}
+  .fpage .rip.r2{animation-delay:.25s;}
+  @keyframes rip{from{transform:scale(.3); opacity:1;} to{transform:scale(1.4); opacity:0;}}
+  .fpage .op.hot2{background:#FFF4E6; box-shadow:0 0 0 2px #FFC078; border-radius:4px; padding:1px 4px;}
+  .fpage .fmenu{position:absolute; right:16px; top:52px; background:#fff; border-radius:8px; padding:4px 0; box-shadow:0 2px 6px 2px rgba(60,64,67,.15),0 1px 2px rgba(60,64,67,.3); font:10.5px 'Roboto',sans-serif; white-space:nowrap;}
+  .fpage .fmenu div{padding:5px 12px;}
+  .fpage .fmenu .on{background:#FFF4E6; box-shadow:inset 0 0 0 2px #FFC078;}
+  .fpage .gone{position:absolute; right:18px; top:16px; width:24px; height:24px; border-radius:50%; background:#2F9E44; color:#fff; font-weight:800; display:flex; align-items:center; justify-content:center; font-size:14px;}
+  @media (max-width:640px){ .frames{grid-template-columns:1fr;} }
+  @media (max-width:640px){ .gpages{gap:7px; padding:10px 8px 12px;} .gp3{font-size:6.5px;} .gd-menu{padding-left:10px;} .hopt{font-size:10.5px; left:2%; right:auto;} }
+
+  /* ---------- Повторення: документ-детектив ---------- */
+  .gd-body{display:grid; grid-template-columns:190px 1fr; gap:6px; padding:10px 12px 14px;}
+  .outline{font-size:13px; padding:6px 4px 0 2px; color:var(--g-soft);}
+  .outline .oh{display:flex; align-items:center; gap:6px; font-weight:500; color:var(--g-ink); margin-bottom:8px;}
+  .outline .oh .ms{font-size:18px;}
+  .outline .oi{display:block; padding:4px 8px; border-left:2px solid #DADCE0; color:var(--g-ink); line-height:1.25;}
+  .outline .oi.l2{padding-left:22px;}
+  .gpage{background:#fff; border:1px solid var(--g-line); border-radius:4px; box-shadow:0 1px 3px rgba(60,64,67,.15); padding:20px 26px 22px; font-family:Arial,sans-serif; font-size:14px; line-height:1.45; color:#000; min-width:0;}
+  .gpage .gp{margin:0 0 .35em; cursor:pointer; border-radius:4px; padding:0 4px; position:relative; transition:background .3s;}
+  .gpage .gp:hover{background:#F1F3F9;}
+  .gpage .gp.found{background:#FFF0E6; box-shadow:inset 3px 0 0 var(--label);}
+  .gpage .gp.found::after{content:attr(data-n); position:absolute; right:4px; top:50%; transform:translateY(-50%); width:20px; height:20px; border-radius:50%; background:var(--label); color:#fff; font:700 12px/20px 'Roboto',sans-serif; text-align:center;}
+  .block .gpage .s-title{font-size:26px; line-height:1.15;}
+  .block .gpage .s-h1{font-size:20px; margin-top:.5em;}
+  .block .gpage .s-h2{font-size:16.5px;}
+  .block .gpage .s-fake{font-size:16.5px; font-weight:700;}
+  .block .gpage .s-hlong{font-size:16.5px;}
+  .block .gpage p{font-size:14px;}
+  .toc{border-radius:6px; padding:6px 8px !important; margin:6px 0 10px !important;}
+  .toc a{display:block; color:#1155CC; text-decoration:underline; font-size:13px; pointer-events:none;}
+  .toc a.l2{padding-left:20px;}
+  .clues{list-style:none; padding:0; margin:12px 0 0; display:grid; gap:6px;}
+  .clues li{display:flex; gap:10px; align-items:flex-start; font-size:14.5px; animation:oin .35s ease;}
+  .clues li b.n{flex-shrink:0; width:22px; height:22px; border-radius:50%; background:var(--label); color:#fff; font-size:12px; display:flex; align-items:center; justify-content:center;}
+  @keyframes oin{from{opacity:0; transform:translateX(-8px);}}
+  @media (max-width:640px){ .gd-body{grid-template-columns:1fr;} .outline{border-bottom:1px solid var(--g-line); padding-bottom:8px;} .gpage{padding:14px;} }
+
+  /* ---------- Шаблони ---------- */
+  .tpls{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:6px 0 14px;}
+  .tpl{background:#fff; border:1px solid var(--line); border-radius:var(--radius-m); padding:10px; cursor:pointer; transition:transform .2s, box-shadow .2s; text-align:left; font:inherit; color:inherit;}
+  .tpl:hover{transform:translateY(-3px); box-shadow:0 8px 22px rgba(76,81,191,.15);}
+  .tpl .pv{aspect-ratio:4/3; border-radius:8px; background:var(--g-canvas); border:1px solid var(--g-line); position:relative; overflow:hidden; font-family:Arial,sans-serif; font-size:11.5px; line-height:1.3;}
+  .tpl .nm{display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-weight:800; font-size:15px;}
+  .tpl .nm span{font-size:11.5px; font-weight:700; color:var(--ink-soft); background:var(--accent-soft); border-radius:999px; padding:2px 8px;}
+  .tpl.filled .nm span{background:#D3F9D8; color:#1B5E20;}
+  .ph-t{display:inline; background:#FFF3BF; border-radius:2px; color:#7A5B00;}
+  .tpl.filled .ph-t{background:none; color:inherit;}
+  .tpl .a, .tpl .b{transition:opacity .35s;}
+  .tpl .b{display:none;}
+  .tpl.filled .a{display:none;}
+  .tpl.filled .b{display:inline;}
+  .tpl .ib{display:none;}
+  .tpl.filled .ia{display:none;}
+  .tpl.filled .ib{display:block;}
+  .tpl svg{display:block; width:100%; height:100%;}
+  .tpl .imgph{width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:#ECEEF1; color:#9AA0A6; border-radius:inherit;}
+  .tpl .imgph .ms{font-size:22px; width:auto;}
+  @media (max-width:640px){ .tpls{grid-template-columns:1fr 1fr;} }
+
+  /* ---------- Емулятор: головний екран і галерея шаблонів ---------- */
+  .gh{border:1px solid var(--g-line); border-radius:12px; background:#fff; font-family:'Roboto',sans-serif; color:var(--g-ink); overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,.06); min-height:330px;}
+  .gh-top{display:flex; align-items:center; gap:10px; padding:10px 16px; border-bottom:1px solid var(--g-line);}
+  .gh-top img{width:22px; height:30px;}
+  .gh-top .ttl{font-size:19px; color:#444746;}
+  .gh-top .srch{flex:1; max-width:420px; margin-left:16px; background:#E9EEF6; border-radius:999px; padding:8px 14px; color:#5F6368; font-size:13.5px; display:flex; gap:8px; align-items:center;}
+  .gh-top .srch .ms{font-size:19px;}
+  .gh-top .av{margin-left:auto; width:30px; height:30px; border-radius:50%; background:#4C51BF; color:#fff; display:flex; align-items:center; justify-content:center; font-size:13px;}
+  .gh-band{background:#F1F3F4; padding:14px 20px 18px;}
+  .gh-band .hd{display:flex; align-items:center; font-size:15px; margin-bottom:10px;}
+  .gh-gal{margin-left:auto; display:flex; align-items:center; gap:4px; font-size:13.5px; font-weight:500; padding:6px 10px; border-radius:6px; cursor:pointer; color:var(--g-ink); border:0; background:none; font-family:inherit;}
+  .gh-gal:hover{background:#E1E3E5;}
+  .gh-row{display:grid; grid-template-columns:repeat(5,1fr); gap:14px;}
+  .gt{cursor:pointer; font-size:13px; border:0; background:none; padding:0; text-align:left; font-family:inherit; color:inherit;}
+  .gt .th{aspect-ratio:8.5/11; background:#fff; border:1px solid #DADCE0; border-radius:4px; margin-bottom:6px; overflow:hidden; position:relative;}
+  .gt:hover .th{border-color:#1A73E8;}
+  .gt .sm{display:block; font-size:11.5px; color:#5F6368;}
+  .gt .th.blank{display:flex; align-items:center; justify-content:center; margin-top:0;}
+  .gh-recent{padding:14px 20px; font-size:14px; color:#5F6368;}
+  .gh-recent .rw{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #F1F3F4; color:var(--g-ink);}
+  .gh-recent .rw img{width:14px;}
+  .gh-gallery{padding:12px 20px 20px;}
+  .gh-gallery .bk{display:flex; align-items:center; gap:10px; font-size:17px; margin-bottom:8px;}
+  .gh-gallery .bk .ms{cursor:pointer; color:#444746;}
+  .gh-cat{font-size:14px; font-weight:500; margin:12px 0 8px;}
+  .gh-gallery .gh-row{grid-template-columns:repeat(6,1fr); gap:12px;}
+  .th .l{position:absolute; left:12%; height:3px; border-radius:2px; background:#DADCE0;}
+  .gtpl-doc .gpage{max-width:520px; margin:0 auto;}
+  .ph-click{background:#FFF3BF; border-radius:3px; padding:0 3px; cursor:pointer; outline:2px solid transparent;}
+  .ph-click.pulse{animation:gpulse 1.6s ease-in-out infinite;}
+  .ph-click.done{background:none; cursor:default;}
+  .gt.pulse .th{animation:gpulse 1.6s ease-in-out infinite;}
+  .gh-gal.pulse{animation:gpulse 1.6s ease-in-out infinite;}
+  @media (max-width:640px){ .gh-row{grid-template-columns:repeat(3,1fr);} .gh-gallery .gh-row{grid-template-columns:repeat(3,1fr);} .gh-top .srch{display:none;} }
+</style>
+</head>
+<body data-lesson="lesson7-headers-templates" data-hud="7 клас · Колонтитули й шаблони">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Тексти та публікації</div>
+      <h1>Колонтитули, номери сторінок і шаблони</h1>
+      <p>Як підписати й пронумерувати всі сторінки одним рухом і не починати документ з нуля.</p>
+      <button class="btn-primary" onclick="document.getElementById('recap').scrollIntoView()">Почати</button>
+    </div>
+    <!-- Маскот: стос сторінок з колонтитулами й номерами -->
+    <svg class="mascot" viewBox="0 0 140 140" fill="none">
+      <circle cx="70" cy="72" r="56" fill="#ECEDFB"/>
+      <rect x="44" y="14" width="74" height="98" rx="8" fill="#fff" stroke="#B8BCF0" stroke-width="3"/>
+      <rect x="32" y="22" width="74" height="98" rx="8" fill="#fff" stroke="#8D91E0" stroke-width="3"/>
+      <rect x="20" y="30" width="74" height="98" rx="8" fill="#fff" stroke="#4C51BF" stroke-width="3"/>
+      <rect x="20" y="30" width="74" height="17" rx="8" fill="#4C51BF"/>
+      <rect x="20" y="40" width="74" height="7" fill="#4C51BF"/>
+      <rect x="28" y="35" width="34" height="5" rx="2.5" fill="#fff"/>
+      <rect x="30" y="56" width="54" height="5" rx="2.5" fill="#D5D7F2"/>
+      <rect x="30" y="66" width="46" height="5" rx="2.5" fill="#D5D7F2"/>
+      <rect x="30" y="76" width="52" height="5" rx="2.5" fill="#D5D7F2"/>
+      <rect x="30" y="86" width="38" height="5" rx="2.5" fill="#D5D7F2"/>
+      <line x1="26" y1="108" x2="88" y2="108" stroke="#E0E1F4" stroke-width="2" stroke-dasharray="4 4"/>
+      <circle cx="80" cy="118" r="9" fill="#F59F00"/>
+      <text x="80" y="122" font-family="Baloo 2, sans-serif" font-weight="800" font-size="12" fill="#fff" text-anchor="middle">3</text>
+      <path d="M118 26 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z" fill="#F59F00"/>
+      <path d="M126 60 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z" fill="#4C51BF"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" id="recap">
+    <div class="step-label recap">Повторення · Стилі й зміст</div>
+    <h2>Документ-детектив</h2>
+    <p>Путівник оформлювали поспіхом, і в ньому сховалися <b>4 помилки</b> зі стилями й змістом. Порівняй сторінку зі структурою ліворуч і клацни кожну помилку.</p>
+    <div class="exercise" id="detEx">
+      <div class="task-card"><span class="tnum" id="detNum">0 з 4</span><span class="ttext">Клацни абзац або зміст, де щось не так.</span></div>
+      <div class="gd" id="detDoc"></div>
+      <ul class="clues" id="detClues"></ul>
+      <div class="fb" id="detFb"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 1 · Колонтитули</div>
+    <h2>Що повторюється на кожній сторінці</h2>
+    <p><b>Колонтитул</b> — напис угорі чи внизу сторінки, що повторюється на всіх сторінках документа.</p>
+    <svg class="ill" viewBox="0 0 640 230" font-family="Nunito Sans, sans-serif" id="hfIll">
+      <style>
+        #hfIll .band{animation:bandPulse 3s ease-in-out infinite;}
+        #hfIll .p2 .band{animation-delay:.25s;} #hfIll .p3 .band{animation-delay:.5s;}
+        @keyframes bandPulse{0%,100%{opacity:.35;} 30%{opacity:1;}}
+      </style>
+      <g class="p1">
+        <rect x="16" y="14" width="140" height="196" rx="8" fill="#fff" stroke="#DADCE0" stroke-width="2"/>
+        <rect class="band" x="16" y="14" width="140" height="28" rx="8" fill="#ECEDFB"/>
+        <rect x="28" y="25" width="70" height="6" rx="3" fill="#4C51BF"/>
+        <g fill="#E3E6EA"><rect x="28" y="56" width="116" height="6" rx="3"/><rect x="28" y="70" width="98" height="6" rx="3"/><rect x="28" y="84" width="110" height="6" rx="3"/><rect x="28" y="98" width="80" height="6" rx="3"/><rect x="28" y="120" width="116" height="40" rx="5"/></g>
+        <rect class="band" x="16" y="182" width="140" height="28" rx="8" fill="#FFF4DB"/>
+        <rect x="28" y="193" width="50" height="6" rx="3" fill="#C9A35A"/><circle cx="140" cy="196" r="8" fill="#F59F00"/><text x="140" y="200" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">1</text>
+      </g>
+      <g class="p2" transform="translate(166 0)">
+        <rect x="16" y="14" width="140" height="196" rx="8" fill="#fff" stroke="#DADCE0" stroke-width="2"/>
+        <rect class="band" x="16" y="14" width="140" height="28" rx="8" fill="#ECEDFB"/>
+        <rect x="28" y="25" width="70" height="6" rx="3" fill="#4C51BF"/>
+        <g fill="#E3E6EA"><rect x="28" y="56" width="104" height="6" rx="3"/><rect x="28" y="70" width="116" height="6" rx="3"/><rect x="28" y="84" width="90" height="6" rx="3"/><rect x="28" y="106" width="116" height="6" rx="3"/><rect x="28" y="120" width="100" height="6" rx="3"/><rect x="28" y="134" width="112" height="6" rx="3"/></g>
+        <rect class="band" x="16" y="182" width="140" height="28" rx="8" fill="#FFF4DB"/>
+        <rect x="28" y="193" width="50" height="6" rx="3" fill="#C9A35A"/><circle cx="140" cy="196" r="8" fill="#F59F00"/><text x="140" y="200" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">2</text>
+      </g>
+      <g class="p3" transform="translate(332 0)">
+        <rect x="16" y="14" width="140" height="196" rx="8" fill="#fff" stroke="#DADCE0" stroke-width="2"/>
+        <rect class="band" x="16" y="14" width="140" height="28" rx="8" fill="#ECEDFB"/>
+        <rect x="28" y="25" width="70" height="6" rx="3" fill="#4C51BF"/>
+        <g fill="#E3E6EA"><rect x="28" y="56" width="116" height="40" rx="5"/><rect x="28" y="106" width="110" height="6" rx="3"/><rect x="28" y="120" width="84" height="6" rx="3"/></g>
+        <rect class="band" x="16" y="182" width="140" height="28" rx="8" fill="#FFF4DB"/>
+        <rect x="28" y="193" width="50" height="6" rx="3" fill="#C9A35A"/><circle cx="140" cy="196" r="8" fill="#F59F00"/><text x="140" y="200" font-size="10" font-weight="800" fill="#fff" text-anchor="middle">3</text>
+      </g>
+      <g font-size="15" font-weight="700">
+        <path d="M500 40 H 520" stroke="#4C51BF" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="528" y="36" fill="#4C51BF">Верхній</text><text x="528" y="54" fill="#4C51BF">колонтитул</text>
+        <path d="M500 112 H 520" stroke="#868E96" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="528" y="108" fill="#495057">Основний</text><text x="528" y="126" fill="#495057">текст</text>
+        <path d="M500 190 H 520" stroke="#F59F00" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="528" y="186" fill="#9A5B00">Нижній</text><text x="528" y="204" fill="#9A5B00">колонтитул</text>
+      </g>
+    </svg>
+    <ul>
+      <li>Пишеш колонтитул <b>один раз</b> — він з'являється на всіх сторінках.</li>
+      <li>Там зазвичай: назва документа чи розділу, автор, дата, номер сторінки.</li>
+    </ul>
+    <p class="soft">Що доречно розмістити в колонтитулі, а що — в основному тексті?</p>
+    <div id="hfYesNo"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 2 · Колонтитули й номери в Google Документах</div>
+    <h2>Оформи шкільну газету</h2>
+    <p>Усе потрібне — у меню <b>Вставити → Елементи сторінки</b>. Номери сторінок програма ставить і <b>перераховує сама</b>, коли сторінок стає більше чи менше.</p>
+    <h3>Як змінити колонтитул</h3>
+    <div class="frames">
+      <figure class="frame"><figcaption><span class="num">1</span>Двічі клацни колонтитул</figcaption>
+        <div class="fpage"><div class="pg"><div class="fh hot">Газета «Сова» · 7-Б</div><div class="fb2"><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i></div></div>
+          <span class="rip" style="left:158px; top:12px"></span><span class="rip r2" style="left:158px; top:12px"></span>
+          <svg class="ptr" style="left:168px; top:22px" viewBox="0 0 18 22"><path d="M1 1 L1 17 L5.5 13 L8.5 20 L11.5 18.6 L8.6 12 L14.5 12 Z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg></div></figure>
+      <figure class="frame"><figcaption><span class="num">2</span>Зміни текст чи оформлення</figcaption>
+        <div class="fpage"><div class="pg"><div class="fh ed"><b>Газета «Сова» · 7-Б</b><span class="caret" style="display:inline-block; width:1px; height:1.1em; background:#000; vertical-align:text-bottom; animation:caret 1s steps(1) infinite"></span></div><div class="fb2 dim"><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i></div></div>
+          <div class="bar"><span>☐ Інша перша сторінка</span><span class="op">Опції ▾</span></div></div></figure>
+      <figure class="frame"><figcaption><span class="num">3</span>Клацни в основному тексті — готово</figcaption>
+        <div class="fpage"><div class="pg"><div class="fh"><b style="color:#202124">Газета «Сова» · 7-Б</b></div><div class="fb2"><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i></div></div>
+          <svg class="ptr" style="left:90px; top:96px" viewBox="0 0 18 22"><path d="M1 1 L1 17 L5.5 13 L8.5 20 L11.5 18.6 L8.6 12 L14.5 12 Z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg></div></figure>
+    </div>
+    <ul>
+      <li>Зміна в колонтитулі однієї сторінки з'являється на всіх.</li>
+      <li><b>«Інша перша сторінка»</b> — титульна сторінка без колонтитула або зі своїм.</li>
+    </ul>
+    <h3>Як видалити колонтитул</h3>
+    <div class="frames">
+      <figure class="frame"><figcaption><span class="num">1</span>Двічі клацни колонтитул і натисни «Опції»</figcaption>
+        <div class="fpage"><div class="pg"><div class="fh ed">Газета «Сова» · 7-Б</div><div class="fb2 dim"><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i></div></div>
+          <div class="bar"><span>☐ Інша перша сторінка</span><span class="op hot2">Опції ▾</span></div><svg class="ptr" style="left:180px; top:62px" viewBox="0 0 18 22"><path d="M1 1 L1 17 L5.5 13 L8.5 20 L11.5 18.6 L8.6 12 L14.5 12 Z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg></div></figure>
+      <figure class="frame"><figcaption><span class="num">2</span>Обери «Вилучити верхній колонтитул»</figcaption>
+        <div class="fpage"><div class="pg"><div class="fh ed">Газета «Сова» · 7-Б</div><div class="fb2 dim"><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i></div></div>
+          <div class="fmenu"><div>Формат колонтитула</div><div>Номери сторінок</div><div class="on">Вилучити верхній колонтитул</div></div><svg class="ptr" style="left:192px; top:122px" viewBox="0 0 18 22"><path d="M1 1 L1 17 L5.5 13 L8.5 20 L11.5 18.6 L8.6 12 L14.5 12 Z" fill="#fff" stroke="#000" stroke-width="1.3" stroke-linejoin="round"/></svg></div></figure>
+      <figure class="frame"><figcaption><span class="num">3</span>Колонтитул зник з усіх сторінок</figcaption>
+        <div class="fpage"><div class="pg" style="position:relative"><div class="fh" style="min-height:14px"></div><div class="fb2"><i></i><i style="width:80%"></i><i></i><i style="width:60%"></i></div></div>
+          <span class="gone">✓</span></div></figure>
+    </div>
+    <p class="soft">Нижній колонтитул видаляють так само: «Опції» → «Вилучити нижній колонтитул». Номери сторінок живуть у колонтитулі — зникнуть разом із ним.</p>
+    <div class="exercise" id="hfEx">
+      <div class="task-card"><span class="tnum" id="hfNum">1 з 5</span><span class="ttext" id="hfTask"></span></div>
+      <div class="gd" id="hfDoc"></div>
+      <div class="fb" id="hfFb"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 3 · Шаблони документів</div>
+    <h2>Готова заготовка — лише заповни</h2>
+    <p><b>Шаблон</b> — заготовка документа з готовою будовою й оформленням. Лишається замінити підказки своїм текстом.</p>
+    <p class="soft">Клацни шаблон — і побачиш, як він виглядатиме заповненим.</p>
+    <div class="tpls" id="tpls"></div>
+    <h3>Як обрати шаблон у Google Документах</h3>
+    <p>На головному екрані Документів угорі праворуч — <b>«Галерея шаблонів»</b>. Обраний шаблон відкривається <b>копією</b>: оригінал у галереї не змінюється.</p>
+    <div class="exercise" id="gtEx">
+      <div class="task-card"><span class="tnum" id="gtNum">1 з 3</span><span class="ttext" id="gtTask"></span></div>
+      <div class="gh" id="gtWin"></div>
+      <div class="fb" id="gtFb"></div>
+    </div>
+    <p class="soft">Який шаблон обрати?</p>
+    <div id="tplList"></div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Колонтитули та нумерація сторінок. Шаблони документів» · 7 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script>
+const ms = i=>`<span class="ms">${i}</span>`;
+const $ = id=>document.getElementById(id);
+const flash = el=>{ el.classList.remove('wrong-flash'); void el.offsetWidth; el.classList.add('wrong-flash'); setTimeout(()=>el.classList.remove('wrong-flash'), 650); };
+const LOGO = '../../assets/logos/docs.svg';
+// Перемішати варіанти, зберігши правильну відповідь
+const mix = list=>list.map(it=>{ const o = shuffle(it.opts.map((t, i)=>({ t, ok:i === it.correct }))); return { ...it, opts:o.map(x=>x.t), correct:o.findIndex(x=>x.ok) }; });
+function gdHead(name){
+  const menu = ['Файл', 'Редагувати', 'Вигляд', 'Вставити', 'Формат', 'Інструменти', 'Розширення', 'Довідка']
+    .map(m=>`<span class="act" data-m="${m}">${m}</span>`).join('');
+  return `<div class="gd-top"><img src="${LOGO}" alt=""><div class="nm">${name}${ms('star')}${ms('cloud_done')}</div><div class="share">${ms('lock')}Надати доступ</div></div>
+    <div class="gd-menu">${menu}</div>
+    <div class="gd-tools">${ms('search')}${ms('undo')}${ms('redo')}${ms('print')}<span class="sep"></span><span class="tx">100%</span><span class="sep"></span><span class="tx" style="color:var(--g-ink)">Звичайний текст ${ms('arrow_drop_down')}</span><span class="sep"></span><span class="tx" style="color:var(--g-ink)">Arial</span><span class="sep"></span><span class="tx">−</span><span class="tx size">11</span><span class="tx">+</span><span class="sep"></span><span class="tb" data-tb="bold">${ms('format_bold')}</span>${ms('format_italic')}${ms('format_underlined')}${ms('format_color_text')}</div>`;
+}
+
+/* ---------- ПОВТОРЕННЯ: ДОКУМЕНТ-ДЕТЕКТИВ ---------- */
+(function(){
+  // [текст, клас, помилка?]
+  const P = [
+    ['Чудеса України', 's-title'],
+    ['TOC', 'toc', 'Зміст застарів: розділ «Водоспади» дописали пізніше, а зміст не оновили. Треба натиснути «Оновити».'],
+    ['Природа', 's-h1'],
+    ['Говерла', 's-h2'],
+    ['Найвища гора України — 2061 метр.', ''],
+    ['Синевир', 's-fake', '«Синевир» зроблено великим і жирним вручну, без стилю заголовка, тому його немає ні в структурі, ні в змісті.'],
+    ['Найбільше озеро українських Карпат.', ''],
+    ['Замки', 's-h1'],
+    ['Кам\'янець-Подільська фортеця', 's-h2'],
+    ['Олеський замок', 's-h1', '«Олеський замок» має стиль «Заголовок 1», тож став окремим розділом. Потрібен «Заголовок 2» — як у фортеці.'],
+    ['Водоспади', 's-h1'],
+    ['Шипіт', 's-h2'],
+    ['Найвідоміший водоспад Закарпаття, висота каскадів — близько 10 метрів.', 's-hlong', 'Звичайне речення отримало стиль заголовка — і ціле речення потрапило в структуру. Опису потрібен «Звичайний текст».']
+  ];
+  const outline = [['Природа', 1], ['Говерла', 2], ['Замки', 1], ['Кам\'янець-Подільська фортеця', 2], ['Олеський замок', 1], ['Водоспади', 1], ['Шипіт', 2], ['Найвідоміший водоспад Закарпаття, висота каскадів — близько 10 метрів.', 2]];
+  const toc = [['Природа', 1], ['Говерла', 2], ['Замки', 1], ['Кам\'янець-Подільська фортеця', 2], ['Олеський замок', 1]];
+  const doc = $('detDoc');
+  doc.innerHTML = gdHead('Чудеса України') + `<div class="gd-body"><div class="outline"><div class="oh">${ms('list_alt')}Структура документа</div>${outline.map(([t, l])=>`<span class="oi l${l}">${t}</span>`).join('')}</div>
+    <div class="gpage">${P.map(([t, c], i)=>t === 'TOC'
+      ? `<div class="gp toc" data-i="${i}">${toc.map(([x, l])=>`<a class="l${l}">${x}</a>`).join('')}</div>`
+      : `<p class="gp ${c}" data-i="${i}">${t}</p>`).join('')}</div></div>`;
+  const total = P.filter(p=>p[2]).length;
+  const hit = trackTask($('detEx'), total, total + 2);
+  let n = 0;
+  doc.querySelectorAll('.gp').forEach(el=>el.addEventListener('click', ()=>{
+    const p = P[+el.dataset.i];
+    if(el.classList.contains('found')) return;
+    if(!p[2]){ flash(el); $('detFb').textContent = 'Тут усе гаразд — порівняй зі структурою ліворуч.'; return; }
+    el.classList.add('found'); el.dataset.n = ++n;
+    $('detClues').insertAdjacentHTML('beforeend', `<li><b class="n">${n}</b><span>${p[2]}</span></li>`);
+    $('detNum').textContent = `${n} з ${total}`;
+    addNeurons(1); hit();
+    $('detFb').textContent = n === total ? 'Усі помилки знайдено — ти справжній детектив документів!' : '';
+    if(n === total) addNeurons(2);
+  }));
+})();
+
+/* ---------- КРОК 1: КОЛОНТИТУЛ ЧИ ОСНОВНИЙ ТЕКСТ ---------- */
+makeYesNo('hfYesNo', [
+  { text:'Номер сторінки', correct:true },
+  { text:'Назва реферату на кожній сторінці', correct:true },
+  { text:'Таблиця з результатами опитування', correct:false, why:'Таблиця стосується лише одного місця документа — це основний текст.' },
+  { text:'Ім\'я автора й клас', correct:true },
+  { text:'Висновок до розділу', correct:false, why:'Висновок пишуть один раз у потрібному місці, а не на кожній сторінці.' },
+  { text:'Дата: «Грудень 2026»', correct:true }
+], 'Колонтитул', 'Основний текст');
+
+/* ---------- КРОК 2: ЕМУЛЯТОР КОЛОНТИТУЛІВ ---------- */
+(function(){
+  const doc = $('hfDoc');
+  const HEAD = 'Газета «Сова» · 7-Б', FOOT = 'Грудень 2026';
+  const st = { header:false, footer:false, num:null, first:false };
+  const TASKS = [
+    { key:'header', text:'Додай верхній колонтитул з назвою газети.' },
+    { key:'footer', text:'Додай нижній колонтитул з датою.' },
+    { key:'bold', text:'Зроби назву газети в колонтитулі жирною: двічі клацни колонтитул і натисни B.' },
+    { key:'num', text:'Додай номери сторінок унизу праворуч — але не на титульній сторінці.' },
+    { key:'first', text:'Прибери колонтитул з титульної сторінки: двічі клацни його й обери потрібне.' }
+  ];
+  let t = 0, edit = null, lastAdded = null;
+  const hit = trackTask($('hfEx'), TASKS.length, TASKS.length + 2);
+  doc.innerHTML = gdHead('Шкільна газета') + `<div class="gd-drop" id="hfDrop" hidden></div><div class="gpages" id="hfPages"></div>`;
+  const drop = $('hfDrop'), fb = $('hfFb');
+  const BODY = [
+    `<div class="ttl">Сова</div><div class="sub">Шкільна газета 7-Б класу</div><div class="sub">Грудень</div>`,
+    `<div class="h">Новини класу</div><div class="ln"></div><div class="ln" style="width:85%"></div><div class="ln"></div><div class="ph"></div><div class="ln" style="width:70%"></div><div class="ln"></div>`,
+    `<div class="h">Кросворд</div><div class="ph" style="height:34%"></div><div class="ln"></div><div class="ln" style="width:60%"></div>`
+  ];
+  const key = ()=>TASKS[t] && TASKS[t].key;
+  function render(){
+    const pages = $('hfPages');
+    pages.classList.toggle('editing', edit !== null);
+    pages.innerHTML = BODY.map((b, i)=>{
+      const showH = st.header && !(st.first && i === 0);
+      const showN = st.num && !(st.num.skip && i === 0);
+      const nTop = showN && st.num.pos === 't', nBot = showN && st.num.pos === 'b';
+      const fresh = k=>lastAdded === k ? ' fresh' : '';
+      const hint = edit === null && st.header && (key() === 'bold' || key() === 'first') && (key() === 'bold' || i === 0) ? ' dbl' : '';
+      return `<div class="gp3">
+        <div class="hz${st.header ? ' on click' : ''}${hint}${fresh('header')}" data-p="${i}"><span class="hl-txt${st.bold ? ' bold' : ''}">${showH ? HEAD : ''}${edit === i ? '<span class="caret"></span>' : ''}</span><span class="pn">${nTop ? i + 1 : ''}</span></div>
+        <div class="pbody">${b}</div>
+        <div class="hz foot${st.footer || st.num ? ' on' : ''}${fresh('footer')}${lastAdded === 'num' ? ' fresh' : ''}"><span class="hl-txt">${st.footer ? FOOT : ''}</span><span class="pn">${nBot ? i + 1 : ''}</span></div>
+        ${edit === i ? `<div class="hopt"><label class="hfFirst${key() === 'first' ? ' pulse' : ''}"><input type="checkbox"${st.first ? ' checked' : ''}> Інша перша сторінка</label><span class="op">Опції ▾</span></div>` : ''}
+      </div>`;
+    }).join('');
+    lastAdded = null;
+    pages.querySelectorAll('.hz:not(.foot)').forEach(z=>{
+      z.addEventListener('dblclick', e=>{
+        e.stopPropagation(); if(!st.header) return;
+        edit = +z.dataset.p; fb.textContent = 'Ти в колонтитулі: основний текст поблід. Щоб вийти — клацни в основному тексті.'; render();
+      });
+      z.addEventListener('click', e=>{
+        e.stopPropagation();
+        if(st.header && edit === null && (key() === 'bold' || key() === 'first')) fb.textContent = 'Клацни двічі — тоді колонтитул можна змінювати.';
+      });
+    });
+    pages.querySelectorAll('.pbody').forEach(b=>b.addEventListener('click', ()=>{ if(edit !== null){ edit = null; fb.textContent = 'Ти вийшов з колонтитула.'; render(); } }));
+    const fl = pages.querySelector('.hfFirst');
+    if(fl){
+      fl.addEventListener('click', e=>e.stopPropagation());
+      fl.querySelector('input').addEventListener('change', e=>{
+        if(key() === 'first' && e.target.checked){ st.first = true; edit = null; lastAdded = 'header'; done('Тепер титульна сторінка — без колонтитула. А на інших він лишився!'); }
+        else { e.target.checked = st.first; fb.textContent = 'Спершу виконай поточне завдання.'; }
+      });
+    }
+    const bBtn = doc.querySelector('[data-tb="bold"]');
+    bBtn.classList.toggle('on', edit !== null && st.bold);
+    bBtn.classList.toggle('pulse', key() === 'bold' && edit !== null);
+    doc.querySelector('[data-m="Вставити"]').classList.toggle('pulse', ['header', 'footer', 'num'].includes(key()));
+  }
+  doc.querySelector('[data-tb="bold"]').addEventListener('click', e=>{
+    e.stopPropagation();
+    const b = e.currentTarget;
+    if(key() !== 'bold'){ fb.textContent = key() ? `Зараз завдання ${t + 1}.` : 'Газету вже оформлено.'; return; }
+    if(edit === null){ flash(b); fb.textContent = 'Спершу двічі клацни колонтитул — інакше B змінить основний текст.'; return; }
+    st.bold = true; lastAdded = 'header';
+    done('Змінив на одній сторінці — назва стала жирною на всіх!');
+  });
+  function done(msg){
+    addNeurons(1); hit(); t++;
+    render();
+    if(t < TASKS.length){ $('hfNum').textContent = `${t + 1} з ${TASKS.length}`; $('hfTask').textContent = TASKS[t].text; fb.textContent = msg; }
+    else { $('hfNum').textContent = '✓'; $('hfTask').textContent = 'Газету оформлено!'; fb.textContent = msg + ' Газету оформлено 🎉'; addNeurons(2); }
+  }
+  const close = ()=>{ drop.hidden = true; doc.querySelectorAll('.gd-menu span').forEach(s=>s.classList.remove('open')); };
+  const it = (ic, label, act, arr)=>`<div class="it" data-act="${act}">${ms(ic)}<span>${label}</span>${arr ? '<span class="ms arr">arrow_right</span>' : ''}</div>`;
+  function openInsert(span){
+    const r = span.getBoundingClientRect(), b = doc.getBoundingClientRect();
+    drop.style.left = Math.max(6, Math.min(r.left - b.left, b.width - 230)) + 'px';
+    drop.style.top = (r.bottom - b.top + 2) + 'px';
+    drop.innerHTML = `<div class="gpop" id="m1">${it('image', 'Зображення', 'x', 1)}${it('table', 'Таблиця', 'x', 1)}${it('draw', 'Малюнок', 'x', 1)}${it('insert_chart', 'Діаграма', 'x', 1)}${it('horizontal_rule', 'Горизонтальна лінія', 'x')}<div class="div"></div>${it('link', 'Посилання', 'x')}${it('add_comment', 'Коментар', 'x')}<div class="div"></div>${it('note_stack', 'Елементи сторінки', 'pe', 1)}</div>`;
+    drop.hidden = false; span.classList.add('open');
+  }
+  function openPE(row){
+    drop.querySelectorAll('#m2,#m3').forEach(e=>e.remove());
+    drop.querySelectorAll('#m1 .it').forEach(e=>e.classList.remove('open')); row.classList.add('open');
+    drop.insertAdjacentHTML('beforeend', `<div class="gpop" id="m2">${it('numbers', 'Номер сторінки', 'pn', 1)}${it('page_header', 'Верхній колонтитул', 'header')}${it('page_footer', 'Нижній колонтитул', 'footer')}${it('insert_page_break', 'Розрив', 'x', 1)}${it('toc', 'Зміст', 'x', 1)}</div>`);
+  }
+  function openPN(row){
+    drop.querySelectorAll('#m3').forEach(e=>e.remove());
+    drop.querySelectorAll('#m2 .it').forEach(e=>e.classList.remove('open')); row.classList.add('open');
+    const o = (pos, skip)=>`<button class="pnopt" data-pos="${pos}" data-skip="${skip}" title="${pos === 't' ? 'Угорі' : 'Унизу'}${skip ? ', без першої сторінки' : ', на всіх сторінках'}">${skip ? `<i class="${pos}">—</i>` : `<i class="${pos}">1</i>`}<b class="${pos}">${skip ? 2 : 1}</b></button>`;
+    drop.insertAdjacentHTML('beforeend', `<div class="gpop" id="m3"><div style="padding:4px 12px 0; font-size:12px; color:var(--g-soft)">Номер сторінки</div><div class="pnopts">${o('t', 0)}${o('b', 0)}${o('t', 1)}${o('b', 1)}</div><div class="div"></div><div class="it" data-act="x"><span>Кількість сторінок</span></div><div class="it" data-act="x"><span>Інші опції</span></div></div>`);
+  }
+  doc.querySelector('.gd-menu').addEventListener('click', e=>{
+    const s = e.target.closest('span[data-m]'); if(!s) return;
+    e.stopPropagation();
+    const wasOpen = s.classList.contains('open'); close();
+    if(wasOpen) return;
+    if(s.dataset.m === 'Вставити') openInsert(s);
+    else { flash(s); fb.textContent = 'Колонтитули й номери сторінок — у меню «Вставити».'; }
+  });
+  drop.addEventListener('click', e=>{
+    e.stopPropagation();
+    if(t >= TASKS.length && !e.target.closest('[data-act="pe"], [data-act="pn"]')){ close(); return; }
+    const pn = e.target.closest('.pnopt');
+    if(pn){
+      const pos = pn.dataset.pos, skip = pn.dataset.skip === '1';
+      if(!TASKS[t] || TASKS[t].key !== 'num'){ close(); fb.textContent = `Спершу — завдання ${t + 1}.`; return; }
+      if(pos !== 'b' || !skip){ flash(pn); fb.textContent = pos !== 'b' ? 'Цей варіант ставить номер угорі, а треба внизу.' : 'Цей варіант ставить номер і на титульну сторінку. Подивись на позначку «—» на першій сторінці.'; return; }
+      st.num = { pos, skip }; lastAdded = 'num'; close();
+      done('Номери з\'явились унизу праворуч, а на титульній їх немає.');
+      return;
+    }
+    const row = e.target.closest('.it'); if(!row) return;
+    const a = row.dataset.act;
+    if(a === 'pe') return openPE(row);
+    if(a === 'pn') return openPN(row);
+    if(a === 'x'){ flash(row); fb.textContent = 'Не те. Потрібне — в «Елементах сторінки».'; return; }
+    if(t >= TASKS.length){ close(); return; }
+    const key = TASKS[t].key;
+    if(a !== key){
+      if(key === a || (a === 'header' && st.header) || (a === 'footer' && st.footer)){ close(); fb.textContent = 'Цей колонтитул уже є.'; return; }
+      flash(row); fb.textContent = key === 'num' ? 'Тепер потрібні номери сторінок.' : key === 'first' || key === 'bold' ? 'Колонтитул уже є — двічі клацни його.' : `Перечитай завдання: потрібен ${key === 'header' ? 'верхній' : 'нижній'} колонтитул.`; return;
+    }
+    st[a] = true; lastAdded = a; close();
+    done(a === 'header' ? 'Написав один раз — колонтитул з\'явився на всіх трьох сторінках!' : 'Дата тепер унизу кожної сторінки.');
+  });
+  document.addEventListener('click', e=>{ if(!doc.contains(e.target)) close(); });
+  doc.addEventListener('click', e=>{ if(!drop.contains(e.target)) close(); });
+  $('hfTask').textContent = TASKS[0].text;
+  render();
+})();
+
+/* ---------- КРОК 3: ШАБЛОНИ ---------- */
+(function(){
+  const ART = {
+    avatar:`<svg viewBox="0 0 40 40"><rect width="40" height="40" fill="#FFE3A3"/><path d="M6 40c1-9 7-13 14-13s13 4 14 13z" fill="#F08C00"/><circle cx="20" cy="17" r="8" fill="#F5C7A9"/><path d="M12 16c0-6 4-9 8-9s9 3 8 9c-2-3-5-4-8-4s-6 1-8 4z" fill="#5C3B1E"/><circle cx="17" cy="18" r="1" fill="#1B1B3A"/><circle cx="23" cy="18" r="1" fill="#1B1B3A"/><path d="M17.5 21.5q2.5 2 5 0" stroke="#1B1B3A" stroke-width="1" fill="none" stroke-linecap="round"/></svg>`,
+    land:`<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#BFE0FF"/><circle cx="45" cy="15" r="7" fill="#FFC93C"/><path d="M0 42 L16 22 L28 36 L38 26 L60 46 V60 H0z" fill="#7C83E0"/><path d="M16 22 L21 28 L18 27 L14 29z" fill="#fff"/><path d="M0 48 Q20 40 36 48 T60 46 V60 H0z" fill="#51CF66"/><path d="M0 54 Q24 48 60 56 V60 H0z" fill="#2F9E44"/></svg>`,
+    house3d:`<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#FFF0D6"/><path d="M10 50 L30 58 L50 50 L30 42z" fill="#E6C99A" opacity=".7"/><path d="M14 30 L30 37 V54 L14 47z" fill="#F08C00"/><path d="M30 37 L46 30 V47 L30 54z" fill="#FFA94D"/><path d="M12 31 L24 13 L32 36z" fill="#C92A2A"/><path d="M24 13 L40 7 L48 30 L32 36z" fill="#E03131"/><path d="M36 38 L42 35.5 V44 L36 46.5z" fill="#4C51BF"/><path d="M19 39 L25 41.5 V49 L19 46.5z" fill="#BFE0FF"/></svg>`,
+    site:`<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#D3F9D8"/><rect x="7" y="10" width="46" height="40" rx="4" fill="#fff" stroke="#2F9E44" stroke-width="1.5"/><rect x="7" y="10" width="46" height="8" rx="4" fill="#2F9E44"/><circle cx="12" cy="14" r="1.4" fill="#fff"/><circle cx="16.5" cy="14" r="1.4" fill="#fff"/><rect x="12" y="23" width="36" height="11" rx="2" fill="#8CE99A"/><rect x="12" y="38" width="16" height="7" rx="2" fill="#FFC93C"/><rect x="32" y="38" width="16" height="7" rx="2" fill="#74C0FC"/></svg>`,
+    notes:`<svg viewBox="0 0 46 30"><path d="M4 6 l1.5 3.5 3.5 1.5 -3.5 1.5 -1.5 3.5 -1.5 -3.5 -3.5 -1.5 3.5 -1.5z" fill="#FFD43B"/><path d="M40 2 l1.2 2.8 2.8 1.2 -2.8 1.2 -1.2 2.8 -1.2 -2.8 -2.8 -1.2 2.8 -1.2z" fill="#FFD43B"/><path d="M17 22 V6 L33 2 V18" stroke="#fff" stroke-width="2.4" fill="none" stroke-linejoin="round"/><path d="M17 6 L33 2 V6.5 L17 10.5z" fill="#fff"/><ellipse cx="14" cy="23" rx="4" ry="3" fill="#fff" transform="rotate(-20 14 23)"/><ellipse cx="30" cy="19" rx="4" ry="3" fill="#fff" transform="rotate(-20 30 19)"/></svg>`
+  };
+  const P = (a, b)=>`<span class="ph-t"><span class="a">${a}</span><span class="b">${b}</span></span>`;
+  const T = [
+    { nm:'Резюме', pv:`<div style="display:grid;grid-template-columns:34% 1fr;height:100%"><div style="background:#4C51BF;color:#fff;padding:8px 6px"><div style="width:34px;height:34px;border-radius:50%;overflow:hidden;margin-bottom:6px"><div class="ia imgph">${ms('person')}</div><div class="ib">${ART.avatar}</div></div><b>${P('[Ім\'я]', 'Іра Коваль')}</b><div style="margin-top:6px;opacity:.85">${P('[Пошта]', 'ira@ukr.net')}</div></div><div style="padding:8px 8px"><b style="color:#4C51BF">Навички</b><div>${P('[Навичка 1]', 'Python, Canva')}</div><div>${P('[Навичка 2]', 'англійська B1')}</div><b style="color:#4C51BF;display:block;margin-top:6px">Досвід</b><div>${P('[Де і коли]', 'Гурток Python, 2025–2026')}</div></div></div>` },
+    { nm:'Портфоліо', pv:`<div style="padding:8px"><b style="font-size:12px;color:#D9480F">${P('[Мої роботи]', 'Мої роботи · Марко')}</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:6px">${['land', 'house3d', 'site'].map((k, i)=>`<div><div style="aspect-ratio:1;border-radius:5px;overflow:hidden"><div class="ia imgph">${ms('image')}</div><div class="ib">${ART[k]}</div></div><div style="margin-top:2px">${P('[Назва]', ['Малюнок', '3D-модель', 'Сайт'][i])}</div></div>`).join('')}</div></div>` },
+    { nm:'Буклет', pv:`<div style="display:grid;grid-template-columns:repeat(3,1fr);height:100%">${[0, 1, 2].map(i=>`<div style="border-right:1px dashed #C9CCD1;padding:6px 5px;${i === 2 ? 'background:#ECEDFB;border:0' : ''}">${i === 2 ? `<b style="color:#4C51BF">${P('[Назва]', 'Шкільний музей')}</b><div style="height:34%;border-radius:4px;background:#C5CAF5;margin-top:5px"></div>` : `<b>${P('[Розділ]', i ? 'Як дійти' : 'Експонати')}</b><div style="height:3px;background:#E3E6EA;margin:5px 0"></div><div style="height:3px;background:#E3E6EA;margin:5px 0;width:80%"></div><div style="height:3px;background:#E3E6EA;margin:5px 0"></div>`}</div>`).join('')}</div>` },
+    { nm:'Афіша', pv:`<div style="height:100%;background:linear-gradient(160deg,#4C51BF,#D9480F);color:#fff;padding:9px;text-align:center"><div style="width:46px;height:30px;margin:0 auto 2px">${ART.notes}</div><b style="font-size:14px;display:block;font-family:'Baloo 2',sans-serif">${P('[ПОДІЯ]', 'КОНЦЕРТ')}</b><div>${P('[Дата й час]', 'П\'ятниця, 15:00')}</div><div style="margin-top:4px;opacity:.85">${P('[Місце]', 'Актова зала')}</div></div>` },
+    { nm:'Лист', pv:`<div style="padding:9px"><div style="text-align:right;color:#5F6368">${P('[Дата]', '9 грудня 2026')}</div><b style="display:block;margin:6px 0">${P('[Звертання]', 'Шановна пані директорко!')}</b><div style="height:3px;background:#E3E6EA;margin:5px 0"></div><div style="height:3px;background:#E3E6EA;margin:5px 0;width:85%"></div><div style="height:3px;background:#E3E6EA;margin:5px 0"></div><div style="text-align:right;margin-top:6px">${P('[Підпис]', 'Учні 7-Б')}</div></div>` },
+    { nm:'Розклад', pv:`<div style="padding:8px"><b style="color:#4C51BF">${P('[Тиждень]', 'Розклад 7-Б')}</b><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:6px">${['Пн', 'Вт', 'Ср', 'Чт', 'Пт'].map((d, i)=>`<div style="background:#ECEDFB;border-radius:3px;padding:2px;text-align:center"><b>${d}</b><div style="margin-top:2px">${P('[ … ]', ['Мат.', 'Укр.', 'Інф.', 'Англ.', 'Фіз.'][i])}</div></div>`).join('')}</div></div>` }
+  ];
+  const box = $('tpls');
+  box.innerHTML = T.map(t=>`<button class="tpl"><div class="pv">${t.pv}</div><div class="nm">${t.nm}<span class="st">шаблон</span></div></button>`).join('');
+  box.querySelectorAll('.tpl').forEach(b=>b.addEventListener('click', ()=>{
+    b.classList.toggle('filled'); b.querySelector('.st').textContent = b.classList.contains('filled') ? 'заповнено' : 'шаблон';
+  }));
+})();
+/* ---------- КРОК 3: ЯК ОБРАТИ ШАБЛОН ---------- */
+(function(){
+  const win = $('gtWin'), fb = $('gtFb');
+  const TASKS = ['Відкрий «Галерею шаблонів».', 'Знайди в галереї шаблон резюме й клацни його.', 'Шаблон відкрився копією. Клацни підказку [Ім\'я] й заміни її своїм ім\'ям.'];
+  const hit = trackTask($('gtEx'), TASKS.length, TASKS.length);
+  let t = 0;
+  // Мініатюри шаблонів: кольорова смуга + рядки
+  const th = (c, kind)=>{
+    const lines = (top, n, w = [70, 55, 62, 48])=>Array.from({ length:n }, (_, i)=>`<i class="l" style="top:${top + i * 9}%; width:${w[i % w.length]}%"></i>`).join('');
+    const K = {
+      cv:`<i style="position:absolute;left:0;top:0;bottom:0;width:30%;background:${c}"></i><i style="position:absolute;left:7%;top:7%;width:16%;aspect-ratio:1;border-radius:50%;background:#fff"></i><i class="l" style="left:38%;top:9%;width:45%;height:5px;background:${c}"></i>${Array.from({ length:7 }, (_, i)=>`<i class="l" style="left:38%;top:${22 + i * 9}%;width:${[50, 40, 46, 30, 50, 36, 44][i]}%"></i>`).join('')}`,
+      cv2:`<i class="l" style="top:8%;width:60%;height:6px;background:${c}"></i><i class="l" style="top:16%;width:40%"></i><i style="position:absolute;left:12%;right:12%;top:23%;height:2px;background:${c}"></i>${lines(30, 7)}`,
+      letter:`<i class="l" style="top:8%;left:auto;right:12%;width:25%"></i><i class="l" style="top:20%;width:40%;background:${c}"></i>${lines(32, 6)}<i class="l" style="top:88%;left:auto;right:12%;width:22%"></i>`,
+      news:`<i style="position:absolute;left:0;right:0;top:0;height:16%;background:${c}"></i><i style="position:absolute;left:12%;top:24%;width:76%;height:22%;background:#E8EAFD;border-radius:3px"></i>${lines(54, 5)}`,
+      report:`<i style="position:absolute;left:12%;top:10%;width:76%;height:36%;background:${c};border-radius:3px"></i><i class="l" style="top:54%;width:60%;height:5px;background:#5F6368"></i>${lines(64, 4)}`,
+      plan:`<i class="l" style="top:9%;width:50%;height:5px;background:${c}"></i>${Array.from({ length:5 }, (_, i)=>`<i style="position:absolute;left:12%;right:12%;top:${22 + i * 14}%;height:10%;border:1px solid #DADCE0;border-left:4px solid ${c}"></i>`).join('')}`
+    };
+    return `<div class="th">${K[kind]}</div>`;
+  };
+  const tile = (name, sub, c, kind, attr = '')=>`<button class="gt" ${attr}>${th(c, kind)}${name}${sub ? `<span class="sm">${sub}</span>` : ''}</button>`;
+  const top = `<div class="gh-top"><img src="${LOGO}" alt=""><span class="ttl">Документи</span><div class="srch">${ms('search')}Пошук</div><div class="av">І</div></div>`;
+  function home(){
+    win.innerHTML = top + `<div class="gh-band"><div class="hd">Створити новий документ<button class="gh-gal${t === 0 ? ' pulse' : ''}" id="gtGal">Галерея шаблонів ${ms('unfold_more')}</button></div>
+      <div class="gh-row"><button class="gt" data-x="blank"><div class="th blank"><svg width="46" height="46" viewBox="0 0 46 46"><path d="M23 6v34M6 23h34" stroke-width="5" stroke-linecap="round" fill="none" stroke="url(#gplus)"/><defs><linearGradient id="gplus" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#4285F4"/><stop offset=".35" stop-color="#EA4335"/><stop offset=".65" stop-color="#FBBC04"/><stop offset="1" stop-color="#34A853"/></linearGradient></defs></svg></div>Пустий документ</button>
+      ${tile('Резюме', '', '#3C4043', 'cv2', 'data-x="other"')}${tile('Лист', '', '#12B5CB', 'letter', 'data-x="other"')}${tile('Проєкт', '', '#F29900', 'report', 'data-x="other"')}${tile('Бюлетень', '', '#8E7CC3', 'news', 'data-x="other"')}</div></div>
+      <div class="gh-recent">Останні документи<div class="rw"><img src="${LOGO}" alt="">Шкільна газета</div><div class="rw"><img src="${LOGO}" alt="">Путівник Сонячною системою</div></div>`;
+    $('gtGal').addEventListener('click', ()=>{ if(t === 0){ step('Тут шаблони згруповано за темами.'); } gallery(); });
+    win.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click', ()=>{
+      if(t !== 0) return;
+      flash(b.querySelector('.th'));
+      fb.textContent = b.dataset.x === 'blank' ? 'Це порожній документ — без шаблону.' : 'Тут лише кілька шаблонів. Усі — у «Галереї шаблонів».';
+    }));
+  }
+  function gallery(){
+    const cat = (name, tiles)=>`<div class="gh-cat">${name}</div><div class="gh-row">${tiles}</div>`;
+    win.innerHTML = top + `<div class="gh-gallery"><div class="bk">${ms('arrow_back')}Галерея шаблонів</div>
+      ${cat('Резюме', tile('Резюме', '', '#3C4043', 'cv2', 'data-cv') + tile('Резюме', '', '#E06055', 'cv', 'data-cv') + tile('Резюме', '', '#4C51BF', 'cv', 'data-cv'))}
+      ${cat('Листи', tile('Лист', '', '#12B5CB', 'letter', 'data-o') + tile('Лист', '', '#3C4043', 'letter', 'data-o'))}
+      ${cat('Освіта', tile('Звіт', '', '#34A853', 'report', 'data-o') + tile('Конспект уроку', '', '#F29900', 'plan', 'data-o') + tile('Бюлетень класу', '', '#8E7CC3', 'news', 'data-o'))}</div>`;
+    win.querySelector('.bk .ms').addEventListener('click', home);
+    if(t === 1) win.querySelectorAll('[data-cv]').forEach(b=>b.classList.add('pulse'));
+    win.querySelectorAll('[data-cv]').forEach(b=>b.addEventListener('click', ()=>{ if(t === 1){ step('Відкрилась копія шаблону з назвою «Резюме».'); } openDoc(b); }));
+    win.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click', ()=>{ if(t !== 1) return; flash(b.querySelector('.th')); fb.textContent = 'Це не резюме. Резюме — в окремому розділі галереї.'; }));
+  }
+  function openDoc(){
+    win.innerHTML = `<div class="gd gtpl-doc" style="border:0; border-radius:0; box-shadow:none">${gdHead('Резюме')}<div style="padding:14px"><div class="gpage">
+      <p style="font-size:26px; font-weight:700; margin:0 0 4px"><span class="ph-click${t === 2 ? ' pulse' : ''}" id="gtName">[Ім'я]</span></p>
+      <p style="color:#5F6368; margin:0 0 14px">[Адреса] · [Телефон] · [Пошта]</p>
+      <p style="color:#E06055; font-weight:700; margin:0 0 4px">НАВИЧКИ</p><p style="margin:0 0 12px; color:#5F6368">[Опиши, що ти вмієш]</p>
+      <p style="color:#E06055; font-weight:700; margin:0 0 4px">ДОСВІД</p><p style="margin:0; color:#5F6368">[Де і коли]</p></div></div></div>`;
+    const nm = $('gtName');
+    nm.addEventListener('click', ()=>{
+      if(t !== 2) return;
+      nm.textContent = 'Іра Коваль'; nm.className = 'ph-click done';
+      step('Ось і все: копія твоя, а оригінальний шаблон лишився в галереї.');
+    });
+  }
+  function step(msg){
+    addNeurons(1); hit(); t++; fb.textContent = msg;
+    if(t < TASKS.length){ $('gtNum').textContent = `${t + 1} з ${TASKS.length}`; $('gtTask').textContent = TASKS[t]; }
+    else { $('gtNum').textContent = '✓'; $('gtTask').textContent = 'Шаблон обрано й заповнено!'; }
+  }
+  $('gtTask').textContent = TASKS[0];
+  home();
+})();
+const TPL_OPTS = ['Резюме', 'Портфоліо', 'Буклет', 'Афіша'];
+makeClassify('tplList', [
+  { text:'Вступаєш до IT-школи: треба розповісти про свої навички й досвід', correct:'Резюме' },
+  { text:'Зібрати найкращі малюнки й проєкти за рік в одному документі', correct:'Портфоліо' },
+  { text:'Аркуш, складений утричі, про шкільний музей — для гостей', correct:'Буклет' },
+  { text:'Великий яскравий аркуш на дверях: у п\'ятницю концерт', correct:'Афіша' },
+  { text:'Показати вчителю свої сайти, презентації й 3D-моделі', correct:'Портфоліо' },
+  { text:'Розкладна пам\'ятка для туристів про маршрути Києва', correct:'Буклет' }
+].map(it=>({ ...it, correct:TPL_OPTS.indexOf(it.correct) })), TPL_OPTS);
+
+/* ---------- ПІДСУМКОВИЙ ТЕСТ ---------- */
+makeFinalQuiz('finalQuiz', mix([
+  { q:'Що таке колонтитул?', opts:['Напис угорі чи внизу, що повторюється на всіх сторінках', 'Перший абзац документа', 'Заголовок розділу в змісті', 'Підпис під малюнком'], correct:0 },
+  { q:'Як додати номери сторінок у Google Документах?', opts:['Вставити → Елементи сторінки → Номер сторінки', 'Формат → Стилі абзацу → Номер', 'Файл → Налаштування сторінки', 'Інструменти → Нумерація'], correct:0 },
+  { q:'На початок документа додали ще дві сторінки. Що станеться з номерами?', opts:['Програма перерахує їх сама', 'Доведеться змінити всі номери вручну', 'Номери зникнуть', 'Нові сторінки будуть без номерів'], correct:0 },
+  { q:'Навіщо позначка «Інша перша сторінка»?', opts:['Щоб титульна сторінка мала інший колонтитул або не мала його', 'Щоб перша сторінка стала альбомною', 'Щоб змінити шрифт першого абзацу', 'Щоб видалити першу сторінку'], correct:0 },
+  { q:'Що таке шаблон документа?', opts:['Заготовка з готовою будовою й оформленням', 'Документ, який не можна змінити', 'Копія чужого документа', 'Файл у форматі PDF'], correct:0 }
+]), { summary:'Тепер ти вмієш підписати всі сторінки колонтитулом, пронумерувати їх і почати роботу з готового шаблону.' });
+</script>
+</body>
+</html>

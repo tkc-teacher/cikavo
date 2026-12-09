@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Книжка загадок — Колонтитули й нумерація сторінок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#4C51BF,#F59F00); --accent:#4C51BF; --accent-dark:#363A96; --accent-soft:#ECEDFB; --bg:#F6F6FC; --line:#E0E1F4; }
+  .p-hero p{max-width:none;}
+  .ms{font-family:'Material Symbols Outlined'; font-weight:normal; font-style:normal; line-height:1; display:inline-block; -webkit-font-smoothing:antialiased;}
+  .kbd{display:inline-block; font-family:'Roboto',sans-serif; font-weight:500; font-size:.86em; line-height:1.2; padding:1px 6px; border:1px solid #C5C6DA; border-bottom-width:3px; border-radius:6px; background:#fff; white-space:nowrap;}
+  .deco{display:block; width:100%; height:auto; margin:14px 0 4px;}
+
+  /* Що має вийти: три аркуші, розміри — частки ширини аркуша */
+  .page-wrap{background:#E8EAED; border-radius:var(--radius-m); padding:30px 18px 18px; display:grid; grid-template-columns:repeat(3,1fr); gap:16px; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+  .page-box{container-type:inline-size; min-width:0;}
+  .page{position:relative; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.25); aspect-ratio:21/29.7; display:flex; flex-direction:column; font-family:Arial,sans-serif; color:#000; font-size:4.6cqw; line-height:1.35;}
+  .page .hd, .page .ft{position:relative; display:flex; justify-content:space-between; align-items:center; padding:6% 10% 2%; min-height:12%; color:#5F6368; font-size:.9em;}
+  .page .hd{justify-content:center; font-style:italic; color:#6741D9; border-bottom:1px dashed #C9CCD1;}
+  .page .ft{padding:2% 10% 6%; border-top:1px dashed #C9CCD1;}
+  .page .ft b{color:#000; font-weight:400;}
+  .page .bd{flex:1; padding:4% 10%; overflow:hidden;}
+  .page .bd p{margin:0 0 .25em;}
+  .page .tt{font-size:2.3em; line-height:1.1; margin-top:30% !important;}
+  .page .sub{color:#666; font-size:1.2em; margin-bottom:1.2em !important;}
+  .page .h1{font-size:1.45em; margin-bottom:.5em !important;}
+  .page .ans{color:#888; font-size:.88em; margin-bottom:.6em !important;}
+  .page .mine{background:#FFF3BF; border-radius:.2em; padding:0 .2em; color:#8A6D00;}
+  .tagx{position:absolute; white-space:nowrap; font-family:'Roboto',sans-serif; font-weight:500; font-style:normal; font-size:clamp(8px,4.6cqw,11px); line-height:1.3; color:#fff; background:#F76707; border-radius:.35em; padding:.1em .45em; z-index:1;}
+  .tagx.b{background:#1A73E8;}
+  .page .hd .tagx{top:-1.3em; left:50%; transform:translateX(-50%);}
+  .page .ft .tagx{bottom:-1.5em; left:10%;}
+  .page .ft .tagx.r{left:auto; right:4%;}
+  .legend-row{display:flex; flex-wrap:wrap; gap:8px 16px; font-size:13px; color:var(--ink-soft); margin-top:14px;}
+  .legend-row i{display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:5px;}
+  @media (max-width:620px){ .page-wrap{grid-template-columns:1fr; max-width:320px; margin:0 auto;} }
+
+  .copy-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:6px 0 4px;}
+  .copy-btn{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; background:var(--accent); color:#fff; border:0; border-radius:999px; padding:8px 18px; cursor:pointer; display:inline-flex; align-items:center; gap:6px;}
+  .copy-btn:hover{background:var(--accent-dark);}
+  .copy-msg{font-size:13.5px; font-weight:700;}
+  /* міні-значки варіантів номера сторінки */
+  .pnopts{display:flex; gap:10px; margin:8px 0 6px; flex-wrap:wrap; align-items:flex-end;}
+  .pnopt{width:44px; height:56px; border:1px solid #DADCE0; border-radius:4px; background:#fff; position:relative;}
+  .pnopt::before{content:''; position:absolute; left:8px; right:8px; top:18px; height:20px; background:repeating-linear-gradient(#DADCE0 0 3px, transparent 3px 7px);}
+  .pnopt b{position:absolute; right:5px; bottom:4px; font:500 9px 'Roboto',sans-serif; color:#1A73E8;}
+  .pnopt.t b{bottom:auto; top:4px;}
+  .pnopt.ok{box-shadow:0 0 0 3px #F76707; border-color:#F76707;}
+  .pnopts span{font-size:13px; color:var(--ink-soft); align-self:center;}
+</style>
+</head>
+<body data-hud="7 клас · Практична · Книжка загадок">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 7 клас · Колонтитули й шаблони</div>
+    <h1>Книжка загадок</h1>
+    <p>Збери маленьку книжку загадок на три сторінки: з титульною сторінкою, колонтитулами й номерами сторінок — як у справжній книжці.</p>
+    <div class="meta"><span>⏱ 25 хв</span><span><img src="../../assets/logos/docs.svg" alt="">Google Документи</span></div>
+    <svg class="deco" viewBox="0 0 640 80" aria-hidden="true">
+      <g font-family="Baloo 2, sans-serif" font-weight="800" text-anchor="middle">
+        <circle cx="40" cy="40" r="26" fill="#ECEDFB"/><text x="40" y="52" font-size="34" fill="#4C51BF">?</text>
+        <circle cx="600" cy="40" r="26" fill="#FFF4DB"/><text x="600" y="52" font-size="34" fill="#F59F00">?</text>
+      </g>
+      <g>
+        <rect x="200" y="10" width="72" height="62" rx="6" fill="#fff" stroke="#4C51BF" stroke-width="3"/>
+        <rect x="284" y="10" width="72" height="62" rx="6" fill="#fff" stroke="#4C51BF" stroke-width="3"/>
+        <rect x="368" y="10" width="72" height="62" rx="6" fill="#fff" stroke="#4C51BF" stroke-width="3"/>
+        <rect x="212" y="30" width="48" height="8" rx="4" fill="#4C51BF"/><rect x="220" y="44" width="32" height="4" rx="2" fill="#C9CCD1"/>
+        <rect x="292" y="16" width="56" height="5" rx="2.5" fill="#B197FC"/><rect x="376" y="16" width="56" height="5" rx="2.5" fill="#B197FC"/>
+        <g fill="#E3E6EA"><rect x="294" y="30" width="50" height="4" rx="2"/><rect x="294" y="40" width="40" height="4" rx="2"/><rect x="294" y="50" width="46" height="4" rx="2"/><rect x="378" y="30" width="50" height="4" rx="2"/><rect x="378" y="40" width="44" height="4" rx="2"/><rect x="378" y="50" width="36" height="4" rx="2"/></g>
+        <circle cx="344" cy="64" r="5" fill="#F59F00"/><circle cx="428" cy="64" r="5" fill="#F59F00"/>
+      </g>
+      <g fill="#F59F00"><path d="M120 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M520 54l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g>
+      <g fill="#4C51BF"><path d="M150 56l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/><path d="M490 18l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/></g>
+    </svg>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="page-wrap" id="sample">
+      <div class="page-box"><div class="page">
+        <div class="hd" style="border-bottom-color:transparent"><span class="tagx b">без колонтитулів</span></div>
+        <div class="bd">
+          <p class="tt">Книжка загадок</p>
+          <p class="sub">Про природу й техніку</p>
+          <p>Ім'я та клас: <span class="mine">твоє ім'я, клас</span></p>
+        </div>
+        <div class="ft" style="border-top-color:transparent"></div>
+      </div></div>
+      <div class="page-box"><div class="page">
+        <div class="hd"><span class="tagx">верхній колонтитул</span>Книжка загадок · <span class="mine">твоє ім'я</span></div>
+        <div class="bd">
+          <p class="h1">Загадки про природу</p>
+          <p>Взимку і влітку одним кольором.</p><p class="ans">Відповідь: ялинка</p>
+          <p>Без рук, без ніг, а ворота відчиняє.</p><p class="ans">Відповідь: вітер</p>
+          <p>Сидить дід, у сто кожухів одягнений.</p><p class="ans">Відповідь: цибуля</p>
+          <p>Що росте догори корінням?</p><p class="ans">Відповідь: бурулька</p>
+        </div>
+        <div class="ft"><span class="tagx">нижній колонтитул</span><span class="tagx r">номер</span><span><span class="mine">7-Б</span> клас · 2026</span><b>2</b></div>
+      </div></div>
+      <div class="page-box"><div class="page">
+        <div class="hd">Книжка загадок · <span class="mine">твоє ім'я</span></div>
+        <div class="bd">
+          <p class="h1">Загадки про техніку</p>
+          <p>Має клавіші, та не піаніно.</p><p class="ans">Відповідь: клавіатура</p>
+          <p>Хвостик має, та не звір, по столу бігає.</p><p class="ans">Відповідь: миша</p>
+          <p>Маленька, у кишені живе, а тисячі фото береже.</p><p class="ans">Відповідь: флешка</p>
+          <p><span class="mine">Твоя загадка</span></p><p class="ans"><span class="mine">Відповідь: …</span></p>
+        </div>
+        <div class="ft"><span><span class="mine">7-Б</span> клас · 2026</span><b>3</b></div>
+      </div></div>
+    </div>
+    <div class="legend-row"><span><i style="background:#F76707"></i>колонтитули й номер</span><span><i style="background:#1A73E8"></i>титульна сторінка</span><span><i style="background:#FFF3BF"></i>твоє</span><span><i style="border:1px dashed #9AA0A6"></i>межа колонтитула</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи документ</h3>
+        <p>Обери один зі способів:</p>
+        <div class="variants">
+          <div class="variant">
+            <div class="v-title">🎓 Через Google Classroom</div>
+            <ol>
+              <li>Відкрий завдання → <span class="menu">Переглянути вказівки</span>.</li>
+              <li>У блоці «Ваша робота»: <span class="menu">Додати або створити → Документи</span>.</li>
+            </ol>
+          </div>
+          <div class="variant">
+            <div class="v-title">📁 Через Google Диск</div>
+            <ol>
+              <li><span class="menu">Створити → Google Документи</span> → <span class="menu">Порожній документ</span>.</li>
+              <li>Назви файл: <b>Книжка загадок</b>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Встав текст</h3>
+        <div class="copy-row"><button type="button" class="copy-btn" id="copyBtn"><span class="ms" style="font-size:18px">content_copy</span>Скопіювати текст</button><span class="copy-msg" id="copyMsg"></span></div>
+        <ul>
+          <li>Встав у документ: <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">V</span>.</li>
+          <li>Замість «…» у третьому рядку напиши своє ім'я та клас.</li>
+          <li>«Книжка загадок» — стиль <span class="menu">Назва</span>, «Про природу й техніку» — <span class="menu">Підзаголовок</span>.</li>
+          <li>«Загадки про природу» і «Загадки про техніку» — стиль <span class="menu">Заголовок 1</span>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Розклади на три сторінки</h3>
+        <ol>
+          <li>Постав курсор на початок рядка «Загадки про природу».</li>
+          <li>Натисни <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> — розрив сторінки.</li>
+          <li>Так само — перед «Загадки про техніку».</li>
+        </ol>
+        <div class="tip">Ctrl + Enter не спрацював? <span class="menu">Вставити → Розрив → Розрив сторінки</span>.</div>
+        <div class="check-val">Перевір себе: 3 сторінки, кожна починається з нового розділу.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Додай верхній колонтитул</h3>
+        <ol>
+          <li><span class="menu">Вставити → Елементи сторінки → Верхній колонтитул</span>.</li>
+          <li>Напиши: <b>Книжка загадок · твоє ім'я</b>.</li>
+          <li>Клацни в основному тексті, щоб вийти з колонтитула.</li>
+        </ol>
+        <div class="check-val">Перевір себе: колонтитул з'явився на всіх трьох сторінках.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Додай нижній колонтитул</h3>
+        <ol>
+          <li><span class="menu">Вставити → Елементи сторінки → Нижній колонтитул</span>.</li>
+          <li>Напиши свій клас і рік: <b>7-Б клас · 2026</b>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">6</div>
+      <div>
+        <h3>Пронумеруй сторінки</h3>
+        <ol>
+          <li><span class="menu">Вставити → Елементи сторінки → Номер сторінки</span>.</li>
+          <li>Обери варіант, де номер <b>унизу праворуч</b>, а на першій сторінці його немає.</li>
+        </ol>
+        <div class="pnopts"><div class="pnopt t"><b>1</b></div><div class="pnopt"><b>1</b></div><div class="pnopt t"><b>2</b></div><div class="pnopt ok"><b>2</b></div><span>← цей: номер унизу, починається з 2-ї сторінки</span></div>
+        <div class="check-val">Перевір себе: на 2-й сторінці внизу — 2, на 3-й — 3, на титульній номера немає.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">7</div>
+      <div>
+        <h3>Титульна — без колонтитулів</h3>
+        <ol>
+          <li>Двічі клацни верхній колонтитул на <b>першій</b> сторінці.</li>
+          <li>Постав позначку <span class="menu">Інша перша сторінка</span>.</li>
+          <li>Лишився нижній колонтитул на титульній? Двічі клацни його й теж постав цю позначку.</li>
+        </ol>
+        <div class="check-val">Перевір себе: на 1-й сторінці колонтитулів немає, на 2-й і 3-й — є.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">8</div>
+      <div>
+        <h3>Прикрась колонтитул</h3>
+        <ol>
+          <li>Двічі клацни верхній колонтитул на 2-й сторінці й виділи його текст.</li>
+          <li>Курсив <span class="kbd">Ctrl</span> + <span class="kbd">I</span>, колір тексту — фіолетовий, вирівнювання — по центру.</li>
+        </ol>
+        <div class="check-val">Перевір себе: змінив на одній сторінці — колонтитул змінився і на 3-й.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">9</div>
+      <div>
+        <h3>Допиши свою загадку</h3>
+        <ul>
+          <li>У кінці 3-ї сторінки придумай загадку про комп'ютер, телефон чи інтернет.</li>
+          <li>Під нею — рядок «Відповідь: …».</li>
+        </ul>
+        <div class="check-val">Перевір себе: усе ще 3 сторінки, колонтитули й номери на місці.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Колонтитули та нумерація сторінок. Шаблони документів» · 7 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script>
+  // Зразок: без виділення, копіювання й контекстного меню
+  const sample = document.getElementById('sample');
+  ['copy', 'cut', 'selectstart', 'contextmenu', 'dragstart'].forEach(t=>sample.addEventListener(t, e=>e.preventDefault()));
+
+  const TEXT = [
+    'Книжка загадок',
+    'Про природу й техніку',
+    'Ім\'я та клас: …',
+    'Загадки про природу',
+    'Взимку і влітку одним кольором.',
+    'Відповідь: ялинка',
+    'Без рук, без ніг, а ворота відчиняє.',
+    'Відповідь: вітер',
+    'Сидить дід, у сто кожухів одягнений.',
+    'Відповідь: цибуля',
+    'Що росте догори корінням?',
+    'Відповідь: бурулька',
+    'Загадки про техніку',
+    'Має клавіші, та не піаніно.',
+    'Відповідь: клавіатура',
+    'Хвостик має, та не звір, по столу бігає.',
+    'Відповідь: миша',
+    'Маленька, у кишені живе, а тисячі фото береже.',
+    'Відповідь: флешка'
+  ].join('\n');
+
+  const msg = document.getElementById('copyMsg');
+  document.getElementById('copyBtn').addEventListener('click', async ()=>{
+    let ok = false;
+    try{ await navigator.clipboard.writeText(TEXT); ok = true; }
+    catch(e){
+      const ta = document.createElement('textarea');
+      ta.value = TEXT; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ ok = document.execCommand('copy'); }catch(_){}
+      ta.remove();
+    }
+    msg.style.color = ok ? '#137333' : '#B3261E';
+    msg.textContent = ok ? '✓ Скопійовано! Тепер встав у документ.' : 'Не вдалося скопіювати — спробуй ще раз.';
+  });
+</script>
+</body>
+</html>
