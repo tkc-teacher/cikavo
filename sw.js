@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '2f901629937d';
+const VERSION = '89730c2845fd';
 const FILES = {
   "1/index.html": "41344042ad08",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -120,7 +120,7 @@ const FILES = {
   "6/lesson-collaboration/index.html": "c3e2c31c3d01",
   "6/lesson-doc-images/index.html": "36a7d911df3b",
   "6/lesson-doc-tables/images/docs.svg": "d733975d6599",
-  "6/lesson-doc-tables/index.html": "f30cb5aec3f3",
+  "6/lesson-doc-tables/index.html": "a90356226f3e",
   "6/lesson-email-basics/index.html": "590c9768a675",
   "6/lesson-email-etiquette/index.html": "791bf5d4d10b",
   "6/lesson-email-safety/index.html": "72e699aac56a",
