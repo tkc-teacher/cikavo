@@ -33,7 +33,7 @@
   .ct tr.off td{opacity:.45;}
   .dot{display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:-1px; margin-right:6px;}
   .ct input{font:inherit; font-size:15px; border:1.5px solid #D9D4E6; border-radius:8px; padding:4px 7px; background:#fff; color:var(--ink);}
-  .ct input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);}
+  .ct input:focus{outline:none; border-color:#1C7ED6; box-shadow:0 0 0 3px #E7F5FF;}   /* не червоне — щоб не плутати з помилкою */
   .ct .nmc{display:flex; align-items:center;}
   .ct input.nm{flex:1; min-width:130px;}
   .ct input.num{width:72px; text-align:right;}
@@ -44,10 +44,16 @@
   .del{font:inherit; font-size:18px; line-height:1; width:28px; height:28px; border:0; border-radius:50%; background:transparent; color:var(--ink-soft); cursor:pointer;}
   .del:hover{background:var(--accent-soft); color:var(--accent-dark);}
   .add-row td{border-bottom:0; padding-top:8px;}
+  .add-row .add-cell{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;}
+  .auto-btn{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; border:1.5px solid #2F9E44; background:#2F9E44; color:#fff; border-radius:999px; padding:4px 16px; cursor:pointer;}
+  .auto-btn:hover{background:#2B8A3E;}
   .add{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; border:1.5px dashed var(--accent); background:#fff; color:var(--accent-dark); border-radius:999px; padding:4px 16px; cursor:pointer;}
   .add:hover{background:var(--accent-soft);}
   .add:disabled{opacity:.45; cursor:default; background:#fff;}
-  .q-btn{font:inherit; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; background:var(--accent-soft); color:var(--accent-dark); border:1.5px dashed var(--accent); border-radius:8px; padding:0 10px; cursor:pointer;}
+  .ct input.pcin{width:74px; text-align:right; font-family:'Baloo 2',sans-serif; font-weight:700;}
+  .ct input.pcin.ok{border-color:#2F9E44; background:#EBFBEE; color:#2B8A3E;}
+  .ct input.pcin.bad{border-color:#E03131; background:#FFF5F5; color:#C92A2A;}
+  .ct td.pc .pc-unit{font-size:14px; color:var(--ink-soft); margin-left:3px;}
 
   .calc-bottom{display:grid; grid-template-columns:150px 1fr; gap:18px; align-items:center; margin-top:16px;}
   @media (max-width:560px){ .calc-bottom{grid-template-columns:1fr; justify-items:center;} }
@@ -87,7 +93,6 @@
   .gridpic i{width:15px; height:15px; border:1px solid #C3C7CB; border-radius:2px;}
   .gridpic i.h{background:#D3E3FD; border-color:#1A73E8;}
   .gsz{font-family:'Roboto',sans-serif; font-size:13px; color:#444746; margin-left:8px;}
-  .math{background:#fff; border:1.5px solid var(--line); border-radius:var(--radius-m); padding:10px 14px; margin:8px 0; font-size:15px;}
 </style>
 </head>
 <body data-hud="6 клас · Практична · Бюджет новорічної вечірки">
@@ -117,35 +122,30 @@
       <div class="g-num">1</div>
       <div>
         <h3>Склади список покупок</h3>
-        <ul>
-          <li>Зміни назви, кількість і ціну — як хочеш для своєї вечірки.</li>
-          <li>Хочеш купити щось своє — <b>+ Додати покупку</b>. Зайве прибери хрестиком <b>×</b>.</li>
-          <li>Клацни рядок — побачиш, як порахували відсоток.</li>
-        </ul>
+        <p>Порахуй частку кожної покупки й впиши у стовпець «Частка».</p>
         <div class="calc" id="calc">
           <div class="calc-top">
             <h3>🎄 Калькулятор вечірки</h3>
             <div class="calc-btns">
-              <label class="sw"><input type="checkbox" id="selfMode"> Порахую відсотки сам</label>
               <button class="btn" type="button" id="resetBtn">↺ Як на початку</button>
             </div>
           </div>
           <div class="ct-wrap"><table class="ct">
             <thead><tr><th>Що купуємо</th><th class="n">Кількість</th><th class="n">Ціна, грн</th><th class="n">Сума, грн</th><th class="n">Частка</th><th></th></tr></thead>
             <tbody id="rows"></tbody>
-            <tbody><tr class="add-row"><td colspan="6"><button class="add" type="button" id="addBtn">+ Додати покупку</button></td></tr></tbody>
+            <tbody><tr class="add-row"><td colspan="6"><div class="add-cell"><button class="add" type="button" id="addBtn">+ Додати покупку</button><button class="auto-btn" type="button" id="autoBtn" hidden>Порахувати автоматично</button></div></td></tr></tbody>
             <tfoot><tr class="total"><td>Разом</td><td></td><td></td><td class="n sum" id="totalSum"></td><td class="n pc" id="totalPc"></td><td></td></tr></tfoot>
           </table></div>
           <div class="calc-bottom">
             <div class="pie" id="pie"><div class="pie-c"><b id="pieSum"></b><span>гривень</span></div></div>
-            <div class="how" id="how"></div>
+            <div class="how">
+              <div class="h-t">Як рахують частку у відсотках</div>
+              <div>Сума покупки ділиться на суму всіх покупок і множиться на 100 %.</div>
+              <div class="formula">Частка = <span class="frac"><span>сума покупки</span><span>разом</span></span> · 100 %</div>
+            </div>
           </div>
         </div>
-        <div class="math">
-          <b>Як рахують частку у відсотках:</b> сума покупки ділиться на суму всіх покупок і множиться на 100 %.
-          <div class="formula">Частка = <span class="frac"><span>сума покупки</span><span>разом</span></span> · 100 %</div>
-        </div>
-        <div class="tip">Відсотки, що не діляться націло, калькулятор округлює до десятих. Тому «Разом» інколи виходить 99,9 % чи 100,1 % — це нормально.</div>
+        <div class="tip">Відсотки, що не діляться націло, округлюй до сотих: <b>36,36</b>.</div>
       </div>
     </div>
 
@@ -219,7 +219,7 @@
           <li>Правий клік → <span class="menu">Об'єднати клітинки</span>.</li>
           <li>Зроби рядок напівжирним <span class="ms ic">format_bold</span>.</li>
         </ol>
-        <div class="check-val">Перевір себе: у рядку «Разом» — <b id="chkTotal">2000</b> грн і <b>100 %</b>.</div>
+        <div class="check-val">Перевір себе: у рядку «Разом» — <b id="chkTotal">2200</b> грн і <b>100 %</b>.</div>
       </div>
     </div>
 
@@ -255,12 +255,12 @@
 <script>
   const COLORS = ['#E03131', '#F08C00', '#2F9E44', '#1C7ED6', '#AE3EC9', '#E64980', '#0C8599', '#795548', '#FAB005', '#5C7CFA'];
   const MAX = COLORS.length;          // не більше 10 покупок
-  // 4·200 + 8·40 + 1·400 + 2·60 + 20·8 + 4·50 = 2000 грн → 40, 16, 20, 6, 8, 10 %
+  // 4·200 + 8·60 + 1·400 + 2·80 + 20·8 + 4·50 = 2200 грн → 36,36; 21,82; 18,18; 7,27; 7,27; 9,09 %
   const START = [
     { name:'Піца', qty:4, price:200 },
-    { name:'Сік (1 л)', qty:8, price:40 },
+    { name:'Сік (1 л)', qty:8, price:60 },
     { name:'Торт', qty:1, price:400 },
-    { name:'Мандарини (кг)', qty:2, price:60 },
+    { name:'Мандарини (кг)', qty:2, price:80 },
     { name:'Повітряні кульки', qty:20, price:8 },
     { name:'Хлопавки', qty:4, price:50 },
   ];
@@ -268,17 +268,30 @@
   const freeColor = ()=>COLORS.find(c=>!items.some(x=>x.c === c));
   let items = fresh();
   let sel = 0;                       // рядок, для якого показано розрахунок
-  const revealed = new Set();        // режим «Порахую сам»: покупки, чиї відсотки вже відкрито
+  // учень сам рахує відсотки: x.ans — введене, x.shown — поле втратило фокус, можна підсвічувати
+  const solved = new Set();          // покупки, для яких хоч раз дано правильну відповідь
+  const NEED = 3;                    // після стількох правильних з'являється «Порахувати автоматично»
+  let auto = false;                  // решту пораховано: усі поля заповнює калькулятор
 
   const $ = id=>document.getElementById(id);
   const esc = s=>String(s).replace(/[&<>"]/g, c=>({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
   const num = n=>String(n);   // без пробілів між розрядами — так учні й наберуть у таблиці
   const sumOf = x=>x.qty * x.price;
   const total = ()=>items.reduce((a, x)=>a + sumOf(x), 0);
-  // відсоток до десятих, з комою: 40 %, 12,5 %
-  const pct = x=>{ const t = total(); return t ? Math.round(sumOf(x) / t * 1000) / 10 : 0; };
+  // відсоток до сотих, з комою: 40 %, 36,36 %
+  const pct = x=>{ const t = total(); return t ? Math.round(sumOf(x) / t * 10000) / 100 : 0; };
   const pctTxt = v=>String(v).replace('.', ',') + ' %';
   const active = ()=>items.filter(x=>x.name && x.qty > 0 && x.price > 0);
+  // правильно — лише округлено до сотих: 36,36 (40, 40,0 і 40,00 — однаково)
+  const parse = s=>{ const v = parseFloat(String(s || '').replace(',', '.').replace(/[%\s]/g, '')); return isFinite(v) ? v : null; };
+  const isRight = x=>{
+    const v = parse(x.ans), t = total();
+    if(v === null || !t) return false;
+    return Math.abs(v - pct(x)) < 1e-6;
+  };
+  const good = x=>!!x.shown && isRight(x);                       // перевірено (поле втратило фокус) і правильно
+  const known = x=>auto || good(x);                         // відсоток можна показувати
+  const shownPct = x=>known(x) ? pctTxt(pct(x)) : '…';
 
   function buildRows(){
     $('rows').innerHTML = items.map((x, i)=>`<tr class="row" data-i="${i}">
@@ -286,40 +299,39 @@
       <td class="n"><input class="num" data-k="qty" type="number" min="0" max="999" value="${x.qty}" aria-label="Кількість"></td>
       <td class="n"><input class="num" data-k="price" type="number" min="0" max="99999" value="${x.price}" aria-label="Ціна"></td>
       <td class="n sum"></td>
-      <td class="n pc"></td>
+      <td class="n pc"><input class="num pcin" data-k="ans" inputmode="decimal" maxlength="7" value="${esc(x.ans || '')}" aria-label="Частка у відсотках"><span class="pc-unit">%</span><span class="pc-txt"></span></td>
       <td><button class="del" type="button" data-del="${i}" title="Прибрати покупку" aria-label="Прибрати покупку">×</button></td>
     </tr>`).join('');
     $('addBtn').disabled = items.length >= MAX;
   }
 
   function update(){
-    const t = total(), self = $('selfMode').checked;
+    const t = total();
+    active().forEach(x=>{ if(good(x)) solved.add(x); });
+    if(auto) active().forEach(x=>{ x.ans = pctTxt(pct(x)).replace(' %', ''); x.shown = true; });
     [...$('rows').children].forEach((tr, i)=>{
-      const x = items[i];
-      tr.classList.toggle('off', !active().includes(x));
+      const x = items[i], on = active().includes(x), ok = good(x);
+      tr.classList.toggle('off', !on);
       tr.classList.toggle('sel', i === sel);
       tr.querySelector('.sum').textContent = num(sumOf(x));
-      tr.querySelector('.pc').innerHTML = self && !revealed.has(x)
-        ? `<button class="q-btn" type="button" data-reveal="${i}" title="Показати відповідь">?</button>`
-        : pctTxt(pct(x));
+      // поле — для кожної покупки; після трьох правильних калькулятор заповнює всі (лише для читання)
+      const inp = tr.querySelector('.pcin'), txt = tr.querySelector('.pc-txt'), ask = on;
+      inp.hidden = tr.querySelector('.pc-unit').hidden = !ask;
+      inp.readOnly = auto;
+      if(auto && inp.value !== x.ans) inp.value = x.ans;
+      inp.classList.toggle('ok', ok);
+      inp.classList.toggle('bad', !!x.shown && !ok && !!String(x.ans || '').trim());   // порожнє — без підсвітки
+      txt.textContent = on ? '' : '—';
     });
-    const pSum = Math.round(active().reduce((a, x)=>a + pct(x), 0) * 10) / 10;
+    $('autoBtn').hidden = auto || solved.size < NEED;
     $('totalSum').textContent = num(t);
-    $('totalPc').textContent = self ? '100 %' : pctTxt(t ? pSum : 0);
+    $('totalPc').textContent = '100 %';
     $('pieSum').textContent = num(t);
 
     // кругова діаграма
     let acc = 0;
     const parts = items.map((x, i)=>{ const a = acc, b = acc += t ? sumOf(x) / t * 360 : 0; return `${x.c} ${a}deg ${b}deg`; });
     $('pie').style.background = t ? `conic-gradient(${parts.join(',')})` : '#E9ECEF';
-
-    // розрахунок для вибраного рядка
-    const x = items[sel];
-    $('how').innerHTML = !t || !x
-      ? `<div class="h-t">Додай хоч одну покупку</div>`
-      : `<div class="h-t"><span class="dot" style="background:${x.c}"></span>${esc(x.name || 'Покупка')}</div>
-         <div>Сума: ${x.qty} · ${num(x.price)} = <b>${num(sumOf(x))}</b> грн</div>
-         <div class="formula">Частка = <span class="frac"><span>${num(sumOf(x))}</span><span>${num(t)}</span></span> · 100 % = <span class="res">${self && !revealed.has(x) ? '?' : pctTxt(pct(x))}</span></div>`;
 
     renderDoc();
   }
@@ -335,14 +347,14 @@
     $('topName').textContent = top ? top.name : '…';
 
     $('dataTbl').innerHTML = `<tr><td>Що купуємо</td><td>Кількість</td><td>Ціна, грн</td><td>Сума, грн</td><td>Частка</td></tr>`
-      + list.map(x=>`<tr><td>${esc(x.name)}</td><td class="r">${x.qty}</td><td class="r">${num(x.price)}</td><td class="r">${num(sumOf(x))}</td><td class="r">${pctTxt(pct(x))}</td></tr>`).join('')
+      + list.map(x=>`<tr><td>${esc(x.name)}</td><td class="r">${x.qty}</td><td class="r">${num(x.price)}</td><td class="r">${num(sumOf(x))}</td><td class="r">${shownPct(x)}</td></tr>`).join('')
       + `<tr><td>Разом</td><td></td><td></td><td class="r">${num(t)}</td><td class="r">100 %</td></tr>`;
 
     $('sample').innerHTML = `<table>
         <colgroup><col style="width:34%"><col style="width:15%"><col style="width:16%"><col style="width:17%"><col style="width:18%"></colgroup>
         <tr><td class="ttl" colspan="5">Новорічна вечірка</td></tr>
         <tr class="hd"><td>Що купуємо</td><td>Кількість</td><td>Ціна, грн</td><td>Сума, грн</td><td>Частка</td></tr>
-        ${list.map(x=>`<tr${x === top ? ' class="top"' : ''}><td>${esc(x.name)}</td><td class="r">${x.qty}</td><td class="r">${num(x.price)}</td><td class="r">${num(sumOf(x))}</td><td class="r">${pctTxt(pct(x))}</td></tr>`).join('')}
+        ${list.map(x=>`<tr${x === top ? ' class="top"' : ''}><td>${esc(x.name)}</td><td class="r">${x.qty}</td><td class="r">${num(x.price)}</td><td class="r">${num(sumOf(x))}</td><td class="r">${shownPct(x)}</td></tr>`).join('')}
         <tr class="tot"><td colspan="3">Разом</td><td class="r">${num(t)}</td><td class="r">100 %</td></tr>
       </table>
       <span class="tag" style="left:50%; top:3%">об'єднані клітинки</span>
@@ -351,14 +363,13 @@
 
   $('rows').addEventListener('input', e=>{
     const inp = e.target, tr = inp.closest('tr'), i = +tr.dataset.i, k = inp.dataset.k;
+    if(k === 'ans'){ items[i].ans = inp.value; items[i].shown = false; inp.classList.remove('ok', 'bad'); return; }
     if(k === 'name') items[i].name = inp.value.trim();
     else items[i][k] = Math.max(0, Math.min(+inp.max, Math.floor(+inp.value) || 0));
     sel = i;
     update();
   });
   $('rows').addEventListener('click', e=>{
-    const r = e.target.closest('[data-reveal]');
-    if(r) revealed.add(items[+r.dataset.reveal]);
     const d = e.target.closest('[data-del]');
     if(d){
       items.splice(+d.dataset.del, 1);
@@ -371,7 +382,23 @@
     update();
   });
   $('rows').addEventListener('focusin', e=>{ const tr = e.target.closest('tr.row'); if(tr && +tr.dataset.i !== sel){ sel = +tr.dataset.i; update(); } });
-  $('selfMode').addEventListener('change', ()=>{ revealed.clear(); update(); });
+  // підсвітка — лише коли поле втратило фокус
+  $('rows').addEventListener('focusout', e=>{
+    if(e.target.dataset.k !== 'ans') return;
+    items[+e.target.closest('tr').dataset.i].shown = true;
+    update();
+  });
+  // Enter — те саме, що вийти з поля: правильно — до наступного, ні — фокус лишається
+  $('rows').addEventListener('keydown', e=>{
+    if(e.key !== 'Enter' || e.target.dataset.k !== 'ans') return;
+    e.preventDefault();
+    const x = items[+e.target.closest('tr').dataset.i];
+    x.shown = true; update();
+    if(good(x)){
+      const next = [...document.querySelectorAll('.pcin')].find(el=>!el.hidden && !el.readOnly && !el.classList.contains('ok') && el !== e.target);
+      if(next) next.focus();
+    }
+  });
   $('addBtn').addEventListener('click', ()=>{
     if(items.length >= MAX) return;
     items.push({ name:'', qty:1, price:0, c:freeColor() });
@@ -379,7 +406,8 @@
     buildRows(); update();
     $('rows').lastElementChild.querySelector('.nm').focus();
   });
-  $('resetBtn').addEventListener('click', ()=>{ items = fresh(); sel = 0; revealed.clear(); buildRows(); update(); });
+  $('autoBtn').addEventListener('click', ()=>{ auto = true; update(); });
+  $('resetBtn').addEventListener('click', ()=>{ items = fresh(); sel = 0; solved.clear(); auto = false; buildRows(); update(); });
 
   // Зразок: без виділення, копіювання й контекстного меню
   const sample = $('sample');
