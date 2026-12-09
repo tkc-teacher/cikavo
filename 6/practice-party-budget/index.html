@@ -255,15 +255,18 @@
 <script>
   const COLORS = ['#E03131', '#F08C00', '#2F9E44', '#1C7ED6', '#AE3EC9', '#E64980', '#0C8599', '#795548', '#FAB005', '#5C7CFA'];
   const MAX = COLORS.length;          // не більше 10 покупок
-  // 4·200 + 8·60 + 1·400 + 2·80 + 20·8 + 4·50 = 2200 грн → 36,36; 21,82; 18,18; 7,27; 7,27; 9,09 %
-  const START = [
-    { name:'Піца', qty:4, price:200 },
-    { name:'Сік (1 л)', qty:8, price:60 },
-    { name:'Торт', qty:1, price:400 },
-    { name:'Мандарини (кг)', qty:2, price:80 },
-    { name:'Повітряні кульки', qty:20, price:8 },
-    { name:'Хлопавки', qty:4, price:50 },
+  // кількість і ціна — випадкові в розумних межах, нові після кожного перезавантаження:
+  // [мін, макс, крок] — так у кожного учня свої відсотки
+  const RANGES = [
+    { name:'Піца',             qty:[2, 5, 1],   price:[180, 260, 10] },
+    { name:'Сік (1 л)',        qty:[4, 10, 1],  price:[45, 70, 5] },
+    { name:'Торт',             qty:[1, 2, 1],   price:[350, 550, 50] },
+    { name:'Мандарини (кг)',   qty:[1, 4, 1],   price:[60, 100, 5] },
+    { name:'Повітряні кульки', qty:[10, 30, 5], price:[5, 12, 1] },
+    { name:'Хлопавки',         qty:[2, 6, 1],   price:[30, 70, 5] },
   ];
+  const rnd = ([a, b, st])=>a + st * Math.floor(Math.random() * ((b - a) / st + 1));
+  const START = RANGES.map(r=>({ name:r.name, qty:rnd(r.qty), price:rnd(r.price) }));   // «Як на початку» — до цих значень
   const fresh = ()=>START.map((x, i)=>({ ...x, c:COLORS[i] }));
   const freeColor = ()=>COLORS.find(c=>!items.some(x=>x.c === c));
   let items = fresh();
