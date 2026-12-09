@@ -8,7 +8,8 @@
 
    PLAN — масив семестрів { semester, themes:[…] } або одразу масив тем.
    Тема: { title, hours, short?, icon?, color?, practiceColor?, lessons:[…] } — practiceColor — колір «Практикуємо» (інакше контрастний до color).
-   Урок: { title, link?, practice?:{title, link}, test?, short?, icon?, note?, kind? } —
+   Урок: { title, link?, practice?:{title, link} | [{title, link}, …], test?, short?, icon?, note?, kind? } —
+   practice масивом — кілька практичних: кнопки «Практикуємо 1», «Практикуємо 2»…;
    note — короткий зміст під назвою (лише «Список»), kind: 'practice' | 'project' — бейдж «Практикум» / «Проєкт»;
    icon — ключ SVG-значка з assets/topic-icons.js (підключати перед topics.js) або емодзі;
    short — коротка назва для карток (без неї береться початок title до першої крапки), icon — емодзі картки.
@@ -71,9 +72,15 @@
     render();
   });
 
+  // практичні уроку: одна — «Практикуємо», кілька — «Практикуємо 1», «Практикуємо 2»…
+  function pracHTML(l, cls){
+    const ps = [].concat(l.practice || []);
+    return ps.map((p, k)=>`<a class="${cls}" href="${p.link}" title="${esc(p.title)}">Практикуємо${ps.length > 1 ? ' ' + (k + 1) : ''}</a>`).join('');
+  }
+
   /* ---------- «Список» ---------- */
   function lessonAction(l){
-    return (l.practice ? `<a class="btn-practice" href="${l.practice.link}" title="${esc(l.practice.title)}">Практикуємо</a>` : '')
+    return pracHTML(l, 'btn-practice')
       + (l.test ? `<a class="btn-open btn-test" href="${l.test}">Перевіряємо</a>`
         : l.link ? `<a class="btn-open" href="${l.link}">Вчимося</a>`
         : `<span class="tag-soon">Скоро</span>`);
@@ -111,7 +118,7 @@
     return `<div class="${cls}" title="${esc(l.title)}">
         ${head}
         ${ready ? `<a class="lc-main" href="${href}"><span>${go}</span></a>` : `<span class="lc-soon">Скоро</span>`}
-        ${l.practice ? `<a class="lc-prac" href="${l.practice.link}" title="${esc(l.practice.title)}">Практикуємо</a>` : ''}
+        ${pracHTML(l, 'lc-prac')}
       </div>`;
   }
   function renderCards(){

@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '89730c2845fd';
+const VERSION = '54b4c56d88c8';
 const FILES = {
   "1/index.html": "41344042ad08",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -106,7 +106,7 @@ const FILES = {
   "5/test-internet-info-processes/images/os-windows.svg": "0f6b74d8d8ed",
   "5/test-internet-info-processes/images/yahoo.svg": "e70397f3f789",
   "5/test-internet-info-processes/index.html": "619b9bd9b673",
-  "6/index.html": "8ea1be1786cf",
+  "6/index.html": "fb8a5171760d",
   "6/lesson-collaboration/images/calendar.svg": "de808e757869",
   "6/lesson-collaboration/images/chat.svg": "af89ff67fc90",
   "6/lesson-collaboration/images/classroom.svg": "43f9a06289c1",
@@ -145,6 +145,7 @@ const FILES = {
   "6/practice-lists/images/uac-logo.png": "3f5d39e88b7a",
   "6/practice-lists/index.html": "38a6feee6d93",
   "6/practice-paragraph-formatting/index.html": "e86bc1fbd17d",
+  "6/practice-party-budget/index.html": "1c72f2d7d47a",
   "6/practice-text-documents/index.html": "22e9b20ff236",
   "6/practice-text-editing/index.html": "1631bfcaa7f8",
   "7-morze/index.html": "9c85087abffb",
@@ -412,7 +413,7 @@ const FILES = {
   "assets/skulpt/skulpt.min.js": "1a319d8eedf3",
   "assets/topic-icons.js": "a16dda910dcb",
   "assets/topics.css": "d01bde2517e9",
-  "assets/topics.js": "f2385758220e",
+  "assets/topics.js": "e6874c71aa0a",
   "index.html": "cde8a03822fb",
   "labs/avatar-maker/index.html": "d69159521977",
   "labs/avatar-maker/logo.svg": "9dea4c88ab3a",

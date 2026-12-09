@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Бюджет новорічної вечірки — Таблиці й відсотки</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#C92A2A,#2B8A3E); --accent:#C92A2A; --accent-dark:#962020; --accent-soft:#FDECEC; --bg:#FBF7F5; --line:#F0DEDA; }
+  .p-hero p{max-width:none;}
+  .ms{font-family:'Material Symbols Outlined'; font-weight:normal; font-style:normal; line-height:1; display:inline-block; -webkit-font-smoothing:antialiased;}
+  .ms.ic{font-size:19px; vertical-align:-5px; color:#444746; background:#EDF2FA; border-radius:4px; padding:1px;}
+  .kbd{display:inline-block; font-family:'Roboto',sans-serif; font-weight:500; font-size:.86em; line-height:1.2; padding:1px 6px; border:1px solid #C5C6DA; border-bottom-width:3px; border-radius:6px; background:#fff; white-space:nowrap;}
+
+  /* Калькулятор вечірки */
+  .calc{background:#fff; border:1.5px solid var(--line); border-radius:var(--radius-l); padding:16px; margin:16px 0;}
+  .calc-top{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;}
+  .calc-top h3{font-size:19px; margin:0;}
+  .calc-btns{display:flex; gap:8px; flex-wrap:wrap;}
+  .sw{display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:700; cursor:pointer; user-select:none;}
+  .sw input{width:18px; height:18px; accent-color:var(--accent);}
+  .btn{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; border:1.5px solid var(--line); background:var(--bg); color:var(--ink); border-radius:999px; padding:4px 14px; cursor:pointer;}
+  .btn:hover{border-color:var(--accent);}
+  .ct-wrap{overflow-x:auto;}
+  .ct{border-collapse:collapse; width:100%; font-size:15px; min-width:560px;}
+  .ct th{font-family:'Baloo 2',sans-serif; font-size:13.5px; font-weight:700; color:var(--ink-soft); text-align:left; padding:4px 6px; border-bottom:2px solid var(--line); white-space:nowrap;}
+  .ct td{padding:5px 6px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  .ct th.n, .ct td.n{text-align:right;}
+  .ct tr.row{cursor:pointer;}
+  .ct tr.row:hover td{background:#FFF8F0;}
+  .ct tr.row.sel td{background:#FFF1D6;}
+  .ct tr.off td{opacity:.45;}
+  .dot{display:inline-block; width:12px; height:12px; border-radius:50%; vertical-align:-1px; margin-right:6px;}
+  .ct input{font:inherit; font-size:15px; border:1.5px solid #D9D4E6; border-radius:8px; padding:4px 7px; background:#fff; color:var(--ink);}
+  .ct input:focus{outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);}
+  .ct .nmc{display:flex; align-items:center;}
+  .ct input.nm{flex:1; min-width:130px;}
+  .ct input.num{width:72px; text-align:right;}
+  .ct .unit{font-size:12.5px; color:var(--ink-soft); margin-left:3px;}
+  .ct td.sum{font-weight:700; white-space:nowrap;}
+  .ct td.pc{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:17px; color:var(--accent-dark); white-space:nowrap; min-width:70px;}
+  .ct .total td{border-bottom:0; border-top:2px solid var(--ink); font-weight:800; padding-top:8px;}
+  .del{font:inherit; font-size:18px; line-height:1; width:28px; height:28px; border:0; border-radius:50%; background:transparent; color:var(--ink-soft); cursor:pointer;}
+  .del:hover{background:var(--accent-soft); color:var(--accent-dark);}
+  .add-row td{border-bottom:0; padding-top:8px;}
+  .add{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; border:1.5px dashed var(--accent); background:#fff; color:var(--accent-dark); border-radius:999px; padding:4px 16px; cursor:pointer;}
+  .add:hover{background:var(--accent-soft);}
+  .add:disabled{opacity:.45; cursor:default; background:#fff;}
+  .q-btn{font:inherit; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; background:var(--accent-soft); color:var(--accent-dark); border:1.5px dashed var(--accent); border-radius:8px; padding:0 10px; cursor:pointer;}
+
+  .calc-bottom{display:grid; grid-template-columns:150px 1fr; gap:18px; align-items:center; margin-top:16px;}
+  @media (max-width:560px){ .calc-bottom{grid-template-columns:1fr; justify-items:center;} }
+  .pie{width:150px; height:150px; border-radius:50%; position:relative; box-shadow:0 2px 6px rgba(0,0,0,.12);}
+  .pie::after{content:''; position:absolute; inset:28%; border-radius:50%; background:#fff;}
+  .pie-c{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:1; font-family:'Baloo 2',sans-serif; line-height:1.1;}
+  .pie-c b{font-size:20px;} .pie-c span{font-size:12px; color:var(--ink-soft);}
+  .how{background:var(--bg); border-radius:var(--radius-m); padding:12px 14px; font-size:15px; width:100%;}
+  .how .h-t{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; color:var(--ink-soft); margin-bottom:4px;}
+  .frac{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle; margin:0 4px; font-weight:700; line-height:1.2;}
+  .frac span:first-child{border-bottom:2px solid var(--ink); padding:0 4px;}
+  .formula{font-size:17px; margin:4px 0 2px;}
+  .formula .res{font-family:'Baloo 2',sans-serif; font-weight:800; color:var(--accent-dark); font-size:20px;}
+  .warn{color:#B03A2E; font-weight:700; font-size:14px; margin-top:8px;}
+
+  /* Що має вийти: аркуш, розміри — частки ширини аркуша */
+  .page-wrap{background:#E8EAED; border-radius:var(--radius-m); padding:18px; display:flex; justify-content:center;}
+  .page-box{width:100%; max-width:640px; container-type:inline-size;}
+  .page{position:relative; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.25); padding:9% 6% 11%; font-family:Arial,sans-serif; color:#000; font-size:2.4cqw; line-height:1.35; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+  .page table{border-collapse:collapse; width:100%; table-layout:fixed;}
+  .page td{border:.3cqw solid #2B8A3E; padding:.6em .7em; vertical-align:top;}
+  .page td.r{text-align:right;}
+  .page .ttl{text-align:center; font-weight:700; font-size:1.3em; padding:.6em;}
+  .page .hd td{background:#D3F9D8; font-weight:700; text-align:center; vertical-align:middle;}
+  .page .top td{background:#FFE3E3;}
+  .page .tot td{font-weight:700;}
+  .tag{position:absolute; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:max(11px,2.1cqw); line-height:1.3; color:#fff; background:#E8590C; border-radius:999px; padding:.1em .7em; white-space:nowrap; box-shadow:0 1px 3px rgba(0,0,0,.2); transform:translateX(-50%);}
+
+  /* дані для введення */
+  .data{border-collapse:collapse; font-size:14.5px; background:#fff; width:100%; margin:6px 0 4px;}
+  .data td{border:1px solid #BDC1C6; padding:5px 9px;}
+  .data tr:first-child td{font-weight:700; background:#F1F3F4;}
+  .data td.r{text-align:right;}
+  .wrap-x{overflow-x:auto;}
+  /* міні-сітка «Вставити → Таблиця» */
+  .gridpic{display:inline-grid; grid-template-columns:repeat(8,15px); gap:2px; padding:8px; background:#fff; border-radius:8px; box-shadow:0 1px 4px rgba(60,64,67,.3); vertical-align:middle; margin:6px 0;}
+  .gridpic i{width:15px; height:15px; border:1px solid #C3C7CB; border-radius:2px;}
+  .gridpic i.h{background:#D3E3FD; border-color:#1A73E8;}
+  .gsz{font-family:'Roboto',sans-serif; font-size:13px; color:#444746; margin-left:8px;}
+  .math{background:#fff; border:1.5px solid var(--line); border-radius:var(--radius-m); padding:10px 14px; margin:8px 0; font-size:15px;}
+</style>
+</head>
+<body data-hud="6 клас · Практична · Бюджет новорічної вечірки">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 6 клас · Таблиці в документі + відсотки</div>
+    <h1>Бюджет новорічної вечірки</h1>
+    <p>Склади список покупок для класної вечірки, дізнайся, яку частку грошей забирає кожна покупка, і оформи все таблицею в Google Документах.</p>
+    <div class="meta"><span>⏱ 25–30 хв</span><span><img src="../../assets/logos/docs.svg" alt="">Google Документи</span><span>➗ Відсотки</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="page-wrap">
+      <div class="page-box">
+        <div class="page" id="sample"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Склади список покупок</h3>
+        <ul>
+          <li>Зміни назви, кількість і ціну — як хочеш для своєї вечірки.</li>
+          <li>Хочеш купити щось своє — <b>+ Додати покупку</b>. Зайве прибери хрестиком <b>×</b>.</li>
+          <li>Клацни рядок — побачиш, як порахували відсоток.</li>
+        </ul>
+        <div class="calc" id="calc">
+          <div class="calc-top">
+            <h3>🎄 Калькулятор вечірки</h3>
+            <div class="calc-btns">
+              <label class="sw"><input type="checkbox" id="selfMode"> Порахую відсотки сам</label>
+              <button class="btn" type="button" id="resetBtn">↺ Як на початку</button>
+            </div>
+          </div>
+          <div class="ct-wrap"><table class="ct">
+            <thead><tr><th>Що купуємо</th><th class="n">Кількість</th><th class="n">Ціна, грн</th><th class="n">Сума, грн</th><th class="n">Частка</th><th></th></tr></thead>
+            <tbody id="rows"></tbody>
+            <tbody><tr class="add-row"><td colspan="6"><button class="add" type="button" id="addBtn">+ Додати покупку</button></td></tr></tbody>
+            <tfoot><tr class="total"><td>Разом</td><td></td><td></td><td class="n sum" id="totalSum"></td><td class="n pc" id="totalPc"></td><td></td></tr></tfoot>
+          </table></div>
+          <div class="calc-bottom">
+            <div class="pie" id="pie"><div class="pie-c"><b id="pieSum"></b><span>гривень</span></div></div>
+            <div class="how" id="how"></div>
+          </div>
+        </div>
+        <div class="math">
+          <b>Як рахують частку у відсотках:</b> сума покупки ділиться на суму всіх покупок і множиться на 100 %.
+          <div class="formula">Частка = <span class="frac"><span>сума покупки</span><span>разом</span></span> · 100 %</div>
+        </div>
+        <div class="tip">Відсотки, що не діляться націло, калькулятор округлює до десятих. Тому «Разом» інколи виходить 99,9 % чи 100,1 % — це нормально.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Створи документ</h3>
+        <p>Обери один зі способів:</p>
+        <div class="variants">
+          <div class="variant">
+            <div class="v-title">🎓 Через Google Classroom</div>
+            <ol>
+              <li>Відкрий завдання → <span class="menu">Переглянути вказівки</span>.</li>
+              <li>У блоці «Ваша робота»: <span class="menu">Додати або створити → Документи</span>.</li>
+            </ol>
+          </div>
+          <div class="variant">
+            <div class="v-title">📁 Через Google Диск</div>
+            <ol>
+              <li><span class="menu">Створити → Google Документи</span> → <span class="menu">Порожній документ</span>.</li>
+              <li>Клацни «Документ без назви» і назви файл: <b>Вечірка — Прізвище</b>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Встав таблицю</h3>
+        <ol>
+          <li><span class="menu">Вставити → Таблиця</span>.</li>
+          <li>Наведи на сітку <b>5 клітинок вправо й <span class="nRows">8</span> вниз</b> і клацни.</li>
+        </ol>
+        <div><span class="gridpic" id="gridPic"></span><span class="gsz">5 x <span class="nRows">8</span></span></div>
+        <div class="check-val">Перевір себе: 5 стовпців, <span class="nRows">8</span> рядків.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Заповни таблицю</h3>
+        <p>Введи дані зі свого калькулятора — вони вже тут. До наступної клітинки — <span class="kbd">Tab</span>.</p>
+        <div class="wrap-x"><table class="data" id="dataTbl"></table></div>
+        <div class="tip">Відсотки пиши зі знаком: <b>40 %</b>. Десяткові — з комою: <b>12,5 %</b>.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Рядок для назви</h3>
+        <ol>
+          <li>Правий клік у клітинці «Що купуємо» → <span class="menu">Вставити рядок вище</span>.</li>
+          <li>Виділи мишею всі 5 клітинок нового рядка.</li>
+          <li>Правий клік → <span class="menu">Об'єднати клітинки</span>.</li>
+          <li>Напиши <b>Новорічна вечірка</b>: напівжирний, розмір 14, <span class="ms ic">format_align_center</span> по центру.</li>
+        </ol>
+        <div class="check-val">Перевір себе: перший рядок — одна широка клітинка з назвою.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">6</div>
+      <div>
+        <h3>Рядок «Разом»</h3>
+        <ol>
+          <li>В останньому рядку виділи три клітинки: «Разом» і дві порожні праворуч.</li>
+          <li>Правий клік → <span class="menu">Об'єднати клітинки</span>.</li>
+          <li>Зроби рядок напівжирним <span class="ms ic">format_bold</span>.</li>
+        </ol>
+        <div class="check-val">Перевір себе: у рядку «Разом» — <b id="chkTotal">2000</b> грн і <b>100 %</b>.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">7</div>
+      <div>
+        <h3>Оформи таблицю</h3>
+        <ol>
+          <li>Рядок заголовків: <span class="ms ic">format_color_fill</span> <b>Колір фону</b> → світло-зелений, напівжирний, по центру.</li>
+          <li>Стовпці з числами виділи й вирівняй <span class="ms ic">format_align_right</span> за правим краєм.</li>
+          <li>Знайди покупку з <b>найбільшою</b> часткою — <b id="topName">Піца</b> — і зафарбуй її рядок світло-червоним.</li>
+          <li>Виділи всю таблицю: <span class="ms ic">border_color</span> <b>Колір межі</b> → зелений, <span class="ms ic">line_weight</span> <b>Ширина межі</b> → 1½ пт.</li>
+        </ol>
+        <div class="tip">Числа праворуч — так одиниці стоять під одиницями, десятки під десятками, і їх легко порівнювати.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">8</div>
+      <div>
+        <h3>Висновок</h3>
+        <p>Під таблицею допиши речення:</p>
+        <p><b>Найбільшу частку грошей ми витратимо на …, і це займе …% від загальної суми.</b></p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Додавання та форматування таблиць у текстовому документі» + відсотки · 6 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script>
+  const COLORS = ['#E03131', '#F08C00', '#2F9E44', '#1C7ED6', '#AE3EC9', '#E64980', '#0C8599', '#795548', '#FAB005', '#5C7CFA'];
+  const MAX = COLORS.length;          // не більше 10 покупок
+  // 4·200 + 8·40 + 1·400 + 2·60 + 20·8 + 4·50 = 2000 грн → 40, 16, 20, 6, 8, 10 %
+  const START = [
+    { name:'Піца', qty:4, price:200 },
+    { name:'Сік (1 л)', qty:8, price:40 },
+    { name:'Торт', qty:1, price:400 },
+    { name:'Мандарини (кг)', qty:2, price:60 },
+    { name:'Повітряні кульки', qty:20, price:8 },
+    { name:'Хлопавки', qty:4, price:50 },
+  ];
+  const fresh = ()=>START.map((x, i)=>({ ...x, c:COLORS[i] }));
+  const freeColor = ()=>COLORS.find(c=>!items.some(x=>x.c === c));
+  let items = fresh();
+  let sel = 0;                       // рядок, для якого показано розрахунок
+  const revealed = new Set();        // режим «Порахую сам»: покупки, чиї відсотки вже відкрито
+
+  const $ = id=>document.getElementById(id);
+  const esc = s=>String(s).replace(/[&<>"]/g, c=>({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  const num = n=>String(n);   // без пробілів між розрядами — так учні й наберуть у таблиці
+  const sumOf = x=>x.qty * x.price;
+  const total = ()=>items.reduce((a, x)=>a + sumOf(x), 0);
+  // відсоток до десятих, з комою: 40 %, 12,5 %
+  const pct = x=>{ const t = total(); return t ? Math.round(sumOf(x) / t * 1000) / 10 : 0; };
+  const pctTxt = v=>String(v).replace('.', ',') + ' %';
+  const active = ()=>items.filter(x=>x.name && x.qty > 0 && x.price > 0);
+
+  function buildRows(){
+    $('rows').innerHTML = items.map((x, i)=>`<tr class="row" data-i="${i}">
+      <td><div class="nmc"><span class="dot" style="background:${x.c}"></span><input class="nm" data-k="name" maxlength="22" placeholder="Що купуємо?" value="${esc(x.name)}" aria-label="Що купуємо"></div></td>
+      <td class="n"><input class="num" data-k="qty" type="number" min="0" max="999" value="${x.qty}" aria-label="Кількість"></td>
+      <td class="n"><input class="num" data-k="price" type="number" min="0" max="99999" value="${x.price}" aria-label="Ціна"></td>
+      <td class="n sum"></td>
+      <td class="n pc"></td>
+      <td><button class="del" type="button" data-del="${i}" title="Прибрати покупку" aria-label="Прибрати покупку">×</button></td>
+    </tr>`).join('');
+    $('addBtn').disabled = items.length >= MAX;
+  }
+
+  function update(){
+    const t = total(), self = $('selfMode').checked;
+    [...$('rows').children].forEach((tr, i)=>{
+      const x = items[i];
+      tr.classList.toggle('off', !active().includes(x));
+      tr.classList.toggle('sel', i === sel);
+      tr.querySelector('.sum').textContent = num(sumOf(x));
+      tr.querySelector('.pc').innerHTML = self && !revealed.has(x)
+        ? `<button class="q-btn" type="button" data-reveal="${i}" title="Показати відповідь">?</button>`
+        : pctTxt(pct(x));
+    });
+    const pSum = Math.round(active().reduce((a, x)=>a + pct(x), 0) * 10) / 10;
+    $('totalSum').textContent = num(t);
+    $('totalPc').textContent = self ? '100 %' : pctTxt(t ? pSum : 0);
+    $('pieSum').textContent = num(t);
+
+    // кругова діаграма
+    let acc = 0;
+    const parts = items.map((x, i)=>{ const a = acc, b = acc += t ? sumOf(x) / t * 360 : 0; return `${x.c} ${a}deg ${b}deg`; });
+    $('pie').style.background = t ? `conic-gradient(${parts.join(',')})` : '#E9ECEF';
+
+    // розрахунок для вибраного рядка
+    const x = items[sel];
+    $('how').innerHTML = !t || !x
+      ? `<div class="h-t">Додай хоч одну покупку</div>`
+      : `<div class="h-t"><span class="dot" style="background:${x.c}"></span>${esc(x.name || 'Покупка')}</div>
+         <div>Сума: ${x.qty} · ${num(x.price)} = <b>${num(sumOf(x))}</b> грн</div>
+         <div class="formula">Частка = <span class="frac"><span>${num(sumOf(x))}</span><span>${num(t)}</span></span> · 100 % = <span class="res">${self && !revealed.has(x) ? '?' : pctTxt(pct(x))}</span></div>`;
+
+    renderDoc();
+  }
+
+  // таблиця для введення, зразок аркуша й розмір сітки — з даних калькулятора
+  function renderDoc(){
+    const list = active(), t = total();
+    const top = list.reduce((m, x)=>!m || sumOf(x) > sumOf(m) ? x : m, null);
+    const rows = list.length + 2;   // заголовки + покупки + «Разом»
+    document.querySelectorAll('.nRows').forEach(el=>el.textContent = rows);
+    $('gridPic').innerHTML = Array.from({ length:8 * Math.max(10, rows + 1) }, (_, i)=>`<i class="${i % 8 < 5 && Math.floor(i / 8) < rows ? 'h' : ''}"></i>`).join('');
+    $('chkTotal').textContent = num(t);
+    $('topName').textContent = top ? top.name : '…';
+
+    $('dataTbl').innerHTML = `<tr><td>Що купуємо</td><td>Кількість</td><td>Ціна, грн</td><td>Сума, грн</td><td>Частка</td></tr>`
+      + list.map(x=>`<tr><td>${esc(x.name)}</td><td class="r">${x.qty}</td><td class="r">${num(x.price)}</td><td class="r">${num(sumOf(x))}</td><td class="r">${pctTxt(pct(x))}</td></tr>`).join('')
+      + `<tr><td>Разом</td><td></td><td></td><td class="r">${num(t)}</td><td class="r">100 %</td></tr>`;
+
+    $('sample').innerHTML = `<table>
+        <colgroup><col style="width:34%"><col style="width:15%"><col style="width:16%"><col style="width:17%"><col style="width:18%"></colgroup>
+        <tr><td class="ttl" colspan="5">Новорічна вечірка</td></tr>
+        <tr class="hd"><td>Що купуємо</td><td>Кількість</td><td>Ціна, грн</td><td>Сума, грн</td><td>Частка</td></tr>
+        ${list.map(x=>`<tr${x === top ? ' class="top"' : ''}><td>${esc(x.name)}</td><td class="r">${x.qty}</td><td class="r">${num(x.price)}</td><td class="r">${num(sumOf(x))}</td><td class="r">${pctTxt(pct(x))}</td></tr>`).join('')}
+        <tr class="tot"><td colspan="3">Разом</td><td class="r">${num(t)}</td><td class="r">100 %</td></tr>
+      </table>
+      <span class="tag" style="left:50%; top:3%">об'єднані клітинки</span>
+      <span class="tag" style="left:50%; bottom:5%">«Разом» — 3 клітинки разом</span>`;
+  }
+
+  $('rows').addEventListener('input', e=>{
+    const inp = e.target, tr = inp.closest('tr'), i = +tr.dataset.i, k = inp.dataset.k;
+    if(k === 'name') items[i].name = inp.value.trim();
+    else items[i][k] = Math.max(0, Math.min(+inp.max, Math.floor(+inp.value) || 0));
+    sel = i;
+    update();
+  });
+  $('rows').addEventListener('click', e=>{
+    const r = e.target.closest('[data-reveal]');
+    if(r) revealed.add(items[+r.dataset.reveal]);
+    const d = e.target.closest('[data-del]');
+    if(d){
+      items.splice(+d.dataset.del, 1);
+      sel = Math.min(sel, items.length - 1);
+      buildRows(); update();
+      return;
+    }
+    const tr = e.target.closest('tr.row');
+    if(tr) sel = +tr.dataset.i;
+    update();
+  });
+  $('rows').addEventListener('focusin', e=>{ const tr = e.target.closest('tr.row'); if(tr && +tr.dataset.i !== sel){ sel = +tr.dataset.i; update(); } });
+  $('selfMode').addEventListener('change', ()=>{ revealed.clear(); update(); });
+  $('addBtn').addEventListener('click', ()=>{
+    if(items.length >= MAX) return;
+    items.push({ name:'', qty:1, price:0, c:freeColor() });
+    sel = items.length - 1;
+    buildRows(); update();
+    $('rows').lastElementChild.querySelector('.nm').focus();
+  });
+  $('resetBtn').addEventListener('click', ()=>{ items = fresh(); sel = 0; revealed.clear(); buildRows(); update(); });
+
+  // Зразок: без виділення, копіювання й контекстного меню
+  const sample = $('sample');
+  ['copy', 'cut', 'selectstart', 'contextmenu', 'dragstart'].forEach(t=>sample.addEventListener(t, e=>e.preventDefault()));
+
+  buildRows();
+  update();
+</script>
+</body>
+</html>
