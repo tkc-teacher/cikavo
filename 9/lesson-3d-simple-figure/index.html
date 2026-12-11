@@ -132,6 +132,36 @@
   .wq-opt.wrong-flash{border-color:#E5484D; background:#FDECEC; animation:shakeX .35s ease;}
   .wq-head{font:700 15.5px 'Baloo 2',sans-serif; margin:0 0 8px;}
 
+  /* Повторення: клавіші */
+  .kb-demo{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px; margin:12px 0 18px; align-items:start;}
+  @media (max-width:720px){ .kb-demo{grid-template-columns:1fr;} }
+  .kb-demo .stage{outline:none; cursor:pointer;}
+  .kb-demo .stage:focus-visible{box-shadow:0 0 0 3px var(--accent-soft), 0 0 0 4.5px var(--pri);}
+  .kb-pos{position:absolute; left:10px; top:8px; font:500 13px 'Roboto',sans-serif; background:rgba(255,255,255,.88); border:1px solid var(--line); border-radius:999px; padding:2px 10px;}
+  .kb-pos b{font-weight:700;}
+  .kb-now{min-height:38px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font:700 16px 'Baloo 2',sans-serif; margin-bottom:8px;}
+  .kb-now .kbd{font-size:15px; padding:1px 9px;}
+  .kb-now small{font:400 14.5px 'Nunito Sans',sans-serif; color:var(--ink-soft);}
+  .kb-board{background:#E9EDF3; border-radius:12px; padding:10px 12px; display:flex; flex-wrap:wrap; gap:18px; justify-content:center; align-items:flex-end; font-family:'Roboto',sans-serif; user-select:none; -webkit-user-select:none;}
+  .kb-main{display:flex; flex-direction:column; gap:5px;}
+  .kb-main div{display:flex; gap:5px;}
+  .kb-main div:first-child{padding-left:20px;}
+  .kb-arr{display:grid; grid-template-columns:repeat(3,36px); gap:5px;}
+  .kb-arr .kk:first-child{grid-column:2;} .kb-arr .kk:nth-child(2){grid-column:1; grid-row:2;} .kb-arr .kk:nth-child(3){grid-column:2; grid-row:2;} .kb-arr .kk:nth-child(4){grid-column:3; grid-row:2;}
+  .kk{height:36px; min-width:36px; padding:0 6px; font:700 14px 'Roboto',sans-serif; color:#1F2937; border:1.5px solid #B9C4D3; border-bottom-width:4px; border-radius:7px; background:#fff; cursor:pointer; transition:transform .08s, background .12s;}
+  .kk.w1{min-width:54px;} .kk.w2{min-width:70px;} .kk.sp{min-width:96px;}
+  .kk.dim{opacity:.38; pointer-events:none; font-weight:500;}
+  .kk.on{background:#FFE9A8; border-color:#E0A800;}
+  .kk.press{transform:translateY(2px); border-bottom-width:2px; background:#FFD43B; border-color:#C99700;}
+  .kb-list{display:grid; gap:4px; margin-top:10px;}
+  .kb-row{display:grid; grid-template-columns:118px 1fr; gap:8px; align-items:center; text-align:left; font:inherit; font-size:14.5px; color:var(--ink); background:none; border:1.5px solid transparent; border-radius:var(--radius-s); padding:4px 8px; cursor:pointer;}
+  .kb-row:hover{background:var(--accent-soft);}
+  .kb-row.cur{background:var(--accent-soft); border-color:var(--pri);}
+  .kb-row > span:first-child{white-space:nowrap;}
+  .kb-row .kbd{font-size:12.5px;}
+  .kb-tools{display:flex; gap:10px; align-items:center; margin-top:8px; font-size:13.5px; color:var(--ink-soft);}
+  .kb-tools button{font:700 13.5px 'Baloo 2',sans-serif; color:var(--pri-dark); background:var(--surface); border:1.5px solid var(--line); border-radius:999px; padding:3px 12px; cursor:pointer; white-space:nowrap;}
+
   /* Крок 4: клавіші під вікном */
   .keys{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;}
   .keys span{font-size:13.5px; color:var(--ink-soft); margin-right:2px;}
@@ -179,9 +209,26 @@
 
   <!-- ПОВТОРЕННЯ -->
   <section class="block" id="recap">
-    <div class="step-label">Повторення · Фігури й трансформації</div>
+    <div class="step-label">Повторення · Гарячі клавіші</div>
     <h2>Пригадаймо інструменти Tinkercad</h2>
-    <p>Минулого уроку ми брали фігури з Basic Shapes, переміщували, обертали й масштабували їх. Сьогодні все це знадобиться.</p>
+    <p>Подивись, як рухається кубик, або натискай клавіші сам. Клацни рядок шпаргалки, щоб побачити його ще раз.</p>
+    <div class="kb-demo">
+      <div class="stage" id="kbStage" tabindex="0"><span class="kb-pos" id="kbPos"></span></div>
+      <div>
+        <div class="kb-now" id="kbNow"></div>
+        <div class="kb-board" id="kbBoard">
+          <div class="kb-main">
+            <div><span class="kk dim">A</span><span class="kk dim">S</span><button class="kk" data-k="d">D</button><span class="kk dim">F</span></div>
+            <div><button class="kk w2" data-m="shift">Shift</button><button class="kk" data-k="z">Z</button><span class="kk dim">X</span><span class="kk dim">C</span></div>
+            <div><button class="kk w1" data-m="ctrl">Ctrl</button><span class="kk dim">Alt</span><span class="kk dim sp"></span></div>
+          </div>
+          <div class="kb-arr"><button class="kk" data-k="up">↑</button><button class="kk" data-k="left">←</button><button class="kk" data-k="down">↓</button><button class="kk" data-k="right">→</button></div>
+        </div>
+        <div class="kb-list" id="kbList"></div>
+        <div class="kb-tools"><button id="kbPlay">▶ Показати все</button><span>На Mac замість Ctrl — ⌘.</span></div>
+      </div>
+    </div>
+    <p>Що робить кожна клавіша?</p>
     <div class="exercise">
       <div class="match-pool" id="rcPool"></div>
       <div id="rcList"></div>
@@ -384,13 +431,106 @@ const sqPts=(h,n)=>Array.from({length:n},(_,i)=>{ const a=i*2*Math.PI/n, c=Math.
 
 /* ============ ПОВТОРЕННЯ ============ */
 makeMatching('rcPool','rcList',[
+  { name:'Стрілки ← → ↑ ↓', desc:'посунути фігуру по площині на 1 мм' },
+  { name:'D', desc:'опустити фігуру на робочу площину' },
   { name:'Ctrl + D', desc:'копія фігури на тому самому місці' },
   { name:'Shift + стрілка', desc:'посунути фігуру одразу на 10 мм' },
   { name:'Ctrl + ↑', desc:'підняти фігуру над площиною' },
-  { name:'Кутова ручка', desc:'змінити довжину й ширину разом' },
-  { name:'Вигнута стрілка', desc:'повернути фігуру на кут' },
-  { name:'Solid', desc:'тверде тіло обраного кольору' }
+  { name:'Ctrl + Z', desc:'скасувати останню дію' }
 ],'rcProgress');
+
+/* Шпаргалка клавіш: кубик на робочій площині, автопоказ і власні натискання */
+(function(){
+  const stage=document.getElementById('kbStage'), board=document.getElementById('kbBoard');
+  const nowEl=document.getElementById('kbNow'), posEl=document.getElementById('kbPos'), list=document.getElementById('kbList'), playBtn=document.getElementById('kbPlay');
+  const K=t=>t.split(' + ').map(x=>`<span class="kbd">${x}</span>`).join(' + ');
+  const G=[
+    { keys:'← → ↑ ↓', txt:'на 1 мм', seq:[['right'],['right'],['right'],['up'],['up'],['left']] },
+    { keys:'Shift + стрілка', txt:'на 10 мм', seq:[['right','shift'],['up','shift'],['left','shift'],['down','shift']] },
+    { keys:'Ctrl + ↑ / ↓', txt:'вгору чи вниз', seq:[['up','ctrl','shift'],['up','ctrl'],['up','ctrl'],['down','ctrl']] },
+    { keys:'D', txt:'на площину', seq:[['d']] },
+    { keys:'Ctrl + D', txt:'копія', seq:[['d','ctrl'],['right','shift'],['right','shift'],['right','shift']] },
+    { keys:'Ctrl + Z', txt:'скасувати', seq:[['z','ctrl'],['z','ctrl'],['z','ctrl'],['z','ctrl']] }
+  ];
+  const ARR={up:'↑',down:'↓',left:'←',right:'→'};
+  const label=(k,shift,ctrl)=>[ctrl&&'Ctrl',shift&&'Shift',ARR[k]||k.toUpperCase()].filter(Boolean).join(' + ');
+  const START={s:[{x:-10,y:-10,z:0}], sel:0, hist:[]};
+  const copy=st=>({s:st.s.map(c=>({...c})), sel:st.sel});
+  // Одна дія: повертає опис того, що сталося
+  function apply(st,k,shift,ctrl){
+    if(k==='z'){ if(!ctrl) return ''; if(!st.hist.length) return 'Нічого скасовувати.'; const h=st.hist.pop(); st.s=h.s; st.sel=h.sel; return 'Скасовано.'; }
+    if(k==='d'){ st.hist.push(copy(st));
+      if(ctrl){ st.s.push({...st.s[st.sel]}); st.sel=st.s.length-1; return 'Копія.'; }
+      const was=st.s[st.sel].z; st.s[st.sel].z=0; return was?'На площину.':'Уже на площині.'; }
+    const c=st.s[st.sel], step=shift?10:1, sg=(k==='up'||k==='right')?1:-1;
+    st.hist.push(copy(st));
+    if(ctrl){ if(k==='up'||k==='down'){ c.z=Math.max(0,c.z+sg*step); return sg>0?`Угору на ${step} мм.`:`Униз на ${step} мм.`; } }
+    if(k==='left'||k==='right'){ c.x=Math.max(-30,Math.min(30,c.x+sg*step)); return `${sg>0?'Праворуч':'Ліворуч'} на ${step} мм.`; }
+    c.y=Math.max(-30,Math.min(30,c.y+sg*step)); return `${sg>0?'Від себе':'До себе'} на ${step} мм.`;
+  }
+  // Стан на початку кожного рядка шпаргалки
+  const from=[]; { const st=copy(START); st.hist=[]; G.forEach(g=>{ from.push({...copy(st), hist:st.hist.map(copy)}); g.seq.forEach(([k,...m])=>apply(st,k,m.includes('shift'),m.includes('ctrl'))); }); }
+
+  let st={...copy(START), hist:[]}, disp=st.s.map(c=>({...c}));
+  const E=p=>[p.x/10, p.z/10+1, -p.y/10];
+  const model=()=>{ const m=mdl(); disp.forEach(c=>{ const e=E(c); m.add(box(e[0],e[1],e[2],2,2,2,'#E8433A')); }); return m; };
+  const marks=()=>{ const c=disp[st.sel]; if(!c) return []; const e=E(c), y0=e[1]-1;
+    return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>({p:[e[0]+a,y0,e[2]+b],kind:'handle'})).concat([{p:[e[0],y0+2,e[2]],kind:'top'},{p:[e[0],y0+3,e[2]],kind:'lift'}]); };
+  const view=viewer(stage, model, {W:400,H:300,S:23,yaw:0.5,pitch:0.55,oy:1.2,dy:-28,mode:'render',grid:{n:4},drag:false,shadow:true,ground:0});
+  const fmt=v=>String(v).replace('-','−');
+  function draw(){ view.v.marks=marks(); view.draw();
+    const c=st.s[st.sel]; posEl.innerHTML=`X <b>${fmt(c.x)}</b> · Y <b>${fmt(c.y)}</b> · Z <b>${fmt(c.z)}</b> мм${st.s.length>1?` · фігур: ${st.s.length}`:''}`; }
+  let anim=0;
+  function show(){ // плавно від показаного до нового стану
+    const a=disp.map(c=>({...c})), b=st.s, id=++anim;
+    if(a.length!==b.length){ disp=b.map(c=>({...c})); draw(); return; }
+    tween(220,k=>{ if(id!==anim) return; disp=a.map((c,i)=>({x:c.x+(b[i].x-c.x)*k, y:c.y+(b[i].y-c.y)*k, z:c.z+(b[i].z-c.z)*k})); draw(); });
+  }
+  const keyBtn=k=>board.querySelector(`[data-k="${k}"]`), modBtn=m=>board.querySelector(`[data-m="${m}"]`);
+  function press(k,shift,ctrl){
+    const msg=apply(st,k,shift,ctrl);
+    [keyBtn(k), shift&&modBtn('shift'), ctrl&&modBtn('ctrl')].forEach(b=>{ if(!b) return; b.classList.add('press'); setTimeout(()=>b.classList.remove('press'),260); });
+    nowEl.innerHTML=`${K(label(k,shift,ctrl))} <small>${msg}</small>`;
+    show();
+  }
+  list.innerHTML=G.map((g,i)=>`<button class="kb-row" data-g="${i}"><span>${K(g.keys)}</span><span>${g.txt}</span></button>`).join('');
+  const setCur=i=>list.querySelectorAll('.kb-row').forEach((r,j)=>r.classList.toggle('cur',j===i));
+
+  // Автопоказ: рядок за рядком (all) або один рядок
+  let timer=null, run=0;
+  function stop(){ clearTimeout(timer); timer=null; run++; setCur(-1); }
+  function play(i, all){
+    stop(); const id=run;
+    st={...copy(from[i]), hist:from[i].hist.map(copy)}; disp=st.s.map(c=>({...c})); draw();
+    let g=i, j=0; setCur(g); nowEl.innerHTML=`${K(G[g].keys)} <small>${G[g].txt}</small>`;
+    const tick=()=>{ if(id!==run) return;
+      if(j<G[g].seq.length){ const [k,...m]=G[g].seq[j++]; press(k,m.includes('shift'),m.includes('ctrl')); timer=setTimeout(tick,750); return; }
+      if(all && g<G.length-1){ g++; j=0; setCur(g); nowEl.innerHTML=`${K(G[g].keys)} <small>${G[g].txt}</small>`; timer=setTimeout(tick,1100); return; }
+      if(all){ timer=setTimeout(()=>{ if(id===run) play(0,true); },2200); return; }
+      timer=null; setCur(-1);
+    };
+    timer=setTimeout(tick,900);
+  }
+  list.addEventListener('click',e=>{ const r=e.target.closest('.kb-row'); if(r) play(+r.dataset.g,false); });
+  playBtn.addEventListener('click',()=>play(0,true));
+
+  // Власні натискання: на екрані (Shift і Ctrl — на одне натискання) і справжні
+  const mods={shift:false,ctrl:false};
+  const user=()=>{ if(timer) stop(); };
+  board.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{ user(); const m=b.dataset.m; mods[m]=!mods[m]; b.classList.toggle('on',mods[m]); }));
+  board.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{ user();
+    press(b.dataset.k, mods.shift, mods.ctrl); mods.shift=mods.ctrl=false; board.querySelectorAll('[data-m]').forEach(x=>x.classList.remove('on')); }));
+  const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyD:'d',KeyZ:'z'};
+  stage.addEventListener('pointerdown',()=>stage.focus());
+  stage.addEventListener('keydown',e=>{ const k=KEYS[e.code]; if(!k) return;
+    const ctrl=e.ctrlKey||e.metaKey; if(k==='z'&&!ctrl) return;
+    e.preventDefault(); user(); press(k,e.shiftKey,ctrl); });
+
+  draw();
+  // Показ стартує сам, коли сцену вперше видно
+  const io=new IntersectionObserver(es=>{ if(es.some(x=>x.isIntersecting)){ io.disconnect(); play(0,true); } },{threshold:.5});
+  io.observe(stage);
+})();
 
 /* ============ КРОК 1: РОЗБЕРИ НА ФІГУРИ ============ */
 (function(){
