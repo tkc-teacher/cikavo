@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Задачі на цикл for — Заняття</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<style>
+  :root{
+    --accent:#D2612A; --accent-dark:#9E4318; --accent-soft:#FCEBDF;
+    --bg:#FBF7F3; --line:#F0DFD2; --ink-soft:#6A5548;
+    --hud-bar:linear-gradient(90deg, #3776AB, #D2612A, #FFD43B);
+  }
+
+  /* Шпаргалка: три конструкції поруч */
+  .ways{display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin:16px 0;}
+  .way{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-l); padding:14px 16px; display:flex; flex-direction:column;}
+  .way-tag{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:17px; color:var(--accent-dark); line-height:1.3;}
+  .way-tag small{display:block; font-family:'Nunito Sans',sans-serif; font-weight:600; font-size:13.5px; color:var(--ink-soft);}
+  .way pre.py-code{margin:10px 0; font-size:13.5px; padding:12px 14px; flex:1;}
+  .way-out{font-size:14px; color:var(--ink-soft);}
+  .way-out b{font-family:var(--code-font); font-size:13.5px; color:var(--ink); background:var(--accent-soft); padding:1px 7px; border-radius:6px;}
+
+  /* range ↔ числа */
+  #rangePool{display:grid; grid-template-columns:repeat(3, 1fr);}
+  @media (max-width:560px){ #rangePool{grid-template-columns:repeat(2, 1fr);} }
+  #rangeList .desc-text{font-family:var(--code-font); font-size:16px; letter-spacing:.06em;}
+  #rangePool .match-chip{display:flex; align-items:center; justify-content:center; text-align:center; font-family:var(--code-font);}
+</style>
+</head>
+<body data-lesson="py-for-tasks" data-hud="Python Basic · Задачі на for">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Python Basic · Заняття 9 · Практикум</div>
+      <h1>Задачі на цикл for</h1>
+      <p>Спершу — велике повторення: умови, <code>while</code> і <code>for</code>. Хвилин за п'ятнадцять підемо розв'язувати задачі в Google Colab.</p>
+      <button class="btn-primary" onclick="document.getElementById('recap').scrollIntoView()">Почати</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+      <circle cx="70" cy="70" r="60" fill="#FCEBDF"/>
+      <rect x="22" y="34" width="80" height="74" rx="10" fill="#1F2433"/>
+      <rect x="32" y="46" width="22" height="12" rx="4" fill="#3776AB"/>
+      <rect x="58" y="46" width="34" height="12" rx="4" fill="#FFD43B"/>
+      <rect x="42" y="64" width="38" height="12" rx="4" fill="#D2612A"/>
+      <rect x="42" y="82" width="26" height="12" rx="4" fill="#4FB286"/>
+      <path d="M104 24 V112" stroke="#6A5548" stroke-width="5" stroke-linecap="round"/>
+      <path d="M106 26 H128 L122 36 L128 46 H106 Z" fill="#D2612A"/>
+      <path d="M112 30 H118 V36 H112 Z M118 36 H124 V42 H118 Z" fill="#fff"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" id="recap">
+    <div class="step-label recap">Повторення · Заняття 1–3</div>
+    <h2>Розминка</h2>
+    <p>Шість коротких запитань про вивід, змінні й арифметику. «Виконай» кожну програму в голові.</p>
+    <div class="exercise" id="warmup"></div>
+  </section>
+
+  <section class="block" data-guide>
+    <div class="step-label recap">Шпаргалка · if, while, for</div>
+    <h2>Три головні конструкції</h2>
+    <p>Їх знадобиться в задачах у Colab. Після двокрапки — завжди відступ у 4 пробіли.</p>
+    <div class="ways">
+      <div class="way">
+        <div class="way-tag">if / elif / else<small>вибрати одну гілку</small></div>
+        <pre class="py-code">if t &lt; 0:
+    print("Лід")
+elif t &lt; 100:
+    print("Вода")
+else:
+    print("Пара")</pre>
+        <div class="way-out">t = 25 → <b>Вода</b></div>
+      </div>
+      <div class="way">
+        <div class="way-tag">while<small>повторювати, поки умова True</small></div>
+        <pre class="py-code">n = 3
+while n &gt; 0:
+    print(n)
+    n = n - 1</pre>
+        <div class="way-out">Вивід: <b>3 2 1</b></div>
+      </div>
+      <div class="way">
+        <div class="way-tag">for + range<small>повторити відому кількість разів</small></div>
+        <pre class="py-code">for i in range(1, 4):
+    print(i * 10)</pre>
+        <div class="way-out">Вивід: <b>10 20 30</b></div>
+      </div>
+    </div>
+    <div class="note"><code>range(старт, стоп, крок)</code>: стоп не входить. <code>range(5)</code> — це 0 1 2 3 4.</div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 1 · Умови</div>
+    <h2>Що виведе?</h2>
+    <p>Python перевіряє умови згори вниз і виконує лише <b>першу</b> гілку, де умова <code>True</code>.</p>
+    <div class="exercise"><div id="ifList"></div></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 2 · Цикл while</div>
+    <h2>Зупиниться чи ні?</h2>
+    <p>Цикл <code>while</code> закінчується, лише коли умова стане <code>False</code>. Подивись, як змінюється змінна в тілі циклу.</p>
+    <div class="exercise"><div id="stopList"></div></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 3 · range()</div>
+    <h2>Знайди числа</h2>
+    <div class="exercise">
+      <p class="soft">Обери range, а потім — числа, які він дає.</p>
+      <div class="match-pool" id="rangePool"></div>
+      <div id="rangeList"></div>
+      <div class="progress-line" id="rangeProgress"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 4 · Що взяти?</div>
+    <h2>if, while чи for?</h2>
+    <ul>
+      <li><b>if</b> — перевірити один раз і вибрати;</li>
+      <li><b>while</b> — повторювати, доки щось не станеться;</li>
+      <li><b>for</b> — повторити відому кількість разів.</li>
+    </ul>
+    <div class="exercise"><div id="whichList"></div></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 5 · Помилки</div>
+    <h2>Знайди помилку</h2>
+    <p>Чотири програми — у кожній одна типова помилка. Клацни рядок, у якому вона.</p>
+    <div class="exercise"><div id="bugList"></div></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 6 · for + if</div>
+    <h2>Числа, що діляться на 3</h2>
+    <p>Програма виводить усі числа від 1 до 20. Додай умову, щоб залишилися лише ті, що діляться на 3.</p>
+    <div id="task"></div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Заняття 9 · «Задачі на цикл for» · Гурток Python Basic</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/python.js"></script>
+<script>
+/* ---------- ПОВТОРЕННЯ: розминка ---------- */
+makeWarmup('warmup', [
+  { pre:pyCode('print("ha" * 3)'), text:'Що виведе програма?', opts:['ha3', 'hahaha', 'Помилку'], correct:1, why:'Текст * 3 — той самий текст тричі.' },
+  { pre:pyCode('x = int(input())\nprint(x + 1)'), text:'Користувач ввів 7. Що виведе програма?', opts:['71', '8', 'Помилку'], correct:1, why:'int() перетворив текст "7" на число 7, а 7 + 1 = 8.' },
+  { pre:pyCode('name = "Ліна"\nage = 11\nprint(f"{name}: {age + 1}")'), text:'Що виведе програма?', opts:['Ліна: 12', 'name: age + 1', 'Ліна: 11 + 1'], correct:0, why:'У фігурних дужках f-рядка Python підставляє значення й обчислює вирази.' },
+  { pre:pyCode('print(17 // 5)\nprint(17 % 5)'), text:'Що виведе програма?', opts:['3 і 2', '3.4 і 2', '2 і 3'], correct:0, why:'17 = 5 · 3 + 2: ціла частина 3, остача 2.' },
+  { pre:pyCode('a = 4\na = a + a\na = a * 2\nprint(a)'), text:'Що виведе програма?', opts:['8', '12', '16'], correct:2, why:'4 + 4 = 8, а 8 · 2 = 16.' },
+  { pre:pyCode('x = 8\nprint(x > 5 and x < 7)'), text:'Що виведе програма?', opts:['True', 'False', '8'], correct:1, why:'8 > 5 — True, але 8 < 7 — False. Для and потрібно, щоб обидві були True.' }
+]);
+
+/* ---------- КРОК 1: if ---------- */
+makeChoices('ifList', [
+  { pre:pyCode('points = 75\nif points >= 90:\n    print("Золото")\nelif points >= 70:\n    print("Срібло")\nelif points >= 50:\n    print("Бронза")\nelse:\n    print("Спробуй ще")'), text:'Що виведе програма?', opts:['Срібло', 'Срібло і Бронза', 'Бронза'], correct:0, why:'75 >= 70 — перша умова, що спрацювала. Решту Python пропускає.' },
+  { pre:pyCode('n = 14\nif n % 2 == 0:\n    print("Парне")\nelse:\n    print("Непарне")'), text:'Що виведе програма?', opts:['Парне', 'Непарне', '0'], correct:0, why:'14 % 2 — це 0, тож умова True.' },
+  { pre:pyCode('age = 9\nhas_ticket = True\nif age >= 10 or has_ticket:\n    print("Заходь!")\nprint("Кінець")'), text:'Що виведе програма?', opts:['Лише Кінець', 'Заходь! і Кінець', 'Лише Заходь!'], correct:1, why:'Для or досить однієї True: квиток є. А print("Кінець") стоїть без відступу — він виконується завжди.' }
+]);
+
+/* ---------- КРОК 2: while ---------- */
+makeYesNo('stopList', [
+  { pre:pyCode('n = 10\nwhile n > 0:\n    print(n)\n    n = n - 3'), text:'Чи зупиниться цикл?', correct:true, why:'10 → 7 → 4 → 1 → −2. Коли n = −2, умова −2 > 0 — False.' },
+  { pre:pyCode('n = 1\nwhile n != 10:\n    n = n + 2'), text:'Чи зупиниться цикл?', correct:false, why:'n — лише непарні: 1, 3, … 9, 11, 13… Рівно 10 не буде ніколи.' },
+  { pre:pyCode('lives = 3\nwhile lives > 0:\n    print("Граю")\nprint("Кінець гри")'), text:'Чи зупиниться цикл?', correct:false, why:'У тілі циклу lives не змінюється — завжди 3.' },
+  { pre:pyCode('x = 1\nwhile x < 100:\n    x = x * 2'), text:'Чи зупиниться цикл?', correct:true, why:'1 → 2 → 4 → … → 64 → 128. 128 < 100 — False.' },
+  { pre:pyCode('while True:\n    word = input()\n    if word == "стоп":\n        break'), text:'Чи зупиниться цикл, коли користувач введе «стоп»?', correct:true, why:'Умова завжди True, але break виходить з циклу.' }
+], 'Так, зупиниться', 'Ні, нескінченний');
+
+/* ---------- КРОК 3: range ---------- */
+makeMatching('rangePool', 'rangeList', [
+  { name:'range(3)', desc:'0 1 2' },
+  { name:'range(1, 6)', desc:'1 2 3 4 5' },
+  { name:'range(2, 11, 2)', desc:'2 4 6 8 10' },
+  { name:'range(10, 0, -3)', desc:'10 7 4 1' },
+  { name:'range(0, 20, 5)', desc:'0 5 10 15' },
+  { name:'range(5, 1, -1)', desc:'5 4 3 2' }
+], 'rangeProgress');
+
+/* ---------- КРОК 4: що взяти ---------- */
+makeClassify('whichList', [
+  { text:'Привітати кожного з 30 учнів класу', correct:2, why:'Відомо, скільки разів: 30.' },
+  { text:'Сказати «Холодно», якщо на вулиці нижче 0 °C', correct:0, why:'Перевіряємо один раз — нічого не повторюємо.' },
+  { text:'Просити PIN-код, доки не введуть правильний', correct:1, why:'Невідомо, скільки буде спроб.' },
+  { text:'Вивести таблицю множення на 5 — десять рядків', correct:2, why:'Відомо: 10 разів.' },
+  { text:'Дізнатися, парне число чи непарне', correct:0, why:'Одна перевірка: n % 2 == 0.' },
+  { text:'Кидати кубик, доки не випаде шістка', correct:1, why:'Шістка може випасти й одразу, й за 20 кидків.' }
+], ['if', 'while', 'for']);
+
+/* ---------- КРОК 5: знайди помилку ---------- */
+makeFindBug('bugList', [
+  { text:'Має вивести 1 2 3 4 5. Де помилка?', code:'for i in range(1, 5):\n    print(i)', line:1, why:'Стоп не входить: range(1, 5) дає лише 1 2 3 4. Треба <code>range(1, 6)</code>.' },
+  { text:'Має вивести числа, кратні 5. Де помилка?', code:'for i in range(1, 31):\n    if i % 5 = 0:\n        print(i)', line:2, why:'Для порівняння потрібно <code>==</code>, а не <code>=</code>.' },
+  { text:'Має вивести 3 2 1 і «Старт!». Де помилка?', code:'n = 3\nwhile n > 0:\nprint(n)\n    n = n - 1\nprint("Старт!")', line:3, why:'Після двокрапки тіло циклу пишуть з відступом у 4 пробіли: <code>    print(n)</code>.' },
+  { text:'Має вивести «Ура» 3 рази. Де помилка?', code:'for i in range(3)\n    print("Ура")', line:1, why:'Після range(3) бракує двокрапки: <code>for i in range(3):</code>' }
+]);
+
+/* ---------- КРОК 6: for + if ---------- */
+makeCodeTask('task', {
+  task:'Додай у цикл умову <code>if</code>, щоб виводились лише числа, що діляться на 3.',
+  code:'for i in range(1, 21):\n    print(i)',
+  expect:'3\n6\n9\n12\n15\n18',
+  hint:'Число ділиться на 3, якщо остача дорівнює 0: if i % 3 == 0: — а print(i) пересунь під нього ще на один відступ.',
+  check:(out, code)=>{
+    if(!/^\s*for\b.*\brange\(/m.test(code)) return 'Залиш цикл for з range().';
+    if(!/^\s+if\b.*%/m.test(code)) return 'Розв’яжи через if і остачу % — так, як просить задача.';
+    return true;
+  }
+});
+
+/* ---------- ФІНАЛЬНИЙ ТЕСТ ---------- */
+makeFinalQuiz('finalQuiz', [
+  { q:'Що виведе програма?' + pyCode('for i in range(1, 6):\n    if i % 2 == 0:\n        print(i)'), opts:['2 4', '1 3 5', '2 4 6'], correct:0, why:'Із 1 2 3 4 5 парні лише 2 і 4.' },
+  { q:'Що виведе програма?' + pyCode('n = 1\nwhile n < 20:\n    n = n * 3\nprint(n)'), opts:['9', '20', '27'], correct:2, why:'1 → 3 → 9 → 27. Коли n = 27, умова 27 < 20 — False.' },
+  { q:'Які числа дає <code>range(10, 0, -3)</code>?', opts:['10 7 4 1', '10 7 4 1 0', '0 3 6 9'], correct:0 },
+  { q:'Що виведе програма?' + pyCode('total = 0\nfor i in range(4):\n    total = total + 2\nprint(total)'), opts:['6', '8', '10'], correct:1, why:'Тіло виконується 4 рази, щоразу +2.' },
+  { q:'Що виведе програма?' + pyCode('x = 15\nif x > 20:\n    print("A")\nelif x > 10:\n    print("B")\nelif x > 5:\n    print("C")'), opts:['B', 'B і C', 'C'], correct:0, why:'Спрацьовує лише перша гілка з True.' },
+  { q:'Скільки разів виведеться «Привіт»?' + pyCode('i = 0\nwhile i < 5:\n    print("Привіт")\n    i = i + 2'), opts:['2', '3', '5'], correct:1, why:'i = 0, 2, 4 — три кола. Далі i = 6, і цикл закінчується.' }
+], {summary:'Ти пригадав умови, цикли while і for. Час розв’язувати задачі в Colab!', html:true});
+</script>
+
+</body>
+</html>

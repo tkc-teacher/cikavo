@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '8ef21f5fa113';
+const VERSION = '66c6c6b29b1f';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -432,11 +432,12 @@ const FILES = {
   "labs/word-builder/index.html": "9fdbc84b4540",
   "labs/word-builder/logo.svg": "b0a431dd4c9f",
   "manifest.webmanifest": "38fe96b21171",
-  "python/index.html": "99d730414f34",
+  "python/index.html": "cd516f6b476f",
   "python/lesson-arithmetic/index.html": "c8e22a95544e",
   "python/lesson-conditions/index.html": "0683a4a6e030",
   "python/lesson-first-program/index.html": "f24b6734d2bf",
   "python/lesson-for-range/index.html": "421080bf7bf4",
+  "python/lesson-for-tasks/index.html": "9421594d6439",
   "python/lesson-logic-games/index.html": "0dadd3c77233",
   "python/lesson-variables/index.html": "7871fa09ef29",
   "python/lesson-while-tasks/index.html": "b742b9e52bab",
