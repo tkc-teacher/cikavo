@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '66c6c6b29b1f';
+const VERSION = 'a8c9905856c4';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -271,7 +271,7 @@ const FILES = {
   "7/practice-publications/index.html": "50bca79a869e",
   "7/practice-styles-toc/index.html": "f3f02ce3f93e",
   "7/practice-visual-content/index.html": "513db7d724c2",
-  "8/index.html": "de2288c936cc",
+  "8/index.html": "baa9686a37c1",
   "8/lesson-charts/index.html": "60fb033a7e18",
   "8/lesson-complex-calculations/index.html": "da6c94f4ffb4",
   "8/lesson-conditions/index.html": "c70c17b80416",
@@ -279,6 +279,7 @@ const FILES = {
   "8/lesson-data-storage/index.html": "16417c716e6d",
   "8/lesson-device-security/index.html": "a67b338f1588",
   "8/lesson-formatting-validation/index.html": "ca1367e2e83a",
+  "8/lesson-functions/index.html": "379b52bd38cc",
   "8/lesson-input-output/index.html": "aee70ea2474a",
   "8/lesson-lists/index.html": "f303fb07b3ec",
   "8/lesson-logical-functions/index.html": "80f26ce386b8",
@@ -295,6 +296,7 @@ const FILES = {
   "8/lesson-what-is-program/index.html": "6e9ee534f2af",
   "8/practice-charts/index.html": "85606560b36f",
   "8/practice-conditions/index.html": "34ed2492da25",
+  "8/practice-functions/index.html": "33a2dab78740",
   "8/practice-input-output/index.html": "b7ae54be3423",
   "8/practice-lists/index.html": "4ce9ba9bf17d",
   "8/practice-logical-functions/index.html": "e55b77c3d810",

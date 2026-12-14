@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Марсохід на розвідці — Функції</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#2F6FDB,#E26A2C); --accent:#2F6FDB; --accent-dark:#1F4FA8; --accent-soft:#E7EFFC; --bg:#F5F8FD; --line:#DDE6F6; }
+
+  /* Текст не виділяється й не копіюється — код учень набирає сам */
+  body{-webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+
+  .ms{font-family:'Material Symbols Outlined'; font-weight:normal; font-style:normal; font-size:20px; line-height:1; display:inline-block; vertical-align:middle; -webkit-font-feature-settings:'liga'; font-feature-settings:'liga';}
+
+  /* Клітинки Colab */
+  .nb{background:#fff; border:1px solid #DADCE0; border-radius:10px; padding:10px 14px 12px 6px; font-family:Roboto, Arial, sans-serif; margin:10px 0 4px;}
+  .nb-head{display:flex; align-items:center; gap:8px; padding:0 0 8px 8px; margin-bottom:8px; border-bottom:1px solid #E8EAED; font-size:16px;}
+  .nb-head img{width:34px; height:34px;}
+  .cell{display:grid; grid-template-columns:38px 1fr; gap:2px 4px; margin:6px 0;}
+  .cell .run{color:#444746; font-size:28px; font-variation-settings:'FILL' 1; justify-self:center; margin-top:2px;}
+  .cell pre{margin:0; background:#F7F7F7; border-radius:6px; padding:8px 12px; font-family:'JetBrains Mono', monospace; font-variant-ligatures:none; font-size:13.5px; line-height:1.55; white-space:pre-wrap; color:#1F1F1F; overflow-x:auto;}
+  .cell .out{grid-column:2; font-family:'JetBrains Mono', monospace; font-variant-ligatures:none; font-size:13.5px; line-height:1.5; white-space:pre-wrap; padding:4px 12px 2px; color:#1F1F1F;}
+  .cell .out .in{color:#1A73E8;}
+  .k{color:#AF00DB;} .f{color:#795E26;} .s{color:#A31515;} .n{color:#098658;} .c{color:#008000;}
+  /* Рядки, які учень дописує на цьому кроці */
+  .cell pre .ln{display:block;}
+  .cell pre .ln.new{background:#FFF1C2; margin:0 -12px; padding:0 12px; box-shadow:inset 3px 0 0 #F2C94C;}
+  .cell pre .ln.old{opacity:.55;}
+  .legend{font-size:13.5px; color:var(--ink-soft, #555);}
+  .legend i{display:inline-block; width:14px; height:12px; background:#FFF1C2; box-shadow:inset 3px 0 0 #F2C94C; vertical-align:-1px; margin-right:4px;}
+
+  .kbd{display:inline-block; font-family:Roboto, Arial, sans-serif; font-size:12.5px; font-weight:500; border:1px solid #C9CBD6; border-bottom-width:3px; border-radius:6px; padding:0 6px; background:#fff; color:#3C4043; white-space:nowrap;}
+  .ui{font-family:Roboto, Arial, sans-serif; font-weight:500; background:#F1F3F4; border-radius:6px; padding:0 6px; white-space:nowrap;}
+
+  .gap, .gap-ex{display:inline-block; min-width:3.2em; height:1.25em; vertical-align:-.25em; border:2px dashed #E0662B; background:#FFF4EC; border-radius:5px;}
+  .gap-ex{min-width:2.4em; height:1.1em;}
+  details.hint{margin:8px 0 2px; font-size:14px;}
+  details.hint summary{cursor:pointer; font-weight:700; color:var(--accent-dark); width:max-content;}
+  details.hint[open]{background:var(--bg); border-radius:var(--radius-s); padding:6px 12px 8px;}
+  details.hint[open] summary{margin-bottom:4px;}
+  .mars{display:block; width:100%; max-width:640px; height:auto; margin:6px auto 0; border-radius:16px;}
+</style>
+</head>
+<body data-hud="8 клас · Практична · Марсохід на розвідці">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 8 клас · Функції</div>
+    <h1>Марсохід на розвідці</h1>
+    <p>Колонія на Марсі відправляє марсохід «Сокіл» до кратера. Напиши для нього власні команди — функції.</p>
+    <div class="meta"><span>⏱ 15 хв</span><span><img src="../../assets/logos/colab.svg" alt="">Google Colab</span></div>
+    <svg class="mars" viewBox="0 0 640 180" aria-hidden="true">
+      <rect width="640" height="180" rx="16" fill="#F2B48C"/>
+      <circle cx="560" cy="44" r="18" fill="#FFF4D6"/>
+      <path d="M0 110 C80 96 150 112 230 104 C330 94 420 110 520 98 C580 92 620 98 640 96 V180 H0 Z" fill="#E07A4B"/>
+      <path d="M0 140 C90 128 170 146 270 136 C370 126 460 146 560 134 C600 130 630 134 640 132 V180 H0 Z" fill="#C85A33"/>
+      <ellipse cx="530" cy="150" rx="70" ry="12" fill="#A9472A"/>
+      <ellipse cx="530" cy="147" rx="56" ry="7" fill="#8E3A22"/>
+      <circle cx="90" cy="158" r="5" fill="#A9472A"/><circle cx="380" cy="164" r="4" fill="#A9472A"/>
+      <path d="M200 146 H330" stroke="#8E3A22" stroke-width="3" stroke-dasharray="4 8" stroke-linecap="round"/>
+      <path d="M336 146 L470 146" stroke="#FFF4D6" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round" opacity=".8"/>
+      <text x="470" y="128" font-family="Baloo 2, sans-serif" font-weight="700" font-size="13" fill="#5A2412">кратер</text>
+      <!-- марсохід -->
+      <g transform="translate(250 92)">
+        <rect x="6" y="20" width="76" height="24" rx="6" fill="#F4F6FB" stroke="#1F4FA8" stroke-width="3"/>
+        <rect x="16" y="6" width="34" height="16" rx="3" fill="#2F6FDB"/>
+        <path d="M18 10 H48" stroke="#9CC0FF" stroke-width="2"/>
+        <path d="M66 20 V2" stroke="#1F4FA8" stroke-width="3"/><circle cx="66" cy="0" r="5" fill="#E26A2C"/>
+        <rect x="70" y="26" width="8" height="6" rx="2" fill="#FFD43B"/>
+        <g fill="#2B2F45"><circle cx="18" cy="50" r="9"/><circle cx="44" cy="50" r="9"/><circle cx="70" cy="50" r="9"/></g>
+        <g fill="#9AA3BF"><circle cx="18" cy="50" r="3.5"/><circle cx="44" cy="50" r="3.5"/><circle cx="70" cy="50" r="3.5"/></g>
+      </g>
+      <g font-family="JetBrains Mono, monospace" font-weight="700" font-size="14" fill="#1F4FA8">
+        <rect x="24" y="20" width="168" height="34" rx="8" fill="#FFF" opacity=".85"/>
+        <text x="36" y="42"><tspan fill="#AF00DB">def</tspan> move(meters):</text>
+      </g>
+    </svg>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="nb">
+      <div class="nb-head"><img src="../../assets/logos/colab.svg" alt="">Марсохід — Прізвище.ipynb</div>
+      <div class="cell"><span class="ms run">play_circle</span>
+        <div class="out" style="grid-column:2">=== Марсохід «Сокіл» на зв'язку ===
+Їду вперед на 5 м
+…</div></div>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+    <p class="legend">Усю програму пишемо в одному блоці й щоразу <b>дописуємо в кінець</b> — старе не змінюємо. Сірий коментар — це місце твого коду з попередніх кроків. <i></i>Жовтим — нові рядки, <span class="gap-ex"></span> — пропуск: заповни його сам.</p>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи блокнот</h3>
+        <p>Обери один зі способів:</p>
+        <div class="variants">
+          <div class="variant">
+            <div class="v-title">🌐 Через сайт</div>
+            <ol>
+              <li>Відкрий <b>colab.research.google.com</b>.</li>
+              <li><span class="menu">+ New notebook</span>.</li>
+            </ol>
+          </div>
+          <div class="variant">
+            <div class="v-title">📁 Через Google Диск</div>
+            <ol>
+              <li><span class="menu">Створити → Більше → Google Colaboratory</span>.</li>
+            </ol>
+          </div>
+        </div>
+        <p>Клацни назву <span class="ui">Untitled0.ipynb</span> угорі й назви блокнот: <b>Марсохід — Прізвище</b>.</p>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Перша команда: привітання</h3>
+        <p>Створи функцію <code>hello</code> без параметрів і виклич її. Заповни пропуск і запусти: <span class="kbd">Shift</span> + <span class="kbd">Enter</span>.</p>
+        <div class="cell"><span class="ms run">play_circle</span><pre class="hl"># Марсохід «Сокіл»
+___ hello():
+    print("=== Марсохід «Сокіл» на зв'язку ===")
+
+hello()</pre></div>
+        <details class="hint"><summary>Підказка</summary>Яким словом у Python починають створення функції?</details>
+        <div class="check-val">Перевір себе: з’явився рядок <code>=== Марсохід «Сокіл» на зв'язку ===</code>.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Команда з параметром: їдь уперед</h3>
+        <p>Функція <code>move</code> отримує, на скільки метрів їхати. До кратера <b>20 м</b>, а 5 м марсохід уже проїде першим викликом. Допиши в кінець і заповни пропуск так, щоб він доїхав.</p>
+        <div class="cell"><span class="ms run">play_circle</span><pre class="hl" data-new="3-7"># … твій код з кроку 2 …
+
+def move(meters):
+    print("Їду вперед на", meters, "м")
+
+move(5)
+move(___)</pre></div>
+        <details class="hint"><summary>Підказка</summary>Скільки метрів лишилось, якщо всього 20, а 5 уже проїхали? Це число — аргумент.</details>
+        <div class="check-val">Перевір себе: два рядки «Їду вперед на …» — разом 20 м.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Команда з return: скільки заряду лишилось</h3>
+        <p>На кожен метр марсохід витрачає <b>2 %</b> заряду. Функція <code>energy</code> <b>повертає</b>, скільки відсотків піде на весь шлях до кратера. Допиши в кінець:</p>
+        <div class="cell"><span class="ms run">play_circle</span><pre class="hl" data-new="3-8"># … твій код з кроків 2 і 3 …
+
+def energy(meters):
+    return meters * ___
+
+battery = 100
+battery = battery - energy(20)
+print("Заряд:", battery, "%")</pre></div>
+        <details class="hint"><summary>Підказка</summary>Скільки відсотків марсохід витрачає на один метр? На це число й множимо метри.</details>
+        <div class="check-val">Перевір себе: останній рядок — <code>Заряд: 60 %</code>.</div>
+        <div class="tip">Для охочих: допиши в кінець <code>print(meters)</code> і запусти. Чому Python не знає <code>meters</code>, хоча вона є у функціях? Згадай крок «Локальні змінні» з уроку. Потім прибери цей рядок.</div>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Функції. Глобальні та локальні змінні» · 8 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script>
+['copy', 'cut', 'selectstart', 'contextmenu', 'dragstart'].forEach(t=>document.addEventListener(t, e=>e.preventDefault()));
+
+/* Підсвітка коду в стилі Colab; data-new="1,8-9" — рядки, дописані на цьому кроці (решта — бліді) */
+(()=>{
+  const KW = new Set('import from for in if else elif while def return and or not True False None'.split(' '));
+  const FN = new Set('print len sum max min round abs type int float input'.split(' '));
+  const esc = s=>s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const hl = line=>line.replace(/(#.*)|("[^"\n]*"?)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)|([^#"\w]+|\w+)/g, (m, c, s, n, w)=>{
+    if(c) return `<span class="c">${esc(c)}</span>`;
+    if(s) return `<span class="s">${esc(s)}</span>`;
+    if(n) return `<span class="n">${n}</span>`;
+    if(w) return KW.has(w) ? `<span class="k">${w}</span>` : FN.has(w) ? `<span class="f">${w}</span>` : w;
+    return esc(m);
+  });
+  document.querySelectorAll('pre.hl').forEach(pre=>{
+    const lines = pre.textContent.split('\n');
+    const fresh = new Set();
+    (pre.dataset.new || '').split(',').filter(Boolean).forEach(r=>{
+      const [a, b = a] = r.split('-').map(Number);
+      for(let i = a; i <= b; i++) fresh.add(i);
+    });
+    const all = fresh.size === lines.length;
+    pre.innerHTML = lines.map((l, i)=>{
+      const cls = !fresh.size || all ? '' : fresh.has(i + 1) ? ' new' : ' old';
+      return `<span class="ln${cls}">${hl(l).replace(/___/g, '<span class="gap"></span>') || ' '}</span>`;
+    }).join('');
+  });
+})();
+</script>
+</body>
+</html>

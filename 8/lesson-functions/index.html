@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Функції. Глобальні та локальні змінні — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<style>
+  :root{
+    --accent:#2F6FDB; --accent-dark:#1F4FA8; --accent-soft:#E7EFFC;
+    --label:#E26A2C;
+    --bg:#F5F8FD; --line:#DDE6F6; --ink-soft:#4E5A70;
+    --sun:#FFB347; --sun-soft:#FFF3E0; --sun-ink:#7A4A00;
+    --hud-bar:linear-gradient(90deg, #2F6FDB, #E26A2C);
+    --room:#E26A2C; --room-soft:#FFF3EA;
+  }
+
+  /* --- Без функції / з функцією --- */
+  .vs{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  .vs-col{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:12px 14px;}
+  .vs-col h3{margin:0 0 8px; font-family:'Baloo 2',sans-serif; font-size:16px;}
+  .vs-col pre.py-code{margin:0; font-size:13px;}
+  .vs-col .tag{display:inline-block; font-size:13px; font-weight:700; border-radius:20px; padding:2px 10px; margin-top:8px;}
+  .vs-bad .tag{background:#FDECEC; color:#B23A3A;}
+  .vs-good{border-color:var(--accent);}
+  .vs-good .tag{background:var(--accent-soft); color:var(--accent-dark);}
+  @media (max-width:640px){ .vs{grid-template-columns:1fr;} }
+
+  /* --- Будова def --- */
+  .anat{background:var(--code-bg); border-radius:var(--radius-m); padding:16px 22px 18px; margin:14px 0; overflow-x:auto;}
+  .an-row{font-family:var(--code-font); font-size:21px; font-weight:600; line-height:1.5; color:var(--code-ink); white-space:pre; display:flex; align-items:center;}
+  .an-head{padding-top:54px;}
+  .tk{position:relative; color:var(--c); background:color-mix(in srgb, var(--c) 18%, transparent); outline:2px solid var(--c); border-radius:6px; padding:0 3px;}
+  .tk + .tk{margin-left:6px;}
+  .tk i{position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%); font-style:normal; font-family:'Baloo 2',sans-serif; font-size:13.5px; font-weight:700; line-height:1.2; white-space:nowrap; color:var(--c);}
+  .tk i::after{content:''; position:absolute; left:50%; top:100%; width:2px; height:8px; background:var(--c);}
+  .tk i.l{left:-3px; transform:none;}
+  .tk i.l::after{left:14px;}
+  .tk i.up{bottom:calc(100% + 32px); left:0; transform:none;}
+  .tk i.up::after{left:6px; height:32px;}
+  .tk i small{display:block; font-family:'Nunito Sans',sans-serif; font-size:11.5px; font-weight:600; color:#AEB6CC;}
+  .an-body{display:flex; align-items:stretch; margin:8px 0;}
+  .an-ind{width:4.4ch; flex:none; border:2px dashed #C3E88D; background:#C3E88D22; border-radius:6px; margin-right:6px; display:flex; align-items:center; justify-content:center; font-family:'Baloo 2',sans-serif; font-size:12.5px; font-weight:700; color:#C3E88D; line-height:1.1; text-align:center;}
+  .an-lines{font-family:var(--code-font); font-size:21px; font-weight:600; line-height:1.6; color:var(--code-ink); white-space:pre;}
+  .an-lines .t-s{color:#C3E88D;}
+  .an-tag{margin-left:18px; padding-left:12px; border-left:3px solid #C3E88D; display:flex; flex-direction:column; justify-content:center; font-family:'Baloo 2',sans-serif; font-size:15px; font-weight:700; color:#C3E88D; line-height:1.2;}
+  .an-tag small{font-family:'Nunito Sans',sans-serif; font-size:12px; font-weight:600; color:#AEB6CC;}
+  .an-call{padding-top:44px; margin-top:6px; border-top:1.5px dashed #3A4466;}
+  @media (max-width:620px){ .an-row, .an-lines{font-size:16px;} .an-tag{margin-left:10px;} .tk i.nm{bottom:calc(100% + 32px);} .tk i.nm::after{height:32px;} .an-head{padding-top:66px;} }
+
+  /* --- Параметр і аргумент --- */
+  .pa{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0;}
+  .pa div{background:var(--surface); border:1.5px solid var(--line); border-left:6px solid var(--accent); border-radius:var(--radius-s); padding:10px 14px; font-size:14.5px;}
+  .pa div:last-child{border-left-color:var(--label);}
+  .pa b{font-family:'Baloo 2',sans-serif; font-size:16px; display:block;}
+  @media (max-width:560px){ .pa{grid-template-columns:1fr;} }
+
+  /* --- print і return --- */
+  .pr{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:14px 0;}
+  .pr-card{background:var(--surface); border:2px solid var(--line); border-radius:var(--radius-m); padding:12px 14px; text-align:center;}
+  .pr-card code{font-size:19px !important; font-weight:800;}
+  .pr-card p{margin:6px 0 0; font-size:14.5px; color:var(--ink-soft);}
+  .pr-card svg{width:100%; max-width:260px; height:auto; display:block; margin:8px auto 0;}
+  .pr-card.ret{border-color:var(--accent);}
+  @media (max-width:620px){ .pr{grid-template-columns:1fr;} }
+
+  /* --- Кімнати змінних (власне трасування) --- */
+  .st .tr-side{display:flex; flex-direction:column;}
+  .st-zone{border-radius:var(--radius-m); padding:8px 10px 10px; margin-bottom:10px;}
+  .st-zt{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13.5px; margin-bottom:6px; display:flex; align-items:center; gap:6px;}
+  .st-g{background:var(--surface); border:1.5px solid var(--line);}
+  .st-g .st-zt{color:var(--accent-dark);}
+  .st-l{background:var(--room-soft); border:2px dashed var(--room);}
+  .st-l .st-zt{color:#9A4310;}
+  .st-l.in{animation:st-in .35s ease;}
+  .st-l.out{animation:st-out .45s ease forwards;}
+  @keyframes st-in{from{opacity:0; transform:translateY(-10px) scale(.96);}}
+  @keyframes st-out{to{opacity:0; transform:scale(.9);}}
+  .st .tr-boxes{min-height:60px; margin-bottom:0;}
+  .st-l .tr-boxes{min-height:60px;}
+  .st-note{margin:12px 0 0; padding:8px 12px; background:var(--accent-soft); border-radius:var(--radius-s); font-size:14.5px; min-height:22px;}
+  .st-note:empty{display:none;}
+  .st-g{transition:box-shadow .3s ease;}
+  .st-g.hot{box-shadow:0 0 0 3px var(--room);}
+  .classify-card p.q:empty{display:none;}
+  #scopeList{align-items:stretch;}
+  .rooms{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0;}
+  .rooms > div{border-radius:var(--radius-m); padding:10px 14px; font-size:14.5px;}
+  .rooms b{font-family:'Baloo 2',sans-serif; font-size:16px; display:block; margin-bottom:2px;}
+  .rooms .rg{background:var(--surface); border:1.5px solid var(--line);}
+  .rooms .rg b{color:var(--accent-dark);}
+  .rooms .rl{background:var(--room-soft); border:2px dashed var(--room);}
+  .rooms .rl b{color:#9A4310;}
+  @media (max-width:560px){ .rooms{grid-template-columns:1fr;} }
+</style>
+</head>
+<body data-lesson="lesson8-functions" data-hud="8 клас · Функції">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Розділ «Програмування»</div>
+      <h1>Функції. Глобальні та локальні змінні</h1>
+      <p>Сьогодні ти створиш власні команди Python: дасиш назву кільком рядкам коду й запускатимеш їх одним словом.</p>
+      <button class="btn-primary" onclick="document.getElementById('start').scrollIntoView()">Почати</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+      <circle cx="70" cy="70" r="60" fill="#E7EFFC"/>
+      <!-- лійка-вхід -->
+      <path d="M50 18 H90 L78 38 H62 Z" fill="#E26A2C"/>
+      <rect x="64" y="36" width="12" height="10" fill="#B8521D"/>
+      <circle cx="62" cy="10" r="6" fill="#FFD43B" stroke="#1F4FA8" stroke-width="2"/>
+      <!-- корпус машини -->
+      <rect x="26" y="44" width="88" height="62" rx="12" fill="#2F6FDB"/>
+      <rect x="36" y="54" width="68" height="22" rx="6" fill="#1B2440"/>
+      <text x="70" y="70" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="13" fill="#C792EA">def</text>
+      <!-- шестерня -->
+      <g transform="translate(46 92)">
+        <circle r="8" fill="#FFD43B"/>
+        <g fill="#FFD43B"><rect x="-2.5" y="-12" width="5" height="6" rx="1"/><rect x="-2.5" y="6" width="5" height="6" rx="1"/><rect x="-12" y="-2.5" width="6" height="5" rx="1"/><rect x="6" y="-2.5" width="6" height="5" rx="1"/></g>
+        <circle r="3" fill="#2F6FDB"/>
+      </g>
+      <circle cx="94" cy="92" r="5" fill="#C3E88D"/>
+      <circle cx="80" cy="92" r="5" fill="#E7EFFC" opacity=".6"/>
+      <!-- вихід -->
+      <path d="M114 86 H128" stroke="#1F4FA8" stroke-width="4" stroke-linecap="round"/>
+      <rect x="104" y="112" width="30" height="18" rx="5" fill="#fff" stroke="#E26A2C" stroke-width="2.5"/>
+      <text x="119" y="125" text-anchor="middle" font-family="JetBrains Mono, monospace" font-weight="700" font-size="10" fill="#E26A2C">16</text>
+      <path d="M120 88 V108" stroke="#E26A2C" stroke-width="2.5" stroke-dasharray="3 3"/>
+      <rect x="34" y="106" width="10" height="16" rx="3" fill="#1F4FA8"/>
+      <rect x="96" y="106" width="10" height="16" rx="3" fill="#1F4FA8"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block">
+    <div class="step-label">Повторення · Цикли</div>
+    <h2>Розминка</h2>
+    <p>Шість запитань про <code>for</code> і <code>range()</code>.</p>
+    <div class="exercise" id="warmup"></div>
+  </section>
+
+  <section class="block" id="start">
+    <div class="step-label">Крок 1 · def</div>
+    <h2>Власна команда</h2>
+    <p>Ти вже користуєшся готовими функціями: <code>print()</code>, <code>input()</code>, <code>len()</code>, <code>range()</code>.<br><b>Функція</b> — це набір команд, який має назву. Його можна запускати скільки завгодно разів.</p>
+    <div class="vs">
+      <div class="vs-col vs-bad">
+        <h3>Без функції</h3>
+<pre class="py-code">
+print("Руки вгору!")
+print("Присідання!")
+print("Руки вгору!")
+print("Присідання!")
+</pre>
+        <span class="tag">Те саме — двічі</span>
+      </div>
+      <div class="vs-col vs-good">
+        <h3>З функцією</h3>
+<pre class="py-code">
+def exercise():
+    print("Руки вгору!")
+    print("Присідання!")
+
+exercise()
+exercise()
+</pre>
+        <span class="tag">Написали раз — викликаємо скільки треба</span>
+      </div>
+    </div>
+    <div class="anat" aria-label="Будова функції">
+      <div class="an-row an-head"><span class="tk" style="--c:#C792EA"><i class="l">створити<small>define</small></i>def</span><span class="tk" style="--c:#82AAFF"><i class="nm">назва<small>латиницею</small></i>exercise</span><span class="tk" style="--c:#F78C6C"><i>дужки</i>()</span><span class="tk" style="--c:#FFCB6B"><i class="up">двокрапка</i>:</span></div>
+      <div class="an-body">
+        <div class="an-ind">Tab</div>
+        <div class="an-lines">print(<span class="t-s">"Руки вгору!"</span>)
+print(<span class="t-s">"Присідання!"</span>)</div>
+        <div class="an-tag">тіло функції<small>команди з відступом</small></div>
+      </div>
+      <div class="an-row an-call"><span class="tk" style="--c:#89DDFF"><i class="l">виклик — запускає тіло</i>exercise()</span></div>
+    </div>
+    <div class="trivia"><code>def</code> лише <b>запам'ятовує</b> команди. Виконуються вони тоді, коли функцію <b>викличуть</b>.</div>
+    <div class="exercise">
+      <p class="soft">Що станеться?</p>
+      <div id="defList"></div>
+    </div>
+    <div id="task1"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 2 · Параметри</div>
+    <h2>Функція отримує дані</h2>
+    <p>У дужках функції можна вказати <b>параметр</b> — змінну, у яку під час виклику потрапить значення.</p>
+    <div class="pa">
+      <div><b>Параметр</b>змінна в дужках, коли створюємо функцію: <code>def greet(name):</code></div>
+      <div><b>Аргумент</b>значення в дужках, коли викликаємо функцію: <code>greet("Оля")</code></div>
+    </div>
+    <p class="soft">Натискай «Виконати рядок». Помаранчева рамка — «кімната» функції з її змінними.</p>
+    <div id="trace1"></div>
+    <div class="note">Параметрів може бути кілька — через кому: <code>def cheer(team, times):</code>. Аргументи передають у тому самому порядку: <code>cheer("Динамо", 3)</code>.</div>
+    <div id="task2"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 3 · return</div>
+    <h2>Функція повертає результат</h2>
+    <div class="pr">
+      <div class="pr-card">
+        <code>print</code>
+        <p>Показує значення на екрані. Далі в програмі його вже не використаєш.</p>
+        <svg viewBox="0 0 260 90" aria-hidden="true">
+          <rect x="6" y="24" width="100" height="42" rx="10" fill="#E7EFFC" stroke="#2F6FDB" stroke-width="2.5"/>
+          <text x="56" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#1F4FA8">square(4)</text>
+          <path d="M110 45 H142" stroke="#2F6FDB" stroke-width="3" marker-end="url(#arrP)"/>
+          <defs><marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2F6FDB"/></marker></defs>
+          <rect x="152" y="12" width="100" height="66" rx="8" fill="#1B2440"/>
+          <circle cx="163" cy="22" r="3" fill="#FF6B5F"/><circle cx="173" cy="22" r="3" fill="#FFC23C"/><circle cx="183" cy="22" r="3" fill="#3FC758"/>
+          <text x="202" y="56" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" fill="#C3E88D">16</text>
+          <text x="202" y="72" text-anchor="middle" font-family="Nunito Sans, sans-serif" font-size="11" fill="#8A93AD">на екрані</text>
+        </svg>
+      </div>
+      <div class="pr-card ret">
+        <code>return</code>
+        <p>Віддає значення туди, звідки функцію викликали. Його можна покласти в змінну.</p>
+        <svg viewBox="0 0 260 90" aria-hidden="true">
+          <rect x="6" y="24" width="100" height="42" rx="10" fill="#E7EFFC" stroke="#2F6FDB" stroke-width="2.5"/>
+          <text x="56" y="50" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#1F4FA8">square(4)</text>
+          <path d="M110 50 H148" stroke="#E26A2C" stroke-width="3" marker-end="url(#arrR)"/>
+          <defs><marker id="arrR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#E26A2C"/></marker></defs>
+          <rect x="158" y="14" width="52" height="20" rx="6" fill="#E8743B"/>
+          <text x="184" y="29" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="#fff">area</text>
+          <rect x="158" y="30" width="94" height="46" rx="8" fill="#FDEFE6" stroke="#E8743B" stroke-width="2.5"/>
+          <text x="205" y="60" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="20" font-weight="700" fill="#1B1B3A">16</text>
+        </svg>
+      </div>
+    </div>
+<pre class="py-code">
+def square(n):
+    return n * n
+
+area = square(4)      # area = 16
+print(area + 1)       # 17
+</pre>
+    <p>Щойно спрацював <code>return</code>, функція <b>завершується</b> — рядки під ним уже не виконуються.</p>
+    <div class="exercise">
+      <p class="soft">Що виведе програма?</p>
+      <div id="retList"></div>
+    </div>
+    <div id="task3"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 4 · Локальні змінні</div>
+    <h2>Що у функції — те у функції</h2>
+    <div class="rooms">
+      <div class="rg"><b>Глобальні змінні</b>створені в головній програмі. Їх видно скрізь, і функція може їх читати.</div>
+      <div class="rl"><b>Локальні змінні</b>створені всередині функції (і параметри теж). Вони живуть, лише поки функція працює.</div>
+    </div>
+    <p>Частину програми, де змінну видно, називають <b>областю дії</b> змінної.</p>
+    <p class="soft">У функції й у програмі є змінна з однаковою назвою <code>coins</code>. Що буде?</p>
+    <div id="trace2"></div>
+    <div class="note">Різні функції можуть мати локальні змінні з однаковими назвами — вони одна одній не заважають.</div>
+    <div class="exercise">
+      <p class="soft">Програма спрацює чи буде помилка?</p>
+      <div class="yn-grid" id="scopeList"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 5 · global</div>
+    <h2>Змінити глобальну змінну</h2>
+    <p>Щоб функція <b>змінила</b> глобальну змінну, на початку тіла пишуть <code>global</code> і назву змінної. Тоді функція не створює свою коробку, а працює зі спільною.</p>
+    <div id="trace3"></div>
+    <div class="trivia">Користуйся <code>global</code> лише тоді, коли без нього ніяк. Зазвичай простіше, щоб функція повертала результат через <code>return</code>.</div>
+    <div class="exercise">
+      <p class="soft">Що виведе програма?</p>
+      <div id="globList"></div>
+    </div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Функції. Глобальні та локальні змінні» · 8 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/python.js"></script>
+<script>
+/* ---------- КІМНАТИ ЗМІННИХ ----------
+   scopeTrace(id, {code, steps}) — покрокове виконання з двома зонами пам'яті:
+   головна програма (глобальні) і кімната функції (локальні), що з'являється під час виклику й зникає після нього.
+   steps: [{line, g?:{назва:'значення'}, fn?:'назва функції' (відкрити кімнату), empty?:'текст порожньої кімнати', l?:{…}, leave?:true (кімната зникає перед цим рядком),
+            out?, note?, ask?:{q, opts, correct, why}}] */
+function scopeTrace(id, {code, steps}){
+  const box = document.getElementById(id);
+  const tmp = document.createElement('div');
+  tmp.innerHTML = pyCode(code);
+  const src = [...tmp.querySelectorAll('.ln')].map(l=>l.innerHTML);
+  const asks = steps.filter(s=>s.ask).length;
+  const hit = trackTask(box, asks, asks);
+  box.className = 'trace-wrap st';
+  box.innerHTML = `
+    <div class="trace">
+      <div class="tr-code">${src.map((l, i)=>`<div class="tr-line"><span class="tr-n">${i + 1}</span><span class="tr-t">${l || ' '}</span></div>`).join('')}</div>
+      <div class="tr-side">
+        <div class="st-zone st-g"><div class="st-zt">🏠 Головна програма · глобальні</div><div class="tr-boxes" data-z="g"></div></div>
+        <div class="st-zone st-l" hidden><div class="st-zt"></div><div class="tr-boxes" data-z="l"></div></div>
+        <div class="tr-title">Консоль</div>
+        <div class="tr-out"></div>
+      </div>
+    </div>
+    <div class="st-note"></div>
+    <div class="tr-ask" hidden></div>
+    <div class="tr-ctrl"><button class="btn-primary tr-next" type="button"></button><span class="tr-msg"></span></div>`;
+  const $ = s=>box.querySelector(s);
+  const lines = [...box.querySelectorAll('.tr-line')], G = $('[data-z="g"]'), L = $('[data-z="l"]'), room = $('.st-l'), out = $('.tr-out');
+  const note = $('.st-note'), askEl = $('.tr-ask'), btn = $('.tr-next'), msg = $('.tr-msg');
+  let pos = 0, replay = false, timer = null;
+
+  const empty = (z, t)=>{ if(!z.querySelector('.var-box')) z.innerHTML = `<span class="tr-empty">${t}</span>`; };
+  function setVars(z, vars){
+    Object.entries(vars || {}).forEach(([name, val])=>{
+      z.querySelector('.tr-empty')?.remove();
+      const t = document.createElement('div'); t.innerHTML = varBox(name, val);
+      const fresh = t.firstElementChild, old = z.querySelector(`[data-name="${name}"]`);
+      if(!old){ fresh.classList.add('pop'); z.appendChild(fresh); return; }
+      old.className = fresh.className;
+      const v = old.querySelector('.vb-val'), nv = fresh.querySelector('.vb-val');
+      v.classList.add('out'); nv.classList.add('drop'); v.after(nv);
+      setTimeout(()=>v.remove(), 450);
+    });
+  }
+  function closeRoom(){
+    room.classList.remove('in'); room.classList.add('out');
+    timer = setTimeout(()=>{ room.hidden = true; room.classList.remove('out'); L.innerHTML = ''; }, 450);
+  }
+  function openRoom(fn, txt){
+    clearTimeout(timer);
+    room.classList.remove('out', 'in'); void room.offsetWidth;
+    room.hidden = false; room.classList.add('in');
+    room.querySelector('.st-zt').textContent = `🚪 Кімната функції ${fn}() · локальні`;
+    L.innerHTML = '';
+    empty(L, txt || 'Своїх змінних поки немає');
+  }
+  function mark(){
+    lines.forEach(l=>l.classList.remove('cur', 'next'));
+    if(pos > 0) lines[steps[pos - 1].line - 1].classList.add('cur');
+    if(pos < steps.length) lines[steps[pos].line - 1].classList.add('next');
+    btn.hidden = false;
+    if(pos < steps.length){ btn.textContent = `▶ Виконати рядок ${steps[pos].line}`; msg.textContent = ''; }
+    else { btn.textContent = '↺ Ще раз'; msg.textContent = 'Програма завершилась ✓'; }
+    empty(G, 'Порожньо');
+  }
+  function exec(s){
+    if(s.leave) closeRoom();
+    if(s.fn) openRoom(s.fn, s.empty);
+    if(s.g && !room.hidden){ const z = $('.st-g'); z.classList.add('hot'); setTimeout(()=>z.classList.remove('hot'), 900); }
+    setVars(G, s.g);
+    if(s.l) setVars(L, s.l);
+    if(s.out !== undefined) out.insertAdjacentHTML('beforeend', `<div class="tr-o">${s.out.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`);
+    note.innerHTML = s.note || '';
+    pos++;
+    mark();
+  }
+  function ask(s){
+    btn.hidden = true; askEl.hidden = false;
+    askEl.innerHTML = `<p class="q">${s.ask.q}</p><div class="choice-row"></div><div class="choice-feedback"></div>`;
+    const row = askEl.querySelector('.choice-row'), fb = askEl.querySelector('.choice-feedback');
+    let done = false;
+    s.ask.opts.forEach((o, i)=>{
+      const b = document.createElement('button');
+      b.className = 'choice-btn'; b.innerHTML = o;
+      b.addEventListener('click', ()=>{
+        if(done) return;
+        if(i !== s.ask.correct){ b.classList.add('wrong'); fb.textContent = 'Ні, подумай ще.'; return; }
+        done = true; b.classList.add('correct');
+        fb.innerHTML = 'Правильно ✓ ' + (s.ask.why || '');
+        addNeurons(1); hit();
+        exec(s);
+      });
+      row.appendChild(b);
+    });
+  }
+  btn.addEventListener('click', ()=>{
+    if(pos === steps.length){
+      pos = 0; replay = true;
+      clearTimeout(timer); room.hidden = true; L.innerHTML = '';
+      G.innerHTML = ''; out.innerHTML = ''; note.innerHTML = ''; askEl.hidden = true;
+      mark(); return;
+    }
+    askEl.hidden = true;
+    const s = steps[pos];
+    if(s.ask && !replay) ask(s); else exec(s);
+  });
+  mark();
+}
+
+/* ---------- ПОВТОРЕННЯ ---------- */
+makeWarmup('warmup', [
+  { pre:pyCode('for i in range(4):\n    print(i)'), text:'Які числа виведе програма?', opts:['1 2 3 4', '0 1 2 3', '0 1 2 3 4'], correct:1, why:'range(4) починає з 0 і не доходить до 4.' },
+  { pre:pyCode('for i in range(3):\n    print("Ура!")'), text:'Скільки разів з’явиться «Ура!»?', opts:['2', '3', '4'], correct:1, why:'range(3) — це 0, 1, 2: три повтори.' },
+  { text:'Яким буде останнє число в <code>range(1, 6)</code>?', opts:['5', '6', '1'], correct:0, why:'Стоп-число 6 у range не входить.' },
+  { text:'Які числа дає <code>range(0, 10, 2)</code>?', opts:['0 2 4 6 8', '0 2 4 6 8 10', '2 4 6 8 10'], correct:0, why:'Крок 2, а 10 — стоп, тому не входить.' },
+  { pre:pyCode('s = 0\nfor i in range(1, 4):\n    s = s + i\nprint(s)'), text:'Що виведе програма?', opts:['3', '6', '10'], correct:1, why:'1 + 2 + 3 = 6.' },
+  { text:'З якого числа почне <code>range(5, 0, -1)</code>?', opts:['5', '4', '0'], correct:0, why:'Старт 5, далі 4, 3, 2, 1 — до 0 не доходить.' }
+]);
+
+/* ---------- КРОК 1 ---------- */
+makeChoices('defList', [
+  { pre:pyCode('def hello():\n    print("Привіт!")\n\nhello()\nhello()\nhello()'), text:'Скільки разів з’явиться «Привіт!»?', opts:['1', '3', '4'], correct:1, why:'Функцію викликали тричі — і тричі виконали її тіло.' },
+  { pre:pyCode('def hello():\n    print("Привіт!")'), text:'А тут?', opts:['Один раз', 'Нічого не з’явиться', 'Помилка'], correct:1, why:'Функцію лише створили, але ніде не викликали.' },
+  { pre:pyCode('hello()\n\ndef hello():\n    print("Привіт!")'), text:'А тут?', opts:['Один раз', 'Нічого не з’явиться', 'Помилка'], correct:2, why:'Python читає програму згори. На першому рядку він ще не знає функції hello — NameError. Спершу def, потім виклик.' }
+]);
+
+makeCodeTask('task1', {
+  task:'Додай у тіло функції третю команду — <code>print("Стрибок!")</code>.<br>Потім виклич функцію ще раз, щоб зарядка повторилась <b>тричі</b>.',
+  code:'def exercise():\n    print("Руки вгору!")\n    print("Присідання!")\n\nexercise()\nexercise()',
+  file:'zaryadka.py',
+  expect:'Руки вгору!\nПрисідання!\nСтрибок!\nРуки вгору!\nПрисідання!\nСтрибок!\nРуки вгору!\nПрисідання!\nСтрибок!',
+  hint:'Рядок print("Стрибок!") — з відступом, під «Присідання!». А внизу без відступу ще раз напиши exercise()',
+  check:(out, code)=>{
+    if((code.match(/print\s*\(/g) || []).length > 3) return 'Не копіюй print — нехай повторює функція. У тілі функції має бути три print.';
+    if((code.match(/^exercise\s*\(\s*\)/gm) || []).length !== 3) return 'Внизу має бути три виклики exercise() — без відступу.';
+    return true;
+  }
+});
+
+/* ---------- КРОК 2 ---------- */
+scopeTrace('trace1', {
+  code:'def greet(name):\n    print("Привіт,", name + "!")\n\ngreet("Оля")\ngreet("Марко")\nprint("Готово")',
+  steps:[
+    { line:1, note:'Python запам’ятав функцію <code>greet</code>, але ще не виконав її. Тіло поки пропускаємо.' },
+    { line:4, note:'Виклик! Програма стрибає до <code>def</code>.', ask:{ q:'Що станеться на рядку 4?', opts:['Програма перейде в функцію greet', 'Програма перейде на рядок 5', 'Програма завершиться'], correct:0, why:'Виклик запускає тіло функції.' } },
+    { line:1, fn:'greet', l:{ name:'"Оля"' }, note:'Параметр <code>name</code> отримав аргумент <code>"Оля"</code>.' },
+    { line:2, out:'Привіт, Оля!' },
+    { line:5, leave:true, note:'Функція закінчилась — її кімната разом із <code>name</code> зникла. Новий виклик…' },
+    { line:1, fn:'greet', l:{ name:'"Марко"' }, note:'Нова кімната — новий <code>name</code>.', ask:{ q:'Що тепер буде в <code>name</code>?', opts:['"Оля"', '"Марко"', 'Порожньо'], correct:1, why:'Кожен виклик створює name заново з новим аргументом.' } },
+    { line:2, out:'Привіт, Марко!' },
+    { line:6, leave:true, out:'Готово', note:'Функцію можна викликати скільки завгодно разів з різними аргументами.' }
+  ]
+});
+
+makeCodeTask('task2', {
+  task:'Функція <code>cheer</code> повторює кричалку <code>times</code> разів.<br>Додай ще один виклик, щоб після «Динамо» тричі з’явилось «Вперед, Україно!».',
+  code:'def cheer(team, times):\n    for i in range(times):\n        print("Вперед,", team + "!")\n\ncheer("Динамо", 2)',
+  file:'cheer.py',
+  expect:'Вперед, Динамо!\nВперед, Динамо!\nВперед, Україно!\nВперед, Україно!\nВперед, Україно!',
+  hint:'cheer("Україно", 3) — без відступу, під першим викликом.',
+  check:(out, code)=>{
+    if((code.match(/print\s*\(/g) || []).length > 1) return 'Не додавай print — виклич функцію cheer з двома аргументами.';
+    if((code.match(/^cheer\s*\(/gm) || []).length < 2) return 'Додай другий виклик cheer(…) внизу, без відступу.';
+    return true;
+  }
+});
+
+/* ---------- КРОК 3 ---------- */
+makeChoices('retList', [
+  { pre:pyCode('def double(n):\n    return n * 2\n\nx = double(5)\nprint(x + 1)'), text:'', opts:['10', '11', '6'], correct:1, why:'double(5) повернула 10, у x лежить 10, а 10 + 1 = 11.' },
+  { pre:pyCode('def double(n):\n    print(n * 2)\n\nx = double(5)\nprint(x)'), text:'Тут функція не повертає, а друкує.', opts:['10, а потім 10', '10, а потім None', 'Лише 10'], correct:1, why:'Функція показала 10, але нічого не повернула. У x потрапило None — «нічого».' },
+  { pre:pyCode('def ticket(age):\n    if age < 7:\n        return "Безкоштовно"\n    return "50 грн"\n\nprint(ticket(5))'), text:'', opts:['Безкоштовно', '50 грн', 'Безкоштовно і 50 грн'], correct:0, why:'Перший return завершив функцію — до другого справа не дійшла.' }
+]);
+
+makeCodeTask('task3', {
+  task:'Шкільний буфет. Функція <code>total</code> має <b>повертати</b> вартість покупки: ціна × кількість.<br>Заміни <code>...</code> на <code>return</code> з потрібним виразом.',
+  code:'def total(price, count):\n    ...\n\nprint(total(25, 3))\nprint(total(12, 5))',
+  file:'bufet.py',
+  expect:'75\n60',
+  hint:'return price * count',
+  check:(out, code)=>/^\s+return\b/m.test(code) ? true : 'Функція має саме повертати результат — через return, а не print.'
+});
+
+/* ---------- КРОК 4 ---------- */
+scopeTrace('trace2', {
+  code:'coins = 10\n\ndef shop():\n    coins = 3\n    print("У крамниці:", coins)\n\nshop()\nprint("У гаманці:", coins)',
+  steps:[
+    { line:1, g:{ coins:'10' }, note:'Глобальна змінна — створена в головній програмі.' },
+    { line:3, note:'Функцію запам’ятали, тіло поки пропускаємо.' },
+    { line:7, note:'Виклик <code>shop()</code> — відкривається кімната функції.' },
+    { line:4, fn:'shop', l:{ coins:'3' }, note:'Присвоєння всередині функції створило <b>нову, локальну</b> <code>coins</code>. Глобальна не змінилась.', ask:{ q:'Що зробить рядок <code>coins = 3</code> у функції?', opts:['Змінить глобальну coins з 10 на 3', 'Створить нову coins у кімнаті функції'], correct:1, why:'Змінна, якій присвоюють значення у функції, — локальна.' } },
+    { line:5, out:'У крамниці: 3', note:'У функції Python бере свою, локальну <code>coins</code>.' },
+    { line:8, leave:true, out:'У гаманці: 10', note:'Кімната зникла разом із локальною <code>coins</code>. Глобальна так і лишилась 10.', ask:{ q:'Що виведе рядок 8?', opts:['У гаманці: 10', 'У гаманці: 3', 'Помилку'], correct:0, why:'Локальна coins жила лише у функції.' } }
+  ]
+});
+
+makeYesNo('scopeList', [
+  { pre:pyCode('name = "Оля"\n\ndef hi():\n    print("Привіт,", name)\n\nhi()'), text:'', correct:true, why:'Функція може читати глобальну змінну.' },
+  { pre:pyCode('def hi():\n    msg = "Привіт"\n\nhi()\nprint(msg)'), text:'', correct:false, why:'msg — локальна: після виклику її вже немає. NameError.' },
+  { pre:pyCode('def area(a, b):\n    s = a * b\n    return s\n\nprint(area(2, 3))'), text:'', correct:true, why:'s існує, поки працює функція, а return віддає її значення назовні.' },
+  { pre:pyCode('def add(x):\n    return x + 1\n\nprint(add(5))\nprint(x)'), text:'', correct:false, why:'Параметр x — теж локальний. Поза функцією його не видно.' }
+], 'Спрацює', 'Помилка');
+
+/* ---------- КРОК 5 ---------- */
+scopeTrace('trace3', {
+  code:'score = 0\n\ndef win():\n    global score\n    score = score + 5\n\nwin()\nwin()\nprint("Рахунок:", score)',
+  steps:[
+    { line:1, g:{ score:'0' } },
+    { line:3, note:'Функцію запам’ятали.' },
+    { line:7, note:'Перший виклик <code>win()</code>.' },
+    { line:4, fn:'win', empty:'Своєї score тут немає — є лише глобальна', note:'<code>global score</code> — у кімнаті функції своєї <code>score</code> не буде, працюємо з глобальною.' },
+    { line:5, g:{ score:'5' }, note:'Функція змінила <b>глобальну</b> коробку — вона підсвітилась.' },
+    { line:8, leave:true, note:'Другий виклик <code>win()</code>.' },
+    { line:4, fn:'win', empty:'Своєї score тут немає — є лише глобальна' },
+    { line:5, g:{ score:'10' }, ask:{ q:'Що буде в <code>score</code> після цього рядка?', opts:['5', '10', '0'], correct:1, why:'Функція додала 5 до глобальної score, у якій уже було 5.' } },
+    { line:9, leave:true, out:'Рахунок: 10', note:'Зміни, зроблені через <code>global</code>, залишаються й після виклику.' }
+  ]
+});
+
+makeChoices('globList', [
+  { pre:pyCode('lives = 3\n\ndef hit():\n    global lives\n    lives = lives - 1\n\nhit()\nprint(lives)'), text:'', opts:['3', '2', 'Помилку'], correct:1, why:'Через global функція змінила спільну lives.' },
+  { pre:pyCode('lives = 3\n\ndef reset():\n    lives = 0\n\nreset()\nprint(lives)'), text:'', opts:['3', '0', 'Помилку'], correct:0, why:'Без global у функції створилась локальна lives = 0. Глобальна лишилась 3.' }
+]);
+
+/* ---------- ФІНАЛЬНИЙ ТЕСТ ---------- */
+makeFinalQuiz('finalQuiz', [
+  { q:'Яким словом починають створення функції в Python?', opts:['<code>func</code>', '<code>def</code>', '<code>function</code>', '<code>return</code>'], correct:1 },
+  { q:'Як викликати функцію <code>jump</code> без параметрів?', opts:['<code>jump</code>', '<code>jump()</code>', '<code>def jump()</code>', '<code>jump:</code>'], correct:1, why:'Назва й дужки.' },
+  { q:'У рядку <code>greet("Оля")</code> значення <code>"Оля"</code> — це…', opts:['параметр', 'аргумент', 'назва функції', 'глобальна змінна'], correct:1, why:'Аргумент — значення під час виклику, параметр — назва в дужках після def.' },
+  { q:'Що виведе програма?' + pyCode('def triple(n):\n    return n * 3\n\nprint(triple(4) + 1)'), opts:['12', '13', '7', 'Помилку'], correct:1, why:'triple(4) повертає 12, плюс 1 — 13.' },
+  { q:'Чим <code>return</code> відрізняється від <code>print</code>?', opts:['Нічим', 'return віддає значення туди, звідки викликали функцію', 'return показує значення на екрані', 'return створює функцію'], correct:1 },
+  { q:'Змінна, створена всередині функції, — це…', opts:['глобальна змінна', 'локальна змінна', 'параметр за замовчуванням', 'аргумент'], correct:1, why:'Її видно лише всередині функції, поки вона працює.' },
+  { q:'Що виведе програма?' + pyCode('x = 5\n\ndef change():\n    x = 100\n\nchange()\nprint(x)'), opts:['5', '100', '105', 'Помилку'], correct:0, why:'x = 100 створило локальну x. Глобальна не змінилась.' },
+  { q:'Навіщо слово <code>global</code> у функції?', opts:['Щоб створити функцію', 'Щоб функція змінювала глобальну змінну', 'Щоб повернути результат', 'Щоб викликати функцію'], correct:1 }
+], {summary:'Тепер ти вмієш створювати функції з def, передавати їм аргументи, повертати результат через return і розрізняєш локальні та глобальні змінні.', html:true});
+</script>
+
+</body>
+</html>
