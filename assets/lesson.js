@@ -54,6 +54,11 @@ const MARKS = [
   ['🐨','Коала'],['🐯','Тигреня'],['🦁','Левеня'],['🐵','Мавпочка']
 ];
 let MARK = MARKS[Math.floor(Math.random() * MARKS.length)];
+// Прізвище та ім'я учня — лише в тематичних роботах (makeFinalQuiz з askName:true): вводиться перед першим запитанням,
+// потім не змінюється, потрапляє в посилання з результатами (під контрольну суму). Ніде не зберігається.
+let STUDENT = '';
+const NAME_RE = /^[A-Za-zА-Яа-яЄєІіЇїҐґЁё'’ʼ-]{2,}(?: [A-Za-zА-Яа-яЄєІіЇїҐґЁё'’ʼ-]{2,})+$/;
+const cleanName = s=>s.replace(/\s+/g, ' ').trim();
 
 
 /* ---------- HUD І НЕЙРОНЧИКИ ---------- */
@@ -63,6 +68,7 @@ body.insertAdjacentHTML('afterbegin', `
     <div class="hud-row">
       <span class="hud-title"></span>
       <div class="hud-right">
+      <span class="session-name" hidden></span>
       <button class="session-mark" type="button"></button>
       <div class="neuron-counter"><svg viewBox="0 0 24 24" fill="none">${NEURON_SVG}</svg><span id="neuronCount">0</span></div>
       </div>
@@ -585,7 +591,7 @@ const donutFig = (cls, title, sub)=>`
     <figcaption>${title}<small>${sub}</small></figcaption>
   </figure>`;
 
-function makeFinalQuiz(containerId, questions, {summary:text = '', perCorrect = 2, html = false, bonus = 3, reveal = true, retake = true, title = 'Урок пройдено!'} = {}){
+function makeFinalQuiz(containerId, questions, {summary:text = '', perCorrect = 2, html = false, bonus = 3, reveal = true, retake = true, title = 'Урок пройдено!', askName = false} = {}){
   const put = html ? 'innerHTML' : 'textContent';     // html:true — у питаннях і варіантах можна розмітку (напр. <code>)
   const root = document.getElementById(containerId);
   const noQuiz = !questions.length;
@@ -602,6 +608,7 @@ function makeFinalQuiz(containerId, questions, {summary:text = '', perCorrect = 
       <div class="done-top">
         <h3>${title}</h3>
         ${text ? `<p>${text}</p>` : ''}
+        ${askName ? '<p class="done-name"></p>' : ''}
         ${reveal ? '' : '<p class="quiz-score"></p>'}
         <div class="pile" aria-hidden="true"></div>
         <div class="pile-total"><b class="pile-count">0</b><span class="pile-word">нейрончиків</span></div>
@@ -830,7 +837,33 @@ function makeFinalQuiz(containerId, questions, {summary:text = '', perCorrect = 
     setTimeout(()=>{ fin.share.classList.remove('done'); fin.share.innerHTML = LINK_ICON + 'Поділитися результатами'; }, 1600);
   });
 
-  if(!noQuiz) render();
+  // askName — спершу прізвище та ім'я, лише потім перше запитання
+  if(!noQuiz && askName){
+    box.style.display = 'none';
+    const gate = document.createElement('form');
+    gate.className = 'name-gate';
+    gate.innerHTML = `<label for="studentName">Твої прізвище та ім'я</label>
+      <div class="ng-row"><input id="studentName" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Наприклад: Коваленко Олена">
+      <button class="btn-primary" type="submit" disabled>Почати роботу</button></div>
+      <p class="ng-hint">Вчитель побачить їх у посиланні з результатами. Після старту змінити не можна.</p>`;
+    box.before(gate);
+    const inp = gate.querySelector('input'), go = gate.querySelector('button');
+    inp.addEventListener('input', ()=>{ go.disabled = !NAME_RE.test(cleanName(inp.value)); });
+    gate.addEventListener('submit', e=>{
+      e.preventDefault();
+      const v = cleanName(inp.value);
+      if(!NAME_RE.test(v)) return;
+      STUDENT = v;
+      const tag = hud.querySelector('.session-name');
+      tag.textContent = v; tag.title = v; tag.hidden = false;
+      $('.done-name').textContent = v;
+      gate.remove();
+      box.style.display = '';
+      render();
+      box.scrollIntoView({behavior:'smooth', block:'center'});
+    });
+  }
+  else if(!noQuiz) render();
   summary();
 }
 
@@ -992,7 +1025,7 @@ async function pack(str){
 }
 
 // Формат даних (v:1) — його ж читає result/index.html:
-// e — знак сесії [емодзі, назва], c — клас і тема, t — назва уроку, d — час завершення (секунди), m — хвилин на урок,
+// e — знак сесії [емодзі, назва], s — прізвище та ім'я (лише в тематичних роботах), c — клас і тема, t — назва уроку, d — час завершення (секунди), m — хвилин на урок,
 // n — [нейрончики, максимум], a — загальна точність,
 // b — блоки: [назва, пройдено (1/0), точність або -1, якщо в блоці нічого рахувати], h — контрольна сума
 async function makeLink(){
@@ -1000,6 +1033,7 @@ async function makeLink(){
   const d = {
     v:1,
     e:MARK,
+    ...(STUDENT ? {s:STUDENT} : {}),
     c:body.dataset.hud || '',
     t:label(document.querySelector('.hero h1')) || document.title,
     d:Math.round(end / 1000),

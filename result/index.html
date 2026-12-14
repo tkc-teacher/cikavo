@@ -36,6 +36,7 @@
     .rv-card h1{font-size:20px;}
   }
   .rv-lesson{color:var(--ink-soft); font-size:13.5px;}
+  .rv-who{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:19px; color:var(--purple-dark); line-height:1.2; margin:2px 0 4px;}
   .rv-check{font-size:13px; font-weight:700; margin-top:6px;}
   .rv-check.ok{color:var(--ok);}
   .rv-check.bad{background:#FDE6E1; color:#A3341C; padding:8px 12px; border-radius:var(--radius-s);}
@@ -161,13 +162,15 @@ async function render(){
   const n = Array.isArray(d.n) ? d.n : [];
   const accuracy = pctv(d.a);
   const mark = Array.isArray(d.e) && d.e[0] ? d.e : null;
+  const who = typeof d.s === 'string' && d.s.trim() ? d.s.trim() : '';
   const when = d.d ? new Date(num(d.d) * 1000).toLocaleString('uk-UA', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'}) : '—';
-  document.title = (mark ? mark[0] + ' ' : '') + 'Результати · ' + (d.t || 'урок');
+  document.title = (mark ? mark[0] + ' ' : '') + (who ? who + ' · ' : '') + 'Результати · ' + (d.t || 'урок');
   card.innerHTML = `
     <div class="rv-head">
       ${mark ? `<div class="rv-mark" title="Знак сесії учня"><b>${esc(mark[0])}</b><span>${esc(mark[1])}</span></div>` : ''}
       <div>
-        <div class="rv-kicker">Результати уроку</div>
+        <div class="rv-kicker">${who ? 'Результати роботи' : 'Результати уроку'}</div>
+        ${who ? `<div class="rv-who">${esc(who)}</div>` : ''}
         <h1>${esc(d.t)}</h1>
         <div class="rv-lesson">${d.c ? esc(d.c) + ' · ' : ''}завершено ${when}</div>
       </div>

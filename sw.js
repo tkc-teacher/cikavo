@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = 'e9c862559b30';
+const VERSION = '28d7ec586552';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -106,7 +106,7 @@ const FILES = {
   "5/test-internet-info-processes/images/os-linux.svg": "cd503ad510e1",
   "5/test-internet-info-processes/images/os-windows.svg": "0f6b74d8d8ed",
   "5/test-internet-info-processes/images/yahoo.svg": "e70397f3f789",
-  "5/test-internet-info-processes/index.html": "619b9bd9b673",
+  "5/test-internet-info-processes/index.html": "41d9a9998aa1",
   "6/index.html": "fb8a5171760d",
   "6/lesson-collaboration/images/calendar.svg": "de808e757869",
   "6/lesson-collaboration/images/chat.svg": "af89ff67fc90",
@@ -305,7 +305,7 @@ const FILES = {
   "8/practice-references/index.html": "e10a2589f6c4",
   "8/practice-simple-calculations/index.html": "54b6bef4b26a",
   "8/practice-variables-types/index.html": "383601c3529d",
-  "8/test-programming/index.html": "15c53fffa41f",
+  "8/test-programming/index.html": "60eafaa2b0be",
   "9/index.html": "046ff16e67bc",
   "9/lesson-3d-models/index.html": "eeb41881949f",
   "9/lesson-3d-shapes-transform/index.html": "252027d28be5",
@@ -398,8 +398,8 @@ const FILES = {
   "assets/fonts/roboto-latin-400-700.woff2": "0a44e0bb6ba5",
   "assets/fonts/roboto-latin-ext-400-700.woff2": "cdd53dc5576a",
   "assets/footer.js": "837b1f6d060a",
-  "assets/lesson.css": "aaa3bef53309",
-  "assets/lesson.js": "5c88192b122d",
+  "assets/lesson.css": "40fae5f0fbec",
+  "assets/lesson.js": "6131e69aab69",
   "assets/logos/classroom.svg": "43f9a06289c1",
   "assets/logos/colab.svg": "8f8467735a0a",
   "assets/logos/commons.svg": "237a16a3b700",
@@ -446,7 +446,7 @@ const FILES = {
   "python/lesson-variables/index.html": "7871fa09ef29",
   "python/lesson-while-tasks/index.html": "b742b9e52bab",
   "python/lesson-while/index.html": "a54bd309c72f",
-  "result/index.html": "e4f83fb97bde"
+  "result/index.html": "219eb901964f"
 };
 // ─── END FILES ───
 
