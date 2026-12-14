@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Повторення розділу «Програмування» — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<style>
+  :root{
+    --accent:#0F8A6B; --accent-dark:#0A6550; --accent-soft:#E3F4EE;
+    --label:#5B4BC4;
+    --bg:#F4FAF7; --line:#D9EDE5; --ink-soft:#4C5C57;
+    --hud-bar:linear-gradient(90deg, #0F8A6B, #5B4BC4);
+  }
+  .classify-card p.q:empty{display:none;}
+  #dictPool{display:grid; grid-template-columns:repeat(5, 1fr);}
+  #dictPool .match-chip{text-align:center; white-space:nowrap; padding:8px 6px;}
+  @media (max-width:620px){ #dictPool{grid-template-columns:repeat(2, 1fr);} }
+  .sort-chip{font-family:var(--code-font); font-weight:600;}
+
+  /* --- Карта розділу --- */
+  .map{display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:14px;}
+  .tile{background:var(--surface); border:1.5px solid var(--line); border-top:5px solid var(--c); border-radius:var(--radius-m); padding:10px 12px 12px;}
+  .tile b{display:block; font-family:'Baloo 2',sans-serif; font-size:16px; line-height:1.2; margin-bottom:6px;}
+  .tile code{display:inline-block; font-size:12.5px !important; margin:2px 2px 0 0;}
+  .tile .n{font-family:'Baloo 2',sans-serif; font-weight:800; color:var(--c); font-size:13px;}
+  @media (max-width:760px){ .map{grid-template-columns:repeat(2, 1fr);} }
+
+  .sort-buckets.five{grid-template-columns:repeat(5, 1fr); gap:8px;}
+  .sort-buckets.five .bucket{padding:10px 8px; min-height:120px;}
+  .sort-buckets.five .bucket-title{font-size:14px;}
+  @media (max-width:760px){ .sort-buckets.five{grid-template-columns:repeat(2, 1fr);} }
+</style>
+</head>
+<body data-lesson="lesson8-programming-review" data-hud="8 клас · Повторюємо: Програмування">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Розділ «Програмування»</div>
+      <h1>Повторюємо Python</h1>
+      <p>Згадаємо весь розділ: типи даних, списки, введення й виведення, умови, цикли та функції. Після цього — тематична робота.</p>
+      <button class="btn-primary" onclick="document.getElementById('start').scrollIntoView()">Почати</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+      <circle cx="70" cy="70" r="60" fill="#E3F4EE"/>
+      <rect x="34" y="22" width="72" height="98" rx="10" fill="#fff" stroke="#0A6550" stroke-width="3"/>
+      <rect x="54" y="14" width="32" height="16" rx="5" fill="#5B4BC4"/>
+      <g stroke-linecap="round" stroke-linejoin="round">
+        <path d="M44 50l5 5 9-10" stroke="#0F8A6B" stroke-width="3.5"/>
+        <path d="M44 74l5 5 9-10" stroke="#0F8A6B" stroke-width="3.5"/>
+        <path d="M44 98l5 5 9-10" stroke="#0F8A6B" stroke-width="3.5"/>
+        <path d="M66 52h28M66 76h22M66 100h26" stroke="#D9EDE5" stroke-width="5"/>
+      </g>
+      <!-- лого-«змійка» Python -->
+      <g transform="translate(92 86)">
+        <rect x="0" y="0" width="22" height="18" rx="6" fill="#3776AB"/>
+        <rect x="10" y="12" width="22" height="18" rx="6" fill="#FFD43B"/>
+        <circle cx="6" cy="5" r="2" fill="#fff"/><circle cx="26" cy="25" r="2" fill="#fff"/>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" data-guide>
+    <div class="step-label">Карта розділу</div>
+    <h2>Що ми вивчили</h2>
+    <div class="map">
+      <div class="tile" style="--c:#3776AB"><span class="n">1</span><b>Що таке програма</b>апаратне, програмне, інтерпретатор</div>
+      <div class="tile" style="--c:#E8743B"><span class="n">2</span><b>Змінні й типи</b><code>int</code><code>float</code><code>str</code><code>bool</code></div>
+      <div class="tile" style="--c:#D6336C"><span class="n">3</span><b>Списки</b><code>[0]</code><code>append</code><code>len</code></div>
+      <div class="tile" style="--c:#2E9E5B"><span class="n">4</span><b>Введення й виведення</b><code>input</code><code>print</code><code>//</code><code>%</code></div>
+      <div class="tile" style="--c:#C2416B"><span class="n">5</span><b>Умови</b><code>if</code><code>elif</code><code>else</code><code>and</code></div>
+      <div class="tile" style="--c:#6A4BC4"><span class="n">6</span><b>Цикли</b><code>for</code><code>range()</code></div>
+      <div class="tile" style="--c:#2F6FDB"><span class="n">7</span><b>Функції</b><code>def</code><code>return</code><code>global</code></div>
+      <div class="tile" style="--c:#0F8A6B"><span class="n">✓</span><b>Далі</b>тематична робота</div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Розминка · Що таке програма</div>
+    <h2>Шість запитань для старту</h2>
+    <div class="exercise" id="warmup"></div>
+  </section>
+
+  <section class="block" id="start">
+    <div class="step-label">Крок 1 · Словник</div>
+    <h2>Згадай терміни</h2>
+    <div class="exercise">
+      <p class="soft">Клацни термін, а потім його пояснення.</p>
+      <div class="match-pool" id="dictPool"></div>
+      <div id="dictList"></div>
+      <div class="progress-line" id="dictProgress"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 2 · Типи даних</div>
+    <h2>Що в коробці?</h2>
+    <p>Тип визначає запис значення: лапки — рядок, крапка — дійсне число, квадратні дужки — список.</p>
+    <div class="exercise">
+      <p class="soft">Розклади значення за типами.</p>
+      <div class="sort-buckets five">
+        <div class="bucket" id="bkInt"><div class="bucket-title">int</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bkFloat"><div class="bucket-title">float</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bkStr"><div class="bucket-title">str</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bkBool"><div class="bucket-title">bool</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bkList"><div class="bucket-title">list</div><div class="bucket-items"></div></div>
+      </div>
+      <div class="sort-pool" id="typesPool"></div>
+      <div class="progress-line" id="typesProgress"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 3 · Списки, введення й виведення</div>
+    <h2>Що виведе програма?</h2>
+    <div class="exercise">
+      <div id="outList"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 4 · Умови й цикли</div>
+    <h2>Простеж програму</h2>
+    <p>Програма рахує спекотні дні. Виконуй її рядок за рядком.</p>
+    <div id="trace1"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 5 · Помилки</div>
+    <h2>Знайди помилку</h2>
+    <div class="exercise">
+      <div id="bugList"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 6 · Інструменти</div>
+    <h2>Що тут знадобиться?</h2>
+    <div class="exercise">
+      <div id="toolList"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 7 · Усе разом</div>
+    <h2>Квитки в планетарій</h2>
+    <div id="task1"></div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Повторення розділу «Програмування»» · 8 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/python.js"></script>
+<script>
+/* ---------- РОЗМИНКА ---------- */
+makeWarmup('warmup', [
+  { text:'Браузер, гра, Python — це…', opts:['апаратне забезпечення', 'програмне забезпечення', 'мікропрограма'], correct:1, why:'Програми — це software.' },
+  { text:'Процесор, клавіатура, монітор — це…', opts:['апаратне забезпечення', 'програмне забезпечення', 'мова програмування'], correct:0, why:'Те, що можна потримати в руках, — hardware.' },
+  { text:'Програма, «вшита» в пристрій (пральна машина, роутер), — це…', opts:['firmware', 'software', 'hardware'], correct:0 },
+  { text:'Якою мовою «розмовляє» сам процесор?', opts:['Python', 'машинним кодом з 0 і 1', 'англійською'], correct:1 },
+  { text:'Python виконує програму рядок за рядком. Це…', opts:['компілятор', 'інтерпретатор', 'браузер'], correct:1, why:'Інтерпретатор перекладає й одразу виконує кожен рядок.' },
+  { text:'Компілятор…', opts:['перекладає всю програму в окремий файл, який потім запускають', 'виконує програму рядок за рядком', 'шукає віруси'], correct:0 }
+]);
+
+/* ---------- КРОК 1 ---------- */
+makeMatching('dictPool', 'dictList', [
+  { name:'змінна', desc:'назва, за якою програма зберігає значення' },
+  { name:'тип даних', desc:'вид значення: число, текст, логічне…' },
+  { name:'список', desc:'кілька значень в одній змінній' },
+  { name:'індекс', desc:'номер елемента списку, починаючи з 0' },
+  { name:'умова', desc:'порівняння, що дає True або False' },
+  { name:'цикл', desc:'повторення команд кілька разів' },
+  { name:'функція', desc:'набір команд з назвою, який можна викликати' },
+  { name:'параметр', desc:'змінна в дужках після def, у яку потрапляє значення' },
+  { name:'аргумент', desc:'значення, яке передають функції під час виклику' },
+  { name:'локальна змінна', desc:'змінна, яку видно лише всередині функції' }
+], 'dictProgress');
+
+/* ---------- КРОК 2 ---------- */
+makeSortBoard('typesPool', { i:'bkInt', f:'bkFloat', s:'bkStr', b:'bkBool', l:'bkList' }, [
+  { text:'42', bucket:'i' }, { text:'-7', bucket:'i' },
+  { text:'3.14', bucket:'f' }, { text:'2.0', bucket:'f' },
+  { text:'"42"', bucket:'s' }, { text:'"Марс"', bucket:'s' },
+  { text:'True', bucket:'b' }, { text:'False', bucket:'b' },
+  { text:'[1, 2, 3]', bucket:'l' }, { text:'["кіт", "пес"]', bucket:'l' }
+], 'typesProgress');
+
+/* ---------- КРОК 3 ---------- */
+makeChoices('outList', [
+  { pre:pyCode('planets = ["Меркурій", "Венера", "Земля", "Марс"]\nprint(planets[1])'), text:'', opts:['Меркурій', 'Венера', 'Земля'], correct:1, why:'Індекси починаються з 0: planets[1] — другий елемент.' },
+  { pre:pyCode('planets = ["Меркурій", "Венера", "Земля", "Марс"]\nplanets.append("Юпітер")\nprint(len(planets))'), text:'', opts:['4', '5', 'Юпітер'], correct:1, why:'append додав п’ятий елемент.' },
+  { pre:pyCode('print(17 // 5, 17 % 5)'), text:'', opts:['3 2', '3.4 0', '2 3'], correct:0, why:'// — ціла частина, % — остача: 17 = 5 · 3 + 2.' },
+  { pre:pyCode('age = input("Вік: ")   # ввели 13\nprint(age * 2)'), text:'', opts:['26', '1313', 'Помилку'], correct:1, why:'input() повертає рядок, а рядок × 2 — повторення. Для числа потрібно int(input()).' },
+  { pre:pyCode('name = "Оля"\nscore = 12\nprint(f"{name} має {score} балів")'), text:'', opts:['Оля має 12 балів', '{name} має {score} балів', 'name має score балів'], correct:0 }
+]);
+
+/* ---------- КРОК 4 ---------- */
+makeTrace('trace1', {
+  code:'temps = [12, 25, 31]\nhot = 0\nfor t in temps:\n    if t > 20:\n        hot = hot + 1\nprint("Спекотних днів:", hot)',
+  steps:[
+    { line:1, set:{ temps:'[12, 25, 31]' } },
+    { line:2, set:{ hot:'0' } },
+    { line:3, set:{ t:'12' } },
+    { line:4, ask:{ q:'<code>12 &gt; 20</code> — це…', opts:['True', 'False'], correct:1, why:'Тож рядок 5 пропускаємо й повертаємось до for.' } },
+    { line:3, set:{ t:'25' } },
+    { line:4 },
+    { line:5, set:{ hot:'1' }, ask:{ q:'Що буде в <code>hot</code> після рядка 5?', opts:['0', '1', '25'], correct:1, why:'25 > 20 — True, hot збільшилась на 1.' } },
+    { line:3, set:{ t:'31' } },
+    { line:4 },
+    { line:5, set:{ hot:'2' } },
+    { line:6, out:'Спекотних днів: 2', ask:{ q:'Список закінчився. Що виведе програма?', opts:['Спекотних днів: 2', 'Спекотних днів: 3', 'Спекотних днів: 31'], correct:0 } }
+  ]
+});
+
+/* ---------- КРОК 5 ---------- */
+makeFindBug('bugList', [
+  { code:'for i in range(5)\n    print(i)', line:1, why:'Наприкінці рядка з for бракує двокрапки.' },
+  { code:'pin = 1234\nif pin = 1234:\n    print("Відкрито")', line:2, why:'Для порівняння потрібні два знаки: ==.' },
+  { code:'age = 13\nprint("Мені " + age + " років")', line:2, why:'Не можна склеїти текст і число через +. Потрібно str(age) або кома.' },
+  { code:'def hello():\nprint("Привіт!")\n\nhello()', line:2, why:'Тіло функції пишуть з відступом.' }
+]);
+
+/* ---------- КРОК 6 ---------- */
+makeClassify('toolList', [
+  { text:'Вивести «Привіт!» 10 разів.', correct:1 },
+  { text:'Сказати «Можна», якщо вік від 14, а інакше — «Ще рано».', correct:0 },
+  { text:'Зберегти назви 30 улюблених пісень.', correct:2 },
+  { text:'Порахувати площу кімнати й кухні тими самими командами, лише з іншими числами.', correct:3, why:'Одну функцію з параметрами можна викликати багато разів.' },
+  { text:'Перебрати числа від 1 до 100.', correct:1 },
+  { text:'Перевірити, чи пароль правильний.', correct:0 }
+], ['<code>if</code>', '<code>for</code>', 'список', 'функція']);
+
+/* ---------- КРОК 7 ---------- */
+makeCodeTask('task1', {
+  task:'Квиток у планетарій: дітям до 7 років — 0 грн, усім іншим — 80 грн.<br>1. Заміни <code>...</code> на <code>return</code>, щоб функція повертала 80 для всіх інших.<br>2. Додай у список вік 70.',
+  code:'def price(age):\n    if age < 7:\n        return 0\n    ...\n\nfor age in [5, 12, 40]:\n    print(age, "→", price(age), "грн")',
+  file:'planetarium.py',
+  expect:'5 → 0 грн\n12 → 80 грн\n40 → 80 грн\n70 → 80 грн',
+  hint:'Рядок return 80 — з тим самим відступом, що й if. Список: [5, 12, 40, 70].',
+  check:(out, code)=>/^\s+return\s+80\b/m.test(code) ? true : 'Функція має повертати 80 через return.'
+});
+
+/* ---------- ФІНАЛЬНИЙ ТЕСТ ---------- */
+makeFinalQuiz('finalQuiz', [
+  { q:'Який тип у значення <code>"3.5"</code>?', opts:['int', 'float', 'str', 'bool'], correct:2, why:'Воно в лапках — це рядок.' },
+  { q:'Які числа дає <code>range(2, 6)</code>?', opts:['2 3 4 5', '2 3 4 5 6', '3 4 5 6', '0 1 2 3 4 5'], correct:0, why:'Стоп-число 6 не входить.' },
+  { q:'Що виведе програма?' + pyCode('x = 7\nif x > 10:\n    print("A")\nelif x > 5:\n    print("B")\nelse:\n    print("C")'), opts:['A', 'B', 'C', 'B і C'], correct:1 },
+  { q:'Що виведе програма?' + pyCode('def add(a, b):\n    return a + b\n\nprint(add(2, 3) * 2)'), opts:['5', '10', '7', '23'], correct:1, why:'add(2, 3) повертає 5, а 5 · 2 = 10.' },
+  { q:'Змінна, створена всередині функції, — …', opts:['глобальна', 'локальна', 'аргумент', 'список'], correct:1 },
+  { q:'Що виведе <code>print([10, 20, 30][-1])</code>?', opts:['10', '20', '30', 'Помилку'], correct:2, why:'Індекс -1 — останній елемент.' }
+], {summary:'Ти повторив увесь розділ: типи даних, списки, введення й виведення, умови, цикли й функції. Тепер — тематична робота!', html:true});
+</script>
+
+</body>
+</html>

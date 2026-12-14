@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = 'a8c9905856c4';
+const VERSION = 'b0e118679850';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -271,7 +271,7 @@ const FILES = {
   "7/practice-publications/index.html": "50bca79a869e",
   "7/practice-styles-toc/index.html": "f3f02ce3f93e",
   "7/practice-visual-content/index.html": "513db7d724c2",
-  "8/index.html": "baa9686a37c1",
+  "8/index.html": "685fb272731a",
   "8/lesson-charts/index.html": "60fb033a7e18",
   "8/lesson-complex-calculations/index.html": "da6c94f4ffb4",
   "8/lesson-conditions/index.html": "c70c17b80416",
@@ -285,6 +285,7 @@ const FILES = {
   "8/lesson-logical-functions/index.html": "80f26ce386b8",
   "8/lesson-loops/index.html": "4225edcb0142",
   "8/lesson-modeling/index.html": "31d2a6f700a2",
+  "8/lesson-programming-review/index.html": "24d232956950",
   "8/lesson-references/index.html": "a90e1b99cdd5",
   "8/lesson-simple-calculations/index.html": "87f01081672f",
   "8/lesson-tech-environment/index.html": "3afd82a55e17",
@@ -304,6 +305,7 @@ const FILES = {
   "8/practice-references/index.html": "e10a2589f6c4",
   "8/practice-simple-calculations/index.html": "54b6bef4b26a",
   "8/practice-variables-types/index.html": "383601c3529d",
+  "8/test-programming/index.html": "15c53fffa41f",
   "9/index.html": "046ff16e67bc",
   "9/lesson-3d-models/index.html": "eeb41881949f",
   "9/lesson-3d-shapes-transform/index.html": "252027d28be5",
@@ -396,7 +398,7 @@ const FILES = {
   "assets/fonts/roboto-latin-400-700.woff2": "0a44e0bb6ba5",
   "assets/fonts/roboto-latin-ext-400-700.woff2": "cdd53dc5576a",
   "assets/footer.js": "837b1f6d060a",
-  "assets/lesson.css": "56b13e4f4fdd",
+  "assets/lesson.css": "aaa3bef53309",
   "assets/lesson.js": "5c88192b122d",
   "assets/logos/classroom.svg": "43f9a06289c1",
   "assets/logos/colab.svg": "8f8467735a0a",

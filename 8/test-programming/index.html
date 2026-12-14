@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тематична робота · Програмування — 8 клас</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<link rel="stylesheet" href="../../assets/python.css">
+<style>
+  :root{
+    --accent:#3776AB; --accent-dark:#25567F; --accent-soft:#E8F0F8;
+    --label:#D08A00; --bg:#F4F7FB; --line:#DCE6F1;
+    --hud-bar:linear-gradient(90deg, #3776AB, #FFD43B);
+  }
+  .rules{display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:14px;}
+  @media (max-width:640px){ .rules{grid-template-columns:repeat(2, 1fr);} }
+  .rule{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:12px 12px 10px; text-align:center; font-size:14px;}
+  .rule b{display:block; font-family:'Baloo 2',sans-serif; font-size:26px; line-height:1.1; color:var(--accent);}
+  .rule svg{width:30px; height:30px; display:block; margin:0 auto 2px;}
+
+  .quiz-q pre.py-code{width:fit-content; min-width:min(360px, 100%); max-width:100%; margin:14px auto 4px; font-size:14px;}
+  .quiz-options code, .quiz-q code, .ms-card code, .mo-step code{font-family:var(--code-font); font-size:.93em; background:var(--accent-soft); border-radius:6px; padding:1px 6px;}
+  .ms-card code, .mo-step code{background:transparent; padding:0;}
+
+  /* ілюстрації над запитанням */
+  .q-ill{display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin:0 0 14px;}
+  .q-ill svg{width:100%; max-width:360px; height:auto; max-height:160px;}
+  .lbox{display:inline-flex; flex-direction:column; align-items:flex-start;}
+  .lbox-tag{font-family:var(--code-font); font-weight:600; font-size:13px; color:#fff; background:#D6336C; border-radius:8px 8px 0 0; padding:1px 10px;}
+  .lbox-row{display:flex; border:2px solid #D6336C; border-radius:0 10px 10px 10px; background:#FCE8EF; overflow:hidden;}
+  .lbox-cell{display:flex; flex-direction:column; align-items:center; padding:4px 12px 6px; border-left:2px dashed #EFA7C0; font-family:var(--code-font); font-weight:600; font-size:15px;}
+  .lbox-cell:first-child{border-left:0;}
+  .lbox-cell i{font-style:normal; font-size:11px; color:#A0284F;}
+  .pq{display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; font-family:'Nunito Sans',sans-serif; font-size:14.5px; font-weight:600; line-height:1.25;}
+  .pq-ill{width:96px; height:56px; display:block; margin-bottom:4px;}
+  /* міні-списки «було → стало» для команд списку */
+  .ml{display:flex; align-items:center; gap:5px; margin-bottom:6px;}
+  .ml-row{display:inline-flex; border:2px solid #D6336C; background:#FCE8EF; border-radius:7px; overflow:hidden; font-family:var(--code-font); font-size:12.5px; font-weight:700;}
+  .ml-row span{padding:2px 6px; border-left:1.5px dashed #EFA7C0;}
+  .ml-row span:first-child{border-left:0;}
+  .ml-row span.hot{background:#FFE58A;}
+  .ml-row span.gone{color:#C0A2AE; text-decoration:line-through;}
+  .ml-ar{color:#9AA3BF; font-weight:700;}
+  .ml-num{font-family:var(--code-font); font-weight:800; font-size:17px; color:#25567F; background:#E8F0F8; border-radius:7px; padding:1px 9px;}
+</style>
+</head>
+<body data-lesson="test8-programming" data-hud="8 клас · Тематична робота: Програмування">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · 8 клас · Тематична робота</div>
+      <h1>Програмування</h1>
+      <p>Перевір, що запам'ятав з розділу: програми й мови, змінні та типи даних, списки, введення й виведення, умови, цикли та функції.</p>
+      <button class="btn-primary" onclick="document.getElementById('testSection').scrollIntoView()">Почати</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+      <circle cx="70" cy="70" r="56" fill="#E8F0F8"/>
+      <rect x="22" y="34" width="96" height="70" rx="10" fill="#1E2233"/>
+      <circle cx="34" cy="45" r="3" fill="#FF6B5F"/><circle cx="44" cy="45" r="3" fill="#FFC23C"/><circle cx="54" cy="45" r="3" fill="#3FC758"/>
+      <text x="32" y="70" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#C792EA">def</text>
+      <text x="60" y="70" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#82AAFF">test():</text>
+      <text x="40" y="88" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#C792EA">return</text>
+      <text x="90" y="88" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#F78C6C">12</text>
+      <rect x="84" y="86" width="38" height="38" rx="19" fill="#FFD43B" stroke="#25567F" stroke-width="3"/>
+      <path d="M94 105l6 6 12-13" stroke="#25567F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="118" r="4" fill="#3776AB"/><circle cx="116" cy="26" r="5" fill="#FFD43B"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" data-guide>
+    <div class="step-label">Перед стартом</div>
+    <h2>Як проходити роботу</h2>
+    <div class="rules">
+      <div class="rule"><b id="nQ">24</b>завдання</div>
+      <div class="rule"><b id="nMax">—</b>нейрончиків можна заробити</div>
+      <div class="rule"><svg viewBox="0 0 24 24" fill="none"><line x1="16.2" y1="12" x2="20.3" y2="12" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="20.3" cy="12" r="1.2" fill="#FFC93C"/><line x1="14.1" y1="15.6" x2="16.6" y2="20" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.6" cy="20" r="1.2" fill="#FFC93C"/><line x1="9.9" y1="15.6" x2="7.4" y2="20" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.4" cy="20" r="1.2" fill="#FFC93C"/><line x1="7.8" y1="12" x2="3.7" y2="12" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="3.7" cy="12" r="1.2" fill="#FFC93C"/><line x1="9.9" y1="8.4" x2="7.4" y2="4" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.4" cy="4" r="1.2" fill="#FFC93C"/><line x1="14.1" y1="8.4" x2="16.6" y2="4" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.6" cy="4" r="1.2" fill="#FFC93C"/><circle cx="12" cy="12" r="4.4" fill="#FFC93C"/></svg>нейрончик за кожну правильну відповідь</div>
+      <div class="rule"><b>1</b>спроба</div>
+    </div>
+    <ul>
+      <li>Обери відповідь — її ще можна змінити, поки не натиснув «Далі».</li>
+      <li>Після «Далі» повернутися до запитання не вийде.</li>
+      <li>Наприкінці натисни «Поділитися результатами» й надішли посилання вчителю.</li>
+    </ul>
+  </section>
+
+  <section class="block" id="testSection">
+    <div class="step-label">Тематична робота</div>
+    <h2>Програмування</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Тематична робота · «Програмування» · 8 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/python.js"></script>
+<script>
+/* ---------- ІЛЮСТРАЦІЇ ---------- */
+const ill = html=>`<div class="q-ill">${html}</div>`;
+const listBox = (name, items)=>`<div class="lbox"><div class="lbox-tag">${name}</div><div class="lbox-row">${items.map((x, i)=>`<div class="lbox-cell"><i>${i}</i>${x}</div>`).join('')}</div></div>`;
+const code = src=>pyCode(src);
+const row = items=>`<span class="ml-row">${items.map(x=>x.startsWith('<span') ? x : `<span>${x}</span>`).join('')}</span>`;
+const ml = (from, to, text)=>`<span class="pq"><span class="ml">${row(from)}<span class="ml-ar">→</span>${Array.isArray(to) ? row(to) : to}</span>${text}</span>`;
+/* малюнки для «Поєднай»: власні, бо емодзі не схожі */
+const pic = (svg, text)=>`<span class="pq"><svg class="pq-ill" viewBox="0 0 120 70" fill="none" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>${text}</span>`;
+const PIC = {
+  hard: pic(`
+    <rect x="4" y="34" width="70" height="30" rx="5" fill="#E8F0F8" stroke="#25567F" stroke-width="2.5"/>
+    ${[0,1,2,3,4,5].map(i=>`<rect x="${10+i*10.5}" y="40" width="7" height="6" rx="1.5" fill="#25567F"/>`).join('')}
+    ${[0,1,2,3,4].map(i=>`<rect x="${14+i*10.5}" y="49" width="7" height="6" rx="1.5" fill="#25567F"/>`).join('')}
+    <rect x="22" y="57" width="34" height="4" rx="1.5" fill="#25567F"/>
+    <rect x="84" y="10" width="30" height="30" rx="4" fill="#3776AB"/>
+    <rect x="91" y="17" width="16" height="16" rx="2" fill="#FFD43B"/>
+    <path d="M90 10V5M99 10V5M108 10V5M90 40v5M99 40v5M108 40v5M84 16h-5M84 25h-5M84 34h-5M114 16h5M114 25h5M114 34h5" stroke="#25567F" stroke-width="2.5"/>`,
+    'клавіатура, процесор'),
+  soft: pic(`
+    <rect x="6" y="8" width="64" height="48" rx="6" fill="#fff" stroke="#25567F" stroke-width="2.5"/>
+    <path d="M6 20h64" stroke="#25567F" stroke-width="2.5"/>
+    <circle cx="13" cy="14" r="2" fill="#FF6B5F"/><circle cx="20" cy="14" r="2" fill="#FFC23C"/><circle cx="27" cy="14" r="2" fill="#3FC758"/>
+    <circle cx="38" cy="38" r="11" stroke="#3776AB" stroke-width="2.5"/><path d="M27 38h22M38 27c-6 7-6 15 0 22M38 27c6 7 6 15 0 22" stroke="#3776AB" stroke-width="2"/>
+    <path d="M80 32h28a10 10 0 0 1 10 10v4a10 10 0 0 1-10 10c-5 0-7-6-12-6h-4c-5 0-7 6-12 6a10 10 0 0 1-10-10v-4a10 10 0 0 1 10-10z" fill="#3776AB"/>
+    <path d="M84 41v8M80 45h8" stroke="#fff" stroke-width="2.5"/><circle cx="104" cy="42" r="2.4" fill="#FFD43B"/><circle cx="110" cy="47" r="2.4" fill="#FFD43B"/>`,
+    'браузер, гра'),
+  firm: pic(`
+    <rect x="34" y="4" width="52" height="62" rx="6" fill="#fff" stroke="#25567F" stroke-width="2.5"/>
+    <path d="M34 18h52" stroke="#25567F" stroke-width="2.5"/>
+    <rect x="40" y="9" width="16" height="5" rx="1.5" fill="#3FC758"/>
+    <text x="48" y="13.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="4.5" font-weight="700" fill="#fff">40°</text>
+    <circle cx="72" cy="11" r="3.5" fill="#3776AB"/><circle cx="80" cy="11" r="2" fill="#25567F"/>
+    <circle cx="60" cy="42" r="17" fill="#E8F0F8" stroke="#25567F" stroke-width="2.5"/>
+    <circle cx="60" cy="42" r="11" fill="#9CC0FF" stroke="#3776AB" stroke-width="2"/>
+    <path d="M51 45c4-4 8 4 12 0s6-3 8-2" stroke="#fff" stroke-width="2"/>`,
+    'програма пральної машини')
+};
+const S = (svg, h = 150)=>ill(`<svg viewBox="0 0 360 ${h}" fill="none" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`);
+
+const ILL = {
+  interp: S(`
+    <rect x="10" y="30" width="96" height="90" rx="8" fill="#1E2233"/>
+    ${[0,1,2,3].map(i=>`<rect x="22" y="${44+i*18}" width="${50+(i%2)*20}" height="8" rx="3" fill="${i===1?'#FFD43B':'#4E5873'}"/>`).join('')}
+    <path d="M114 75h40" stroke="#3776AB" stroke-width="4"/><path d="M146 66l10 9-10 9" stroke="#3776AB" stroke-width="4"/>
+    <rect x="164" y="46" width="70" height="58" rx="12" fill="#3776AB"/>
+    <text x="199" y="80" text-anchor="middle" font-family="Baloo 2, sans-serif" font-size="13" font-weight="700" fill="#fff">Python</text>
+    <path d="M242 75h40" stroke="#3776AB" stroke-width="4"/><path d="M274 66l10 9-10 9" stroke="#3776AB" stroke-width="4"/>
+    <rect x="292" y="52" width="58" height="46" rx="8" fill="#E8F0F8" stroke="#3776AB" stroke-width="2.5"/>
+    <path d="M306 76l6 6 12-13" stroke="#2E9E5B" stroke-width="4"/>
+    <text x="180" y="136" text-anchor="middle" font-family="Nunito Sans, sans-serif" font-size="13" fill="#5A6478">перекладає й одразу виконує рядок за рядком</text>`),
+  loop: S(`
+    <rect x="95" y="10" width="170" height="34" rx="17" fill="#E8F0F8" stroke="#3776AB" stroke-width="2.5"/>
+    <text x="180" y="32" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#25567F">for i in range(3):</text>
+    <path d="M180 44v22" stroke="#3776AB" stroke-width="3"/><path d="M174 60l6 7 6-7" stroke="#3776AB" stroke-width="3"/>
+    <rect x="125" y="70" width="110" height="36" rx="8" fill="#fff" stroke="#3776AB" stroke-width="2.5"/>
+    <text x="180" y="93" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#1B1B3A">print("★")</text>
+    <path d="M235 88h45V27h-6" stroke="#D08A00" stroke-width="3" stroke-dasharray="5 5"/><path d="M274 20l-8 7 8 7" stroke="#D08A00" stroke-width="3"/>
+    <text x="290" y="62" font-family="Baloo 2, sans-serif" font-size="14" font-weight="700" fill="#D08A00">повтор</text>`, 116)
+};
+
+/* ---------- ЗАПИТАННЯ ----------
+   Порядок варіантів перемішується для кожного учня (correct — індекс у списку нижче). */
+const QUESTIONS = [
+  // Що таке програма
+  { q:'Що таке програма?',
+    opts:['Набір команд для комп’ютера, записаний зрозумілою йому мовою', 'Будь-який файл на диску', 'Деталь усередині комп’ютера', 'Сайт в Інтернеті'], correct:0 },
+  { q:'Поєднай термін з прикладом. Клацни термін, а потім приклад.',
+    pairs:[
+      { name:'Hardware', pic:PIC.hard },
+      { name:'Software', pic:PIC.soft },
+      { name:'Firmware', pic:PIC.firm }
+    ] },
+  { q:ILL.interp + 'Як називають програму, яка перекладає код і одразу виконує його рядок за рядком?',
+    opts:['Інтерпретатор', 'Компілятор', 'Браузер', 'Антивірус'], correct:0 },
+
+  // Змінні й типи
+  { q:'Розклади значення за типами даних. Клацни значення, а потім потрібний кошик.',
+    buckets:['int', 'float', 'str', 'bool'],
+    items:[
+      { html:'<code>25</code>', bucket:0 }, { html:'<code>-3</code>', bucket:0 },
+      { html:'<code>9.8</code>', bucket:1 },
+      { html:'<code>"25"</code>', bucket:2 }, { html:'<code>"Так"</code>', bucket:2 },
+      { html:'<code>False</code>', bucket:3 }
+    ] },
+  { q:'Яка назва змінної правильна?',
+    opts:['<code>my_score</code>', '<code>2score</code>', '<code>my score</code>', '<code>if</code>'], correct:0 },
+  { q:'Що виведе програма?' + code('a = "5"\nb = "5"\nprint(a + b)'),
+    opts:['55', '10', 'a + b', 'Помилку'], correct:0, },
+  { q:'Що завжди повертає <code>input()</code>?',
+    opts:['Рядок (str)', 'Ціле число (int)', 'Дійсне число (float)', 'Логічне значення (bool)'], correct:0 },
+
+  // Введення, виведення, операції
+  { q:'Що виведе програма?' + code('print(17 // 5, 17 % 5)'),
+    opts:['3 2', '3.4 0', '2 3', '3 3'], correct:0 },
+  { q:'Що виведе програма?' + code('name = "Марко"\nprint(f"Привіт, {name}!")'),
+    opts:['Привіт, Марко!', 'Привіт, {name}!', 'Привіт, name!', 'f"Привіт, Марко!"'], correct:0 },
+
+  // Списки
+  { q:ill(listBox('fruits', ['"яблуко"', '"груша"', '"слива"'])) + 'Що виведе <code>print(fruits[1])</code>?',
+    opts:['груша', 'яблуко', 'слива', 'Помилку'], correct:0 },
+  { q:'Поєднай команду списку з тим, що вона робить.',
+    pairs:[
+      { name:'append()', pic:ml(['3','1'], ['3','1','<span class="hot">5</span>'], 'додає в кінець') },
+      { name:'remove()', pic:ml(['3','1','5'], ['3','<span class="gone">1</span>','5'], 'видаляє за значенням') },
+      { name:'len()', pic:ml(['3','1','5'], '<span class="ml-num">3</span>', 'рахує елементи') },
+      { name:'sort()', pic:ml(['3','1','5'], ['1','3','5'], 'впорядковує') }
+    ] },
+
+  // Умови
+  { q:'Правда чи неправда? Познач кожне твердження.',
+    tf:[
+      { text:'Знак <code>=</code> порівнює два значення.', correct:false },
+      { text:'Наприкінці рядка з <code>if</code> ставлять двокрапку.', correct:true },
+      { text:'Після <code>else</code> пишуть умову.', correct:false },
+      { text:'Команди всередині <code>if</code> пишуть з відступом.', correct:true }
+    ] },
+  { q:'Що виведе програма?' + code('t = 18\nif t >= 25:\n    print("Спека")\nelif t >= 15:\n    print("Тепло")\nelse:\n    print("Холодно")'),
+    opts:['Тепло', 'Спека', 'Холодно', 'Тепло і Холодно'], correct:0 },
+  { q:'Коли умова <code>a and b</code> дає <code>True</code>?',
+    opts:['Коли True обидві частини', 'Коли True хоча б одна', 'Коли обидві False', 'Завжди'], correct:0 },
+
+  // Цикли
+  { q:'Які числа дає <code>range(1, 5)</code>?',
+    opts:['1 2 3 4', '1 2 3 4 5', '0 1 2 3 4', '2 3 4 5'], correct:0 },
+  { q:ILL.loop + 'Скільки зірочок виведе цей цикл?',
+    opts:['3', '2', '4', '1'], correct:0 },
+  { q:'Що виведе програма?' + code('s = 0\nfor i in range(1, 4):\n    s = s + i\nprint(s)'),
+    opts:['6', '10', '3', '4'], correct:0 },
+  { q:'Розстав рядки програми по порядку: вона має порахувати середній бал. Клацай рядки по черзі.',
+    order:['<code>marks = [10, 8, 12]</code>', '<code>total = sum(marks)</code>', '<code>avg = total / len(marks)</code>', '<code>print(avg)</code>'] },
+
+  // Функції
+  { q:'Яким словом починають створення функції?',
+    opts:['<code>def</code>', '<code>func</code>', '<code>return</code>', '<code>function</code>'], correct:0 },
+  { q:'Що виведе програма?' + code('def double(n):\n    return n * 2\n\nprint(double(4) + 1)'),
+    opts:['9', '8', '10', '5'], correct:0 },
+  { q:'У рядку <code>greet("Оля")</code> значення <code>"Оля"</code> — це…',
+    opts:['аргумент', 'параметр', 'назва функції', 'глобальна змінна'], correct:0 },
+  { q:'Розклади змінні цієї програми: глобальні чи локальні?' + code('score = 0\n\ndef add(points):\n    bonus = 2\n    return points + bonus\n\ntotal = add(5)'),
+    buckets:['Глобальні', 'Локальні'],
+    items:[
+      { html:'<code>score</code>', bucket:0 }, { html:'<code>total</code>', bucket:0 },
+      { html:'<code>points</code>', bucket:1 }, { html:'<code>bonus</code>', bucket:1 }
+    ] },
+  { q:'Що виведе програма?' + code('x = 5\n\ndef change():\n    x = 100\n\nchange()\nprint(x)'),
+    opts:['5', '100', '105', 'Помилку'], correct:0 },
+  { q:'У якому рядку помилка?' + code('n = 7\nif n > 5\n    print("Більше")'),
+    opts:['У рядку 2 — бракує двокрапки', 'У рядку 1 — не можна писати 7', 'У рядку 3 — зайвий відступ', 'Помилки немає'], correct:0 }
+];
+
+const questions = QUESTIONS.map(x=>{
+  if(!x.opts) return x;
+  const order = shuffle(x.opts.map((_, i)=>i));
+  return { q:x.q, opts:order.map(i=>x.opts[i]), correct:order.indexOf(x.correct) };
+});
+const max = QUESTIONS.reduce((s, x)=>s + (x.pairs || x.items || x.order || x.tf || [1]).length, 0);
+document.getElementById('nQ').textContent = QUESTIONS.length;
+document.getElementById('nMax').textContent = max;
+
+makeFinalQuiz('finalQuiz', questions, {
+  html:true, perCorrect:1, bonus:0, reveal:false, retake:false,
+  title:'Роботу завершено!',
+  summary:'Натисни «Поділитися результатами» й надішли посилання вчителю.'
+});
+</script>
+
+</body>
+</html>
