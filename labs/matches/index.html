@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сірники · Лабораторія</title>
+<meta name="description" content="Головоломки з сірниками: переклади, прибери чи додай сірники — і склади правильну рівність, квадрати чи трикутники.">
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<style>
+  :root{
+    --bg:#F5F2EC; --ink:#1E1A16; --ink-soft:#6E6458; --surface:#FFFFFF; --line:#E9E2D6; --line-2:#F0EBE3;
+    --teal:#0F9A97; --teal-dark:#0B7472; --teal-soft:#E1F4F3;
+    --wood-dark:#C9964C; --head-dark:#9E1A2C;
+    --night:#17263A; --night-2:#24405A;
+    --coral:#E2603A; --green:#22A05A; --green-soft:#E3F6EA; --yellow:#FFD166; --yellow-soft:#FFF3D1;
+    --shadow-s:0 1px 2px rgba(30,26,22,.06), 0 2px 8px rgba(30,26,22,.05);
+    --shadow-m:0 2px 4px rgba(30,26,22,.05), 0 12px 32px -10px rgba(30,26,22,.18);
+    --radius-s:10px; --radius-m:16px; --radius-l:24px;
+    --sec:#0F9A97;
+  }
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:'Nunito Sans',sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased;}
+  h1,h2,h3{font-family:'Baloo 2',sans-serif; font-weight:700; margin:0; text-wrap:balance;}
+  p{text-wrap:pretty;}
+  button{font:inherit; color:inherit; -webkit-tap-highlight-color:transparent;}
+  .nr{width:1em; height:1em; flex:none; vertical-align:-.15em;}
+
+  .topbar{position:sticky; top:0; z-index:10; background:rgba(245,242,236,.85); backdrop-filter:saturate(1.4) blur(10px); -webkit-backdrop-filter:saturate(1.4) blur(10px); border-bottom:1px solid var(--line);}
+  .topbar-inner{max-width:1040px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:12px;}
+  .back-link{font-family:'Baloo 2',sans-serif; font-weight:600; font-size:15px; color:var(--teal-dark); text-decoration:none; white-space:nowrap;}
+  .back-link:hover{text-decoration:underline;}
+  .game-title{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:16px; white-space:nowrap;}
+  .total{margin-left:auto; display:inline-flex; align-items:center; gap:6px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:16px; background:var(--surface); box-shadow:var(--shadow-s); border-radius:999px; padding:3px 13px 3px 8px; white-space:nowrap;}
+  .total .nr{font-size:22px;}
+  .total .of{opacity:.4; font-weight:600;}
+  .total.up{animation:pop .45s ease;}
+  @keyframes pop{40%{transform:scale(1.15);}}
+
+  /* ---------- Каталог ---------- */
+  .catalog{max-width:1040px; margin:0 auto; padding:24px 20px 30px;}
+  .hero{position:relative; overflow:hidden; display:flex; align-items:center; gap:28px; padding:28px 32px; border-radius:28px; color:#fff;
+    background:radial-gradient(120% 140% at 100% 0%, #2F5878 0%, transparent 55%), radial-gradient(90% 120% at 0% 100%, #3B2F5E 0%, transparent 60%), var(--night);
+    box-shadow:var(--shadow-m);}
+  .hero::before{content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.08) 1.2px, transparent 1.6px); background-size:22px 22px; pointer-events:none;}
+  .hero > *{position:relative;}
+  .hero-logo{width:132px; flex:none; filter:drop-shadow(0 10px 16px rgba(0,0,0,.35)); animation:float 5s ease-in-out infinite;}
+  @keyframes float{50%{transform:translateY(-6px) rotate(-2deg);}}
+  .hero-text{flex:1; min-width:0;}
+  .eyebrow{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:#FFD166;}
+  .hero h1{font-size:clamp(34px, 6vw, 52px); line-height:1.05; margin:2px 0 6px;}
+  .hero p{margin:0; color:rgba(255,255,255,.78); font-size:16.5px; max-width:52ch;}
+  .hero-stats{flex:none; width:230px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-radius:20px; padding:14px 16px;}
+  .hero-stats .big{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:30px; line-height:1;}
+  .hero-stats .big span{font-size:18px; opacity:.55; font-weight:600;}
+  .hero-stats .lbl{font-size:13px; color:rgba(255,255,255,.7); margin:2px 0 10px;}
+  .bar{height:8px; border-radius:99px; background:rgba(255,255,255,.14); overflow:hidden;}
+  .bar i{display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg, #FFD166, #F28B50); transition:width .6s ease;}
+  .hero-stats .nrs{display:flex; align-items:center; gap:6px; margin-top:10px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px;}
+  .hero-stats .nrs .nr{font-size:20px;}
+
+  .section{margin-top:34px;}
+  .sec-head{display:flex; align-items:center; gap:12px; margin-bottom:14px;}
+  .sec-icon{flex:none; width:44px; height:44px; border-radius:14px; display:flex; align-items:center; justify-content:center; background:var(--sec); color:#fff; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:18px; letter-spacing:-.02em; box-shadow:0 6px 14px -6px var(--sec);}
+  .sec-title{flex:1; min-width:0;}
+  .sec-head h2{font-size:23px; line-height:1.15;}
+  .sec-head .sub{color:var(--ink-soft); font-size:14.5px;}
+  .sec-prog{flex:none; width:120px; text-align:right; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; color:var(--ink-soft);}
+  .sec-prog .bar{background:var(--line); margin-top:4px; height:6px;}
+  .sec-prog .bar i{background:var(--sec);}
+  .cards{display:grid; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:14px;}
+  .pcard{position:relative; display:flex; flex-direction:column; border:none; background:var(--surface); border-radius:20px; padding:6px; cursor:pointer; text-align:left; box-shadow:var(--shadow-s); transition:transform .18s ease, box-shadow .18s ease;}
+  .pcard:hover{transform:translateY(-3px); box-shadow:var(--shadow-m);}
+  .pcard:focus-visible{outline:3px solid var(--sec); outline-offset:3px;}
+  .pcard .mini{position:relative; display:block; width:100%; aspect-ratio:16/10; border-radius:15px; overflow:hidden;
+    background:radial-gradient(130% 100% at 50% 0%, var(--night-2), var(--night) 70%);}
+  .pcard .mini::before{content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.4px); background-size:14px 14px;}
+  .pcard .mini svg{position:relative; display:block; width:100%; height:100%; padding:8px 10px;}
+  .pcard .row{display:flex; align-items:center; gap:8px; padding:8px 6px 4px;}
+  .pcard .num{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:15px; color:var(--sec); background:color-mix(in srgb, var(--sec) 12%, #fff); border-radius:8px; min-width:28px; padding:0 6px; text-align:center;}
+  .pcard .task{font-size:13px; color:var(--ink-soft); line-height:1.2; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pcard .lvl{display:inline-flex; margin-left:auto;}
+  .pcard .lvl .nr{font-size:17px;}
+  .pcard .lvl .off{filter:grayscale(1); opacity:.22;}
+  .pcard.solved .mini::after{content:""; position:absolute; top:8px; right:8px; width:26px; height:26px; border-radius:50%; background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat; box-shadow:0 2px 6px rgba(0,0,0,.3);}
+  .reset{display:block; margin:40px auto 0; background:none; border:none; color:var(--ink-soft); font-size:13px; text-decoration:underline; cursor:pointer; opacity:.8;}
+
+  /* ---------- Гра ---------- */
+  .play{max-width:1040px; margin:0 auto; padding:18px 20px 24px;}
+  .play-head{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+  .crumb{display:inline-flex; align-items:center; gap:8px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; color:var(--sec); background:color-mix(in srgb, var(--sec) 11%, #fff); border-radius:999px; padding:2px 12px 2px 6px;}
+  .crumb .sec-icon{width:22px; height:22px; border-radius:7px; font-size:11px; box-shadow:none;}
+  .pager{margin-left:auto; display:inline-flex; align-items:center; gap:4px; background:var(--surface); box-shadow:var(--shadow-s); border-radius:999px; padding:3px;}
+  .pager span{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; min-width:56px; text-align:center; color:var(--ink-soft);}
+  .icon-btn{width:34px; height:34px; border-radius:50%; border:none; background:transparent; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; color:var(--ink);}
+  .icon-btn:hover:not(:disabled){background:var(--line-2);}
+  .icon-btn:disabled{opacity:.3; cursor:default;}
+  .icon-btn svg, .tool svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;}
+  .task-text{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:clamp(21px, 3.4vw, 29px); line-height:1.2; margin:8px 0 2px;}
+  .task-note{color:var(--ink-soft); font-size:15px; margin:0 0 14px;}
+
+  .board-wrap{position:relative; border-radius:28px; padding:26px 22px; touch-action:none; user-select:none; -webkit-user-select:none;
+    background:radial-gradient(120% 90% at 50% 0%, var(--night-2) 0%, var(--night) 72%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 24px 48px -24px rgba(23,38,58,.6);}
+  .board-wrap::before{content:""; position:absolute; inset:0; border-radius:inherit; background-image:radial-gradient(rgba(255,255,255,.07) 1.2px, transparent 1.6px); background-size:24px 24px; pointer-events:none;}
+  .board-wrap.shake{animation:shake .35s ease;}
+  @keyframes shake{25%{translate:-6px 0;} 75%{translate:6px 0;}}
+  .board-wrap.won{box-shadow:inset 0 0 0 3px rgba(120,220,150,.55), 0 24px 48px -24px rgba(23,38,58,.6);}
+  #board{position:relative; display:block; width:100%; max-height:min(54vh, 460px); margin:0 auto; overflow:visible;}
+  .ghost{stroke:rgba(255,255,255,0); stroke-width:11; stroke-linecap:round; stroke-dasharray:1 16; fill:none;}
+  /* вільні місця не показуємо — сірник лише «примагнічується» (рішення вчителя); видно тільки місце з підказки */
+  #board .ghost.hint{stroke:var(--yellow); stroke-dasharray:6 10; animation:dash 1s linear infinite;}
+  @keyframes dash{to{stroke-dashoffset:-16;}}
+  .m{cursor:grab; transition:transform .22s cubic-bezier(.3,1.4,.6,1), opacity .25s ease; filter:drop-shadow(0 3px 2px rgba(0,0,0,.35));}
+  .m.drag{transition:none; cursor:grabbing;}
+  .m .hit{fill:transparent;}
+  .m .body{fill:url(#wood); stroke:var(--wood-dark); stroke-width:1.2;}
+  .m .head{fill:url(#headG); stroke:var(--head-dark); stroke-width:1.2;}
+  .m.sel .body, .m.drag .body{stroke:var(--yellow); stroke-width:4;}
+  .m.lift{filter:drop-shadow(0 14px 10px rgba(0,0,0,.5));}
+  .m.gone{opacity:0; pointer-events:none;}
+  .m.hint .body{stroke:var(--yellow); stroke-width:5; animation:hint 1s ease-in-out infinite;}
+  @keyframes hint{50%{stroke-width:1.5;}}
+  .m.bump{animation:bump .35s ease;}
+  @keyframes bump{30%{opacity:.4;}}
+  .m.win .body{stroke:#8FE3A6; stroke-width:3.5;}
+  .won .m{cursor:default;}
+  .fig-glow{fill:rgba(143,227,166,.16); stroke:none; animation:figin .5s ease both;}
+  @keyframes figin{from{opacity:0;}}
+
+  .toolbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px; background:var(--surface); border-radius:20px; padding:8px 8px 8px 14px; box-shadow:var(--shadow-s);}
+  .count{display:inline-flex; align-items:center; gap:9px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; white-space:nowrap;}
+  .count .dots{display:inline-flex; gap:5px;}
+  .count .dot{width:12px; height:12px; border-radius:50%; background:var(--line); transition:background .25s ease, transform .25s ease;}
+  .count .dot.on{background:var(--sec); transform:scale(1.12);}
+  .count.over{color:var(--coral);}
+  .box{display:inline-flex; align-items:center; gap:6px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; color:var(--ink-soft); background:var(--yellow-soft); border-radius:12px; padding:3px 10px; min-height:36px;}
+  .box svg{height:26px; width:auto;}
+  .msg{flex:1; min-width:140px; font-weight:700; font-size:14.5px; color:var(--ink-soft);}
+  .msg.bad{color:var(--coral);} .msg.good{color:var(--green);}
+  .tools{display:flex; gap:6px;}
+  .tool{display:inline-flex; align-items:center; gap:7px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14.5px; border:none; background:var(--line-2); border-radius:14px; padding:8px 14px; cursor:pointer; white-space:nowrap; transition:background .15s ease;}
+  .tool:hover:not(:disabled){background:var(--line);}
+  .tool:disabled{opacity:.4; cursor:default;}
+  .tool.hint{background:var(--yellow-soft);}
+  .tool.hint:hover:not(:disabled){background:#FFE9A8;}
+  .btn{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; border:none; background:var(--line-2); border-radius:14px; padding:10px 20px; cursor:pointer; white-space:nowrap;}
+  .btn:hover{background:var(--line);}
+  .btn-primary{background:var(--teal); color:#fff;}
+  .btn-primary:hover{background:var(--teal-dark);}
+
+  details.digits{margin-top:14px; background:var(--surface); border-radius:20px; padding:10px 16px; box-shadow:var(--shadow-s);}
+  details.digits summary{cursor:pointer; font-family:'Baloo 2',sans-serif; font-weight:700; color:var(--ink-soft);}
+  .digit-row{display:flex; flex-wrap:wrap; gap:10px; padding:10px 0 4px;}
+  .digit-row figure{margin:0; text-align:center; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13px; color:var(--ink-soft);}
+  .digit-row svg{display:block; width:auto; height:64px; min-width:44px; background:var(--night); border-radius:12px; padding:6px; margin:0 auto 3px;}
+
+  /* ---------- Вікно перемоги ---------- */
+  .overlay{position:fixed; inset:0; z-index:20; background:rgba(23,38,58,.5); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; padding:16px;}
+  .overlay.show{display:flex;}
+  .win{background:var(--surface); border-radius:28px; padding:28px 26px 24px; max-width:380px; width:100%; text-align:center; box-shadow:0 30px 60px rgba(23,38,58,.35); animation:winin .35s cubic-bezier(.3,1.4,.6,1);}
+  @keyframes winin{from{transform:scale(.85); opacity:0;}}
+  .win h2{font-size:30px;}
+  .win .earned{display:flex; align-items:center; justify-content:center; gap:6px; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:36px; margin:6px 0 2px;}
+  .win .earned .nr{font-size:52px; animation:spin 1.2s ease;}
+  @keyframes spin{from{transform:rotate(-180deg) scale(.3);}}
+  .win .why{color:var(--ink-soft); font-size:14.5px; min-height:1.4em; margin:0 0 18px;}
+  .win-actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .confetti{position:fixed; top:-20px; width:10px; height:16px; border-radius:3px; z-index:30; pointer-events:none; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+
+  footer{padding:32px 16px 48px; text-align:center; color:var(--ink-soft); font-size:13.5px;}
+
+  @media (max-width:760px){
+    .hero{flex-wrap:wrap; padding:22px; gap:16px;}
+    .hero-logo{width:84px;}
+    .hero-stats{width:100%;}
+  }
+  @media (max-width:560px){
+    .catalog, .play{padding-left:14px; padding-right:14px;}
+    .cards{grid-template-columns:repeat(2, 1fr); gap:10px;}
+    .sec-prog{width:70px;}
+    .board-wrap{padding:16px 12px; border-radius:22px;}
+    .tool .lbl{display:none;}
+    .tool{padding:9px 11px;}
+    .game-title{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar"><div class="topbar-inner">
+  <a class="back-link" id="backLink" href="../index.html">← Лабораторія</a>
+  <span class="game-title" id="gameTitle">Сірники</span>
+  <span class="total" id="total" title="Нейрончики за розв'язані головоломки"></span>
+</div></div>
+
+<main class="catalog" id="catalog">
+  <section class="hero">
+    <img class="hero-logo" src="logo.svg" alt="">
+    <div class="hero-text">
+      <div class="eyebrow">Лабораторія · Головоломки</div>
+      <h1>Сірники</h1>
+      <p>Переклади, прибери чи додай кілька сірників — і склади правильну рівність або фігуру.</p>
+    </div>
+    <div class="hero-stats" id="heroStats"></div>
+  </section>
+  <div id="sections"></div>
+  <button class="reset" id="resetBtn">Скинути прогрес</button>
+</main>
+
+<main class="play" id="play" hidden>
+  <div class="play-head">
+    <span class="crumb" id="crumb"></span>
+    <span class="pager">
+      <button class="icon-btn" id="prevBtn" title="Попереднє завдання"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span id="pagerNum"></span>
+      <button class="icon-btn" id="nextBtn" title="Наступне завдання"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </span>
+  </div>
+  <div class="task-text" id="taskText"></div>
+  <p class="task-note" id="taskNote"></p>
+  <div class="board-wrap" id="boardWrap">
+    <svg id="board" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <div class="toolbar">
+    <span class="count" id="count"></span>
+    <span class="box" id="box" hidden></span>
+    <span class="msg" id="msg"></span>
+    <span class="tools">
+      <button class="tool" id="undoBtn" title="Скасувати останній хід (Ctrl + Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg><span class="lbl">Скасувати</span></button>
+      <button class="tool" id="restartBtn" title="Повернути, як було"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span class="lbl">Спочатку</span></button>
+      <button class="tool hint" id="hintBtn" title="Підсвітити, що змінити (тоді лише один нейрончик)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0012 2z"/></svg><span class="lbl">Підказка</span></button>
+    </span>
+  </div>
+  <details class="digits" id="digits" hidden>
+    <summary>Цифри й знаки з сірників</summary>
+    <div class="digit-row" id="digitRow"></div>
+  </details>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <h2 id="winTitle">Розв'язано!</h2>
+    <div class="earned" id="winEarned"></div>
+    <p class="why" id="winWhy"></p>
+    <div class="win-actions">
+      <button class="btn" id="toCatalog">Усі завдання</button>
+      <button class="btn btn-primary" id="winNext">Наступне →</button>
+    </div>
+  </div>
+</div>
+
+<footer><span class="page-name">Лабораторія · Сірники</span></footer>
+
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script src="hints.js"></script>
+<script>
+/* ========== Дані й прогрес ========== */
+const STORE_KEY = 'matches-v1';          // { solved: { id: нейрончики } }
+const ALL = [];
+SECTIONS.forEach(s => s.items.forEach((p, i) => { p.sec = s; p.idx = i; ALL.push(p); }));
+const BY_ID = Object.fromEntries(ALL.map(p => [p.id, p]));
+let store = load();
+function load(){ try{ const s = JSON.parse(localStorage.getItem(STORE_KEY)); if(s && s.solved) return s; }catch(e){} return { solved:{} }; }
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){} }
+
+const NEURON_SVG = `<line x1="16.2" y1="12" x2="20.3" y2="12" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="20.3" cy="12" r="1.2" fill="#FFC93C"/><line x1="14.1" y1="15.6" x2="16.6" y2="20" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.6" cy="20" r="1.2" fill="#FFC93C"/><line x1="9.9" y1="15.6" x2="7.4" y2="20" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.4" cy="20" r="1.2" fill="#FFC93C"/><line x1="7.8" y1="12" x2="3.7" y2="12" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="3.7" cy="12" r="1.2" fill="#FFC93C"/><line x1="9.9" y1="8.4" x2="7.4" y2="4" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.4" cy="4" r="1.2" fill="#FFC93C"/><line x1="14.1" y1="8.4" x2="16.6" y2="4" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.6" cy="4" r="1.2" fill="#FFC93C"/><circle cx="12" cy="12" r="4.4" fill="#FFC93C"/><circle cx="12" cy="12" r="1.6" fill="#E0A800" opacity="0.6"/>`;
+const nr = (cls = '') => `<svg class="nr ${cls}" viewBox="0 0 24 24" aria-hidden="true">${NEURON_SVG}</svg>`;
+const totalEl = document.getElementById('total');
+function renderTotal(bump){
+  const sum = Object.values(store.solved).reduce((a, b) => a + b, 0);
+  const max = ALL.reduce((a, p) => a + p.lvl, 0);
+  totalEl.innerHTML = `${nr()}${sum}<span class="of">/ ${max}</span>`;
+  const solved = ALL.filter(p => store.solved[p.id]).length;
+  document.getElementById('heroStats').innerHTML = `<div class="big">${solved}<span> / ${ALL.length}</span></div>
+    <div class="lbl">головоломок розв'язано</div><div class="bar"><i style="width:${solved / ALL.length * 100}%"></i></div>
+    <div class="nrs">${nr()} ${sum} з ${max} нейрончиків</div>`;
+  if(bump){ totalEl.classList.remove('up'); void totalEl.offsetWidth; totalEl.classList.add('up'); }
+}
+
+/* ========== Тексти ========== */
+function plural(n, f){ const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? f[0] : a >= 2 && a <= 4 && (b < 12 || b > 14) ? f[1] : f[2]; }
+const STICK = ['сірник', 'сірники', 'сірників'];
+const SHAPES = { sq:['квадрат', 'квадрати', 'квадратів'], tri:['трикутник', 'трикутники', 'трикутників'] };
+const VERB = { move:'Переклади', remove:'Прибери', add:'Додай' };
+const COUNTED = { move:'Перекладено', remove:'Прибрано', add:'Додано' };
+function taskText(p){
+  const head = `${VERB[p.mode]} ${p.k} ${plural(p.k, STICK)}`;
+  if(p.type === 'eq' || p.type === 'rom') return `${head}, щоб рівність стала правильною.`;
+  const c = p.goal.count, any = p.goal.size === 'any';
+  const adj = any || c === 1 ? '' : plural(c, ['', 'рівні ', 'рівних ']);
+  return `${head}, щоб ${p.mode === 'remove' ? 'лишилось' : 'вийшло'} ${c} ${adj}${plural(c, SHAPES[p.type])}.`;
+}
+function taskNote(p){
+  if(p.type === 'eq') return 'Цифри — як на електронному годиннику. Знаки «+», «−» і «=» теж можна змінювати.';
+  if(p.type === 'rom') return 'I — 1, V — 5, X — 10. Менша цифра перед більшою віднімається: IV — 4, IX — 9. Знаки теж можна змінювати.';
+  const name = p.type === 'sq' ? 'квадрата' : 'трикутника';
+  return p.goal.size === 'any'
+    ? `Фігури можуть бути різного розміру. Кожен сірник — сторона якогось ${name}.`
+    : `Усі фігури однакові — зі стороною в один сірник. Кожен сірник — сторона ${name}, зайвих немає.`;
+}
+function shortTask(p){
+  if(p.type === 'eq' || p.type === 'rom') return '';
+  const verb = { move:'переклади', remove:'прибери', add:'додай' }[p.mode];
+  return `${verb} ${p.k} → ${p.goal.count}`;
+}
+
+/* ========== Малювання ========== */
+const S = 100;                                  // пікселів SVG на один сірник
+const BOARDS = {};
+const boardOf = p => BOARDS[p.id] || (BOARDS[p.id] = MatchEngine.build(p));
+function hash(s){ let h = 7; for(const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+function placeTf(pl, flip){
+  const cx = (pl.x1 + pl.x2) / 2 * S, cy = (pl.y1 + pl.y2) / 2 * S;
+  const ang = Math.atan2(pl.y2 - pl.y1, pl.x2 - pl.x1) * 180 / Math.PI + (flip ? 180 : 0);
+  return `translate(${cx.toFixed(1)}px, ${cy.toFixed(1)}px) rotate(${ang.toFixed(1)}deg)`;
+}
+function bounds(b){
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for(const pl of b.places){ x0 = Math.min(x0, pl.x1, pl.x2); x1 = Math.max(x1, pl.x1, pl.x2); y0 = Math.min(y0, pl.y1, pl.y2); y1 = Math.max(y1, pl.y1, pl.y2); }
+  return { x0, y0, x1, y1 };
+}
+const STICK_SVG = `<rect class="hit" x="-50" y="-17" width="100" height="34"/><rect class="body" x="-40" y="-6.5" width="78" height="13" rx="4"/><ellipse class="head" cx="33" cy="0" rx="9.5" ry="8.5"/>`;
+const DEFS = `<defs>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D9A4"/><stop offset=".55" stop-color="#EBC27F"/><stop offset="1" stop-color="#D3A260"/></linearGradient>
+  <radialGradient id="headG" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#F05A6C"/><stop offset="1" stop-color="#B81E33"/></radialGradient>
+</defs>`;
+
+// Мініатюра для каталогу й легенди цифр: прості палички з голівкою; fit — рамка за самими сірниками
+function miniSVG(b, keys, pad = .45, fit = false){
+  const bb = fit ? bounds({ places: b.places.filter(pl => keys.includes(pl.key)) }) : bounds(b);
+  const vb = [(bb.x0 - pad) * S, (bb.y0 - pad) * S, (bb.x1 - bb.x0 + 2 * pad) * S, (bb.y1 - bb.y0 + 2 * pad) * S].map(v => v.toFixed(0)).join(' ');
+  const on = new Set(keys);
+  const lines = b.places.filter(pl => on.has(pl.key)).map(pl => {
+    const flip = hash(pl.key) % 2, dx = (pl.x2 - pl.x1) * S, dy = (pl.y2 - pl.y1) * S;
+    const ax = pl.x1 * S + dx * .13, ay = pl.y1 * S + dy * .13, bx = pl.x2 * S - dx * .13, by = pl.y2 * S - dy * .13;
+    const hx = flip ? ax : bx, hy = flip ? ay : by;
+    return `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#EBC27F" stroke-width="13" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="10" fill="#D7263D"/>`;
+  }).join('');
+  return `<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${lines}</svg>`;
+}
+
+/* ========== Каталог ========== */
+const catalogEl = document.getElementById('catalog'), playEl = document.getElementById('play');
+const SEC_ICON = { eq1:'=', eq2:'12', eq3:'2×', rom1:'IV', rom2:'IX', sq:'□', tri:'△' };
+function renderCatalog(){
+  document.getElementById('sections').innerHTML = SECTIONS.map(s => {
+    const done = s.items.filter(p => store.solved[p.id]).length;
+    return `<section class="section" style="--sec:${s.color}">
+      <div class="sec-head"><span class="sec-icon">${SEC_ICON[s.id] || '•'}</span>
+        <div class="sec-title"><h2>${s.title}</h2><div class="sub">${s.sub}</div></div>
+        <div class="sec-prog">${done} / ${s.items.length}<div class="bar"><i style="width:${done / s.items.length * 100}%"></i></div></div></div>
+      <div class="cards">${s.items.map((p, i) => `
+        <button class="pcard${store.solved[p.id] ? ' solved' : ''}" data-id="${p.id}" title="${taskText(p)}">
+          <span class="mini">${miniSVG(boardOf(p), boardOf(p).start, .55, true)}</span>
+          <span class="row"><span class="num">${i + 1}</span><span class="task">${shortTask(p)}</span>
+          <span class="lvl" title="Складність: ${p.lvl} з 3">${[1,2,3].map(n => nr(n <= p.lvl ? '' : 'off')).join('')}</span></span>
+        </button>`).join('')}</div>
+    </section>`;
+  }).join('');
+  document.querySelectorAll('.pcard').forEach(c => c.addEventListener('click', () => { location.hash = 'p=' + c.dataset.id; }));
+}
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(!confirm('Скинути всі розв\'язані головоломки й нейрончики на цьому пристрої?')) return;
+  store = { solved:{} }; save(); renderTotal(); renderCatalog();
+});
+
+/* ========== Гра ========== */
+const svg = document.getElementById('board'), wrap = document.getElementById('boardWrap');
+const countEl = document.getElementById('count'), boxEl = document.getElementById('box'), msgEl = document.getElementById('msg');
+const undoBtn = document.getElementById('undoBtn'), hintBtn = document.getElementById('hintBtn');
+let P, B, matches, history, won, hintUsed, hintStep, sel, ghostEls, matchEls;
+// matches: [{ id, key (місце або null — у коробці / прибраний), orig, flip }]
+
+function openPuzzle(p){
+  P = p; B = boardOf(p); won = false; hintUsed = false; hintStep = 0; sel = null; history = [];
+  matches = B.start.map((key, i) => ({ id:i, key, orig:key, flip: hash(key) % 2 === 1 }));
+  if(p.mode === 'add') for(let i = 0; i < p.k; i++) matches.push({ id:matches.length, key:null, orig:null, flip: i % 2 === 1 });
+  playEl.style.setProperty('--sec', p.sec.color);
+  document.getElementById('crumb').innerHTML = `<span class="sec-icon">${SEC_ICON[p.sec.id] || '•'}</span>${p.sec.title}`;
+  document.getElementById('pagerNum').textContent = `${p.idx + 1} / ${p.sec.items.length}`;
+  document.getElementById('taskText').textContent = taskText(p);
+  document.getElementById('taskNote').textContent = taskNote(p);
+  document.getElementById('digits').hidden = p.type !== 'eq' && p.type !== 'rom';
+  renderLegend(p.type);
+  const i = ALL.indexOf(p);
+  document.getElementById('prevBtn').disabled = i === 0;
+  document.getElementById('nextBtn').disabled = i === ALL.length - 1;
+  drawBoard(); update();
+  say(store.solved[p.id] ? 'Цю головоломку вже розв\'язано — можна пройти ще раз.' : '');
+}
+
+function drawBoard(){
+  let bb = bounds(B); const pad = .55;
+  if(P.type === 'sq' || P.type === 'tri'){            // сірники — посередині, а поле довкола вміщує всі місця
+    const c = bounds({ places: B.places.filter(pl => B.start.includes(pl.key)) });
+    const cx = (c.x0 + c.x1) / 2, cy = (c.y0 + c.y1) / 2;
+    const hx = Math.max(cx - bb.x0, bb.x1 - cx), hy = Math.max(cy - bb.y0, bb.y1 - cy);
+    bb = { x0: cx - hx, x1: cx + hx, y0: cy - hy, y1: cy + hy };
+  }
+  const vw = bb.x1 - bb.x0 + 2 * pad, vh = bb.y1 - bb.y0 + 2 * pad;
+  svg.setAttribute('viewBox', [(bb.x0 - pad) * S, (bb.y0 - pad) * S, vw * S, vh * S].join(' '));
+  svg.style.maxWidth = Math.round(vw * 84) + 'px';           // сірник не довший за ~84 px, щоб поле не роздувалося
+  svg.style.maxHeight = `min(54vh, ${Math.round(vh * 84)}px)`;
+  svg.classList.remove('won'); svg.classList.toggle('show-ghosts', P.mode === 'add');
+  wrap.classList.remove('won');
+  svg.innerHTML = DEFS + `<g id="figs"></g><g id="ghosts">${B.places.map(pl => {
+    const dx = (pl.x2 - pl.x1) * S * .08, dy = (pl.y2 - pl.y1) * S * .08;
+    return `<line class="ghost" data-key="${pl.key}" x1="${pl.x1 * S + dx}" y1="${pl.y1 * S + dy}" x2="${pl.x2 * S - dx}" y2="${pl.y2 * S - dy}"/>`;
+  }).join('')}</g><g id="sticks">${matches.map(m => `<g class="m" data-id="${m.id}">${STICK_SVG}</g>`).join('')}</g>`;
+  ghostEls = Object.fromEntries([...svg.querySelectorAll('.ghost')].map(g => [g.dataset.key, g]));
+  matchEls = [...svg.querySelectorAll('.m')];
+  matches.forEach(m => placeEl(m, true));
+}
+function placeOf(key){ return B.places.find(pl => pl.key === key); }
+function placeEl(m, instant){
+  const el = matchEls[m.id];
+  if(instant){ el.style.transition = 'none'; requestAnimationFrame(() => requestAnimationFrame(() => el.style.transition = '')); }
+  el.classList.toggle('gone', !m.key);
+  if(m.key) el.style.transform = placeTf(placeOf(m.key), m.flip);
+}
+
+function onSet(){ return new Set(matches.filter(m => m.key).map(m => m.key)); }
+function changed(){
+  const on = onSet();
+  if(P.mode === 'move') return B.start.filter(k => !on.has(k)).length;
+  if(P.mode === 'remove') return matches.filter(m => !m.key).length;
+  return matches.filter(m => m.orig === null && m.key).length;
+}
+function update(){
+  const n = changed();
+  countEl.innerHTML = `${COUNTED[P.mode]}: ${n} з ${P.k} <span class="dots">${Array.from({length:P.k}, (_, i) => `<span class="dot${i < n ? ' on' : ''}"></span>`).join('')}</span>`;
+  countEl.classList.toggle('over', n > P.k);
+  if(P.mode === 'add'){
+    const left = matches.filter(m => !m.key).length;
+    boxEl.hidden = false;
+    boxEl.innerHTML = `Коробка: ${left ? Array.from({length:left}, () => `<svg viewBox="0 0 16 60"><rect x="4" y="8" width="8" height="50" rx="3" fill="#EBC27F" stroke="#C9964C"/><ellipse cx="8" cy="9" rx="6" ry="7" fill="#D7263D"/></svg>`).join('') : 'порожня'}`;
+  } else boxEl.hidden = true;
+  undoBtn.disabled = !history.length || won;
+  hintBtn.disabled = won;
+  document.getElementById('restartBtn').disabled = won ? false : !history.length;
+}
+function say(text, kind){ msgEl.textContent = text || ''; msgEl.className = 'msg' + (kind ? ' ' + kind : ''); }
+function bad(text, el){
+  say(text, 'bad');
+  wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
+  if(el){ el.classList.remove('bump'); void el.getBBox(); el.classList.add('bump'); }
+}
+function snapshot(){ return matches.map(m => m.key); }
+function commit(before){
+  history.push(before); clearHint(); sel = null;
+  matchEls.forEach(e => e.classList.remove('sel'));
+  svg.classList.toggle('show-ghosts', P.mode === 'add');
+  update(); check();
+}
+function check(){
+  const n = changed();
+  if(n !== P.k){ say(n < P.k && n ? `Ще ${P.k - n}…` : ''); return; }
+  if(MatchEngine.solved(P, B, onSet())) win();
+  else say('Ще не те. Спробуй інакше або скасуй хід.', 'bad');
+}
+
+/* ----- Перетягування й клацання ----- */
+let drag = null;     // { m, el, ox, oy, moved, target }
+function pt(e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+function distSeg(x, y, pl){
+  const ax = pl.x1 * S, ay = pl.y1 * S, bx = pl.x2 * S, by = pl.y2 * S;
+  const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+}
+// ang — кут сірника, який тягнуть: серед місць, що перетинаються (X у римських), ближчим вважається те, що так само нахилене
+function nearestFree(x, y, except, max = 38, ang = null){
+  const on = onSet(); let best = null, bd = max;
+  for(const pl of B.places){
+    if(on.has(pl.key) && pl.key !== except) continue;
+    let d = distSeg(x, y, pl);
+    if(ang !== null){ const a = Math.atan2(pl.y2 - pl.y1, pl.x2 - pl.x1) * 180 / Math.PI; let df = Math.abs(((a - ang) % 180 + 180) % 180); df = Math.min(df, 180 - df); d += df / 90 * 20; }
+    if(d < bd){ bd = d; best = pl; }
+  }
+  return best;
+}
+function setTarget(pl){
+  svg.querySelectorAll('.ghost.target').forEach(g => g.classList.remove('target'));
+  if(pl) ghostEls[pl.key].classList.add('target');
+}
+
+svg.addEventListener('pointerdown', e => {
+  if(won) return;
+  const el = e.target.closest('.m');
+  const p = pt(e);
+  if(!el){                                       // клацання на порожнє місце
+    if(P.mode === 'add') return addAt(p);
+    if(sel){ const pl = nearestFree(p.x, p.y, null); if(pl) moveTo(sel, pl.key); else deselect(); }
+    return;
+  }
+  const m = matches[+el.dataset.id];
+  if(P.mode === 'remove') return removeMatch(m, el);
+  if(P.mode === 'add'){
+    if(m.orig !== null) return bad('Ці сірники не чіпай — лише додавай нові з коробки.', el);
+    const before = snapshot(); m.key = null; placeEl(m); return commit(before);
+  }
+  const pl = placeOf(m.key);
+  drag = { m, el, sx:p.x, sy:p.y, cx:(pl.x1 + pl.x2) / 2 * S, cy:(pl.y1 + pl.y2) / 2 * S, moved:false, target:null };
+  svg.setPointerCapture(e.pointerId);
+  e.preventDefault();
+});
+svg.addEventListener('pointermove', e => {
+  if(!drag) return;
+  const p = pt(e), dx = p.x - drag.sx, dy = p.y - drag.sy;
+  if(!drag.moved && Math.hypot(dx, dy) < 8) return;
+  if(!drag.moved){ drag.moved = true; deselect(); drag.el.classList.add('drag', 'lift'); svg.classList.add('show-ghosts'); }
+  const x = drag.cx + dx, y = drag.cy + dy;
+  const cur0 = placeOf(drag.m.key);
+  const pl = nearestFree(x, y, drag.m.key, 45, Math.atan2(cur0.y2 - cur0.y1, cur0.x2 - cur0.x1) * 180 / Math.PI);
+  drag.target = pl && pl.key !== drag.m.key ? pl : null;
+  setTarget(drag.target);
+  if(drag.target) drag.el.style.transform = placeTf(drag.target, drag.m.flip);
+  else{
+    const cur = placeOf(drag.m.key), ang = Math.atan2(cur.y2 - cur.y1, cur.x2 - cur.x1) * 180 / Math.PI + (drag.m.flip ? 180 : 0);
+    drag.el.style.transform = `translate(${x}px, ${y}px) rotate(${ang}deg)`;
+  }
+});
+function endDrag(e){
+  if(!drag) return;
+  const d = drag; drag = null;
+  d.el.classList.remove('drag', 'lift'); setTarget(null);
+  if(!d.moved){                                   // просто клацнули — вибрати сірник
+    if(sel === d.m) deselect();
+    else{ deselect(); sel = d.m; d.el.classList.add('sel'); svg.classList.add('show-ghosts'); }
+    return;
+  }
+  svg.classList.remove('show-ghosts');
+  if(d.target) moveTo(d.m, d.target.key);
+  else placeEl(d.m);
+}
+svg.addEventListener('pointerup', endDrag);
+svg.addEventListener('pointercancel', endDrag);
+function deselect(){ sel = null; matchEls && matchEls.forEach(e => e.classList.remove('sel')); if(P && P.mode !== 'add') svg.classList.remove('show-ghosts'); }
+
+function moveTo(m, key){
+  const before = snapshot();
+  m.key = key;
+  if(changed() > P.k){
+    m.key = before[m.id]; placeEl(m);
+    deselect();
+    return bad(`Можна перекласти лише ${P.k} ${plural(P.k, STICK)}. Скасуй хід або поверни сірник на місце.`, matchEls[m.id]);
+  }
+  placeEl(m); commit(before);
+}
+function removeMatch(m, el){
+  if(changed() >= P.k) return bad(`Прибрати можна лише ${P.k} ${plural(P.k, STICK)}. Скасуй хід, щоб прибрати інший.`, el);
+  const before = snapshot(); m.key = null; placeEl(m); commit(before);
+}
+function addAt(p){
+  const pl = nearestFree(p.x, p.y, null);
+  if(!pl) return;
+  const m = matches.find(m => !m.key && m.orig === null);
+  if(!m) return bad(`Коробка порожня: додати можна лише ${P.k} ${plural(P.k, STICK)}. Клацни на новий сірник, щоб повернути його.`);
+  const before = snapshot(); m.key = pl.key; placeEl(m, true); commit(before);
+}
+
+/* ----- Кнопки ----- */
+undoBtn.addEventListener('click', () => {
+  if(!history.length || won) return;
+  const prev = history.pop();
+  matches.forEach((m, i) => { m.key = prev[i]; placeEl(m); });
+  clearHint(); deselect(); update(); say('');
+});
+document.getElementById('restartBtn').addEventListener('click', () => openPuzzle(P));
+hintBtn.addEventListener('click', () => {
+  const h = HINTS[P.id]; if(!h || won) return;
+  clearHint(); deselect();
+  hintUsed = true;
+  const on = onSet();
+  // наступна ще не зроблена пара «який сірник → куди»
+  const rem = h.rem.find(k => on.has(k)), add = h.add.find(k => !on.has(k));
+  if(P.mode !== 'add' && rem){
+    const m = matches.find(m => m.key === rem); matchEls[m.id].classList.add('hint');
+  }
+  if(P.mode !== 'remove' && add){ ghostEls[add].classList.add('hint'); }
+  const wrong = P.mode === 'move' ? matches.some(m => m.key && m.key !== m.orig && !h.add.includes(m.key)) :
+                P.mode === 'remove' ? matches.some(m => !m.key && !h.rem.includes(m.orig)) :
+                matches.some(m => m.orig === null && m.key && !h.add.includes(m.key));
+  say(wrong ? 'Підказка веде до одного з розв\'язків. Скасуй ходи, які з ним не збігаються.' :
+      P.mode === 'move' ? 'Цей сірник — на підсвічене місце.' : P.mode === 'remove' ? 'Прибери підсвічений сірник.' : 'Додай сірник на підсвічене місце.');
+});
+function clearHint(){ svg.querySelectorAll('.hint').forEach(e => e.classList.remove('hint')); }
+
+/* ----- Перемога ----- */
+function win(){
+  won = true; clearHint(); deselect();
+  svg.classList.add('won'); wrap.classList.add('won');
+  matchEls.forEach(e => e.classList.add('win'));
+  if(P.type === 'sq' || P.type === 'tri'){           // підсвітити знайдені фігури
+    const on = onSet(), figs = MatchEngine.figures(P, B, on).filter(f => P.goal.size === 'any' || f.s === 1);
+    document.getElementById('figs').innerHTML = figs.map(f => {
+      const pts = [];
+      f.keys.forEach(k => { const pl = placeOf(k); pts.push([pl.x1, pl.y1], [pl.x2, pl.y2]); });
+      const cx = pts.reduce((a, p) => a + p[0], 0) / pts.length, cy = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+      const uniq = [...new Map(pts.map(p => [p.map(v => v.toFixed(2)).join(), p])).values()];
+      const corner = uniq.filter(p => {                // вершини фігури — найдальші від центру точки
+        const d = Math.hypot(p[0] - cx, p[1] - cy);
+        return uniq.every(q => Math.hypot(q[0] - cx, q[1] - cy) <= d + 1e-6);
+      }).sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+      return `<polygon class="fig-glow" points="${corner.map(p => `${p[0] * S},${p[1] * S}`).join(' ')}"/>`;
+    }).join('');
+  }
+  const prev = store.solved[P.id] || 0, earned = hintUsed ? 1 : P.lvl, best = Math.max(prev, earned), delta = best - prev;
+  store.solved[P.id] = best; save(); renderTotal(delta > 0);
+  update(); say('Правильно!', 'good');
+  document.getElementById('winEarned').innerHTML = delta ? `+${delta} ${nr()}` : nr();
+  document.getElementById('winWhy').textContent = delta
+    ? (hintUsed ? 'З підказкою — один нейрончик. Без неї буде більше!' : P.lvl === 3 ? 'Найскладніша головоломка — максимум нейрончиків!' : '')
+    : prev ? 'Цю головоломку вже розв\'язано раніше — нейрончики не додаються.' : '';
+  document.getElementById('winNext').hidden = ALL.indexOf(P) === ALL.length - 1;
+  setTimeout(() => { if(won && !playEl.hidden){ document.getElementById('overlay').classList.add('show'); document.getElementById('winNext').focus(); confetti(); } }, 800);
+}
+function confetti(){
+  const colors = ['#EBC27F', '#D7263D', '#16A3A0', '#FFD166', '#E2603A', '#2FA84F'];
+  for(let i = 0; i < 60; i++){
+    const d = document.createElement('div');
+    d.className = 'confetti';
+    d.style.left = Math.random() * 100 + 'vw';
+    d.style.background = colors[i % colors.length];
+    d.style.animationDuration = (2 + Math.random() * 2) + 's';
+    d.style.animationDelay = Math.random() * .5 + 's';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 5000);
+  }
+}
+const overlay = document.getElementById('overlay');
+function closeWin(){ overlay.classList.remove('show'); }
+document.getElementById('winNext').addEventListener('click', () => { closeWin(); go(+1); });
+document.getElementById('toCatalog').addEventListener('click', () => { closeWin(); location.hash = ''; });
+overlay.addEventListener('click', e => { if(e.target === overlay) closeWin(); });
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') closeWin();
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !playEl.hidden){ e.preventDefault(); undoBtn.click(); }
+});
+function go(d){ const i = ALL.indexOf(P) + d; if(ALL[i]) location.hash = 'p=' + ALL[i].id; }
+document.getElementById('prevBtn').addEventListener('click', () => go(-1));
+document.getElementById('nextBtn').addEventListener('click', () => go(+1));
+
+/* ----- Легенда цифр і знаків ----- */
+let legendType = null;
+function renderLegend(type){
+  if(type === legendType || (type !== 'eq' && type !== 'rom')) return;
+  legendType = type;
+  const items = type === 'eq' ? [...'0123456789', '+', '-', '='] : ['I', 'II', 'III', 'IV', 'V', 'VI', 'IX', 'X', 'XI', '+', '-', '='];
+  const names = { I:'1', II:'2', III:'3', IV:'4', V:'5', VI:'6', IX:'9', X:'10', XI:'11' };
+  document.getElementById('digitRow').innerHTML = items.map(ch => {
+    const b = MatchEngine.build({ id:'leg', type, eq:ch, pad:0 });
+    const cap = ch === '-' ? '−' : type === 'rom' && names[ch] ? `${ch} = ${names[ch]}` : ch;
+    return `<figure>${miniSVG(b, b.start, .3)}${cap}</figure>`;
+  }).join('');
+}
+
+/* ========== Маршрут: #p=id — головоломка, без нього — каталог ========== */
+const backLink = document.getElementById('backLink');
+function route(){
+  closeWin();
+  const m = location.hash.match(/^#p=([\w-]+)/), p = m && BY_ID[m[1]];
+  if(p){
+    catalogEl.hidden = true; playEl.hidden = false;
+    backLink.textContent = '← Усі завдання'; backLink.href = '#';
+    document.getElementById('gameTitle').textContent = 'Сірники';
+    openPuzzle(p);
+  } else {
+    playEl.hidden = true; catalogEl.hidden = false;
+    backLink.textContent = '← Лабораторія'; backLink.href = '../index.html';
+    renderCatalog();
+  }
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+renderTotal();
+route();
+</script>
+
+<script src="../../assets/footer.js"></script>
+</body>
+</html>

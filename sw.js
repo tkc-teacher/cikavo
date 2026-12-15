@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '9fd3aafe42d5';
+const VERSION = '866a9ec73129';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -428,9 +428,14 @@ const FILES = {
   "labs/avatar-maker/logo.svg": "9dea4c88ab3a",
   "labs/frog-jump/index.html": "296fc4955ae2",
   "labs/frog-jump/logo.svg": "2e78214d3bbb",
-  "labs/index.html": "203432a0fb87",
+  "labs/index.html": "ff280303628c",
   "labs/match-alphabet/index.html": "3e1016f57e3d",
   "labs/match-alphabet/logo.svg": "df9b75421796",
+  "labs/matches/data.js": "f4ed60b3bfa0",
+  "labs/matches/engine.js": "e83e90edda11",
+  "labs/matches/hints.js": "27b6f3df27c0",
+  "labs/matches/index.html": "a196fc2bfe01",
+  "labs/matches/logo.svg": "e7c9576909a2",
   "labs/memo-alphabet/index.html": "36d4edca9c5f",
   "labs/memo-alphabet/logo.svg": "5959f69f9383",
   "labs/typing-race/data.js": "ae14795d3596",
