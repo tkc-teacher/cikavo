@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Столик з вазою і стаканом для олівців — Витягування, групи й компоненти</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#2F5DA8,#C27A2E); --accent:#2F5DA8; --accent-dark:#1F3F78; --accent-soft:#E6EEF9; --bg:#F4F6FB; --line:#DCE3F0; --hl:#F2643D; }
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:18px; line-height:1; display:inline-block; vertical-align:middle; white-space:nowrap; direction:ltr; font-feature-settings:'liga'; overflow:hidden; width:1em;}
+  .h1-ico{height:1.3em; width:auto; vertical-align:-.2em; margin-right:.15em;}
+  .v3d{display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none;}
+  .v3d.grab{cursor:grab; touch-action:none;}
+  .new{display:inline-block; font:800 11px 'Baloo 2',sans-serif; letter-spacing:.04em; color:#fff; background:#E8433A; border-radius:999px; padding:1px 8px; vertical-align:3px; margin-left:4px;}
+
+  /* Що має вийти */
+  .result{display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:center; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-l); padding:12px 18px;}
+  @media (max-width:600px){ .result{grid-template-columns:1fr;} }
+  .result ul{margin:0; padding-left:20px; font-size:15px;}
+  .result ul li{margin:4px 0;}
+
+  /* Клавіші */
+  .key{display:inline-block; min-width:22px; text-align:center; font:600 13px 'Roboto',sans-serif; color:#1F2937; background:#fff; border:1px solid #B9C1CF; border-bottom-width:3px; border-radius:5px; padding:1px 6px; margin:0 1px; white-space:nowrap;}
+
+  /* Підсвітка того, що треба натиснути: рамка + курсор */
+  .hl{outline:2.5px solid var(--hl); outline-offset:2px; border-radius:6px; position:relative; z-index:2; animation:hlp 1.6s ease-in-out infinite;}
+  .hl::after{content:''; position:absolute; right:-9px; bottom:-15px; width:18px; height:22px; pointer-events:none;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 22'%3E%3Cpath d='M2 1v17l4.5-4 3 7 3-1.3-3-6.8H16z' fill='white' stroke='black' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;}
+  @keyframes hlp{50%{outline-color:rgba(242,100,61,.3);}}
+
+  /* Вікно редактора Tinkercad (як в уроці — за скриншотами інтерфейсу, грудень 2026) */
+  .tcw{border:1px solid #CBD3E1; border-radius:10px; overflow:hidden; background:#FAFAFA; font-family:'Roboto',sans-serif; font-size:12.5px; color:#1F2937; margin:10px 0 6px; box-shadow:0 2px 10px rgba(20,40,90,.06);}
+  .tcw .ms{flex-shrink:0;}
+  .tcw-top{display:flex; align-items:center; gap:8px; height:40px; padding:0 8px; background:#fff; border-bottom:1px solid #E3E8F0;}
+  .tc-logo{display:grid; grid-template-columns:repeat(3,8px); gap:1px; flex-shrink:0;}
+  .tc-logo i{width:8px; height:8px; border-radius:1px; font:700 6.5px/8px 'Roboto',sans-serif; color:#fff; text-align:center; font-style:normal;}
+  .tcw-name{font-size:13.5px; padding:4px 12px; border:1px solid #DDE3EC; border-radius:999px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+  .tcw-act{margin-left:auto; display:flex; gap:6px; align-items:center; flex-shrink:0;}
+  .tcw-mode{display:flex; align-items:center; border:1px solid #DDE3EC; border-radius:999px; padding:2px; gap:2px; font-size:12px;}
+  .tcw-mode > span{display:flex; align-items:center; gap:3px; padding:2px 8px; border-radius:999px; white-space:nowrap; color:#3F4B5E;}
+  .tcw-mode .on{border:1.5px solid #1477D1; color:#1477D1;}
+  .tcw-mode .ms{font-size:16px;}
+  .tcw-ava{width:24px; height:24px; border-radius:50%; background:#2E73C9; display:flex; align-items:flex-end; justify-content:center; overflow:hidden;}
+  .tcw-ava i{width:16px; height:16px; border-radius:50%; background:#BFD6F2; margin-bottom:-8px; box-shadow:0 -9px 0 -3px #BFD6F2;}
+  .tb{border:1px solid #DDE3EC; border-radius:4px; padding:4px 9px; background:#fff; font-size:12px; white-space:nowrap; color:#1F2937;}
+  .tcw-tools{display:flex; align-items:center; gap:1px; height:36px; padding:0 6px; background:#fff; border-bottom:1px solid #E3E8F0;}
+  .tcw-tools .sep{width:1px; height:22px; background:#E3E8F0; margin:0 4px;}
+  .ti{min-width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:4px; color:#4A5568; padding:0 3px;}
+  .ti .ms{font-size:19px;}
+  .ti svg.ico{width:19px; height:19px;}
+  .ti.dd .ms{font-size:16px; width:auto;}
+  .ti.on{background:#DCEBFB; color:#1477D1;}
+  .tcw-tools .tb{margin-left:4px;}
+  @media (max-width:640px){ .tcw-tools{padding:0 2px;} .tcw-tools .tb, .tcw-mode .sim, .tcw-tools .opt{display:none;} .ti{min-width:24px; padding:0 1px;} }
+  .grow{flex:1;}
+  .tcw-main{display:grid; grid-template-columns:44px minmax(0,1fr) 156px;}
+  @media (max-width:640px){ .tcw-main{grid-template-columns:40px minmax(0,1fr);} .tcw-right{grid-column:1/-1; border-left:0 !important; border-top:1px solid #E3E8F0;} .tcw-right .shp{grid-template-columns:repeat(6,minmax(0,1fr));} .tcw-icons{display:none !important;} }
+  .tcw-left{display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 0;}
+  .vcube{width:34px; height:34px;}
+  .rb{width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#fff; color:#1F2937; box-shadow:0 1px 4px rgba(20,40,90,.18);}
+  .rb .ms{font-size:16px;}
+  .tcw-scene{position:relative; min-height:200px; background:#FAFAFA;}
+  .tcw-snap{white-space:nowrap; position:absolute; right:8px; bottom:6px; font-size:11px; color:#3F4B5E; pointer-events:none; display:flex; gap:6px; align-items:center;}
+  .tcw-snap span{background:#fff; border:1px solid #DDE3EC; border-radius:3px; padding:1px 6px;}
+  .tcw-right{border-left:1px solid #E3E8F0; padding:6px 6px 8px; background:#fff;}
+  .tcw-icons{display:flex; justify-content:space-around; color:#2E73C9; margin:2px 0 6px;}
+  .tcw-icons .ms{font-size:22px;}
+  .tcw-selrow{display:flex; gap:4px; margin-bottom:6px;}
+  .tcw-sel{flex:1; border:1px solid #DDE3EC; border-radius:4px; padding:4px 6px; display:flex; justify-content:space-between; align-items:center; font-size:12px; white-space:nowrap;}
+  .tcw-sel .ms{font-size:16px;}
+  .tcw-srch{width:26px; border:1px solid #DDE3EC; border-radius:4px; display:flex; align-items:center; justify-content:center;}
+  .tcw-srch .ms{font-size:17px;}
+  .shp{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px;}
+  .shp > *{display:flex; align-items:center; justify-content:center; aspect-ratio:1/1; border-radius:4px; padding:2px; border:1.5px solid transparent; background:#F7F8FA; position:relative;}
+  .shp svg{width:100%; height:auto; display:block;}
+  .shp > .hl{outline-offset:0; background:#fff;}
+  /* Короткий кадр: лише сцена (пари «було → стало») */
+  .tcw.compact .tcw-act, .tcw.compact .tcw-right, .tcw.compact .tcw-left{display:none;}
+  .tcw.compact .tcw-main{grid-template-columns:minmax(0,1fr);}
+  .tcw.compact .tcw-tools{overflow:hidden;}
+  .tcw.compact .tcw-tools .ti:nth-child(-n+2), .tcw.compact .tcw-tools .tb{display:none;}
+
+  /* Панель фігури / групи (як на скриншоті Tinkercad) */
+  .insp{position:absolute; top:8px; right:8px; width:164px; background:#fff; border:1px solid #DDE3EC; border-radius:6px; box-shadow:0 4px 14px rgba(20,40,90,.12); padding:6px 8px 8px; z-index:2; font-size:12px;}
+  @media (max-width:640px){ .insp{width:138px; font-size:11px;} }
+  .gi-head{display:flex; align-items:center; gap:6px; font-size:13px; padding-bottom:6px; border-bottom:1px solid #EEF1F5;}
+  .gi-head .ms{font-size:16px; color:#3F4B5E;}
+  .gi-mat{display:flex; justify-content:space-around; background:#F7F8FA; border-radius:6px; margin:6px 0; padding:6px 0 4px;}
+  .gi-mat > span{display:flex; flex-direction:column; align-items:center; gap:2px; font-weight:500; font-size:11.5px;}
+  .gi-mat > span.on{color:#1477D1;}
+  .gi-mat i{width:24px; height:24px; border-radius:50%; display:block;}
+  .gi-mat .on i{box-shadow:0 0 0 2px #fff, 0 0 0 3.5px #1477D1;}
+  .gi-mat .rainbow{background:linear-gradient(90deg,#E8433A,#F29A2E,#F4C542,#2FA84F,#1477D1,#7B3FE4);}
+  .gi-mat .striped{background:repeating-linear-gradient(45deg,#C3C8D2 0 4px,#9EA6B3 4px 7px);}
+  .gi-props{background:#F7F8FA; border-radius:6px; padding:5px 6px 6px;}
+  .gi-ph{display:flex; align-items:center; font-weight:500;}
+  .gi-ph .ms{font-size:16px;}
+  .gi-type{display:flex; align-items:center; gap:4px; color:#3F4B5E; margin:4px 0;}
+  .gi-q{width:14px; height:14px; border:1.3px solid #8A97AD; border-radius:50%; font-size:9.5px; display:flex; align-items:center; justify-content:center; color:#5B6578;}
+  .gt-row{display:grid; grid-template-columns:repeat(3,1fr); background:#fff; border:1px solid #DDE3EC; border-radius:6px; padding:2px; gap:2px;}
+  .gt-b{border:1.5px solid transparent; border-radius:5px; padding:3px 1px; color:#2E5A8F; display:flex; justify-content:center;}
+  .gt-b svg{width:22px; height:22px;}
+  .gt-b.on{border-color:#1477D1;}
+  .gt-b.hl{outline-offset:0;}
+  .pal{display:grid; grid-template-columns:repeat(6,1fr); gap:3px; margin-top:6px;}
+  .pal i{aspect-ratio:1; border-radius:50%; border:1px solid rgba(0,0,0,.12);}
+  .pal i.hl{outline-offset:1px;}
+
+  /* Вікно малювання Sketch (не звірене з живим інтерфейсом) */
+  .sk-win{border:1px solid #CBD3E1; border-radius:10px; overflow:hidden; background:#fff; font-family:'Roboto',sans-serif; box-shadow:0 2px 10px rgba(20,40,90,.06); margin:10px 0 6px;}
+  .sk-bar{display:flex; align-items:center; gap:4px; padding:6px 8px; border-bottom:1px solid #E3E8F0; font-size:12.5px;}
+  .sk-title{font-weight:500; margin-right:6px; white-space:nowrap;}
+  .sk-tool{width:32px; height:28px; border:1px solid transparent; border-radius:5px; display:flex; align-items:center; justify-content:center; color:#3F4B5E;}
+  .sk-tool svg{width:20px; height:20px;}
+  .sk-tool.on{background:#DCEBFB; border-color:#1477D1; color:#1477D1;}
+  .sk-done{font:500 12.5px 'Roboto',sans-serif; background:#1477D1; color:#fff; border-radius:4px; padding:5px 14px;}
+  .sk-pad{background:#F3F7FC;}
+  .sk-pad svg{display:block; width:100%; height:auto;}
+
+  /* Пара кадрів «було → стало» */
+  .pair{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0 6px;}
+  @media (max-width:640px){ .pair{grid-template-columns:1fr;} }
+  .pair > div{min-width:0;}
+  .pair .tcw, .pair .sk-win{margin:0;}
+  .cap{font:700 13.5px 'Baloo 2',sans-serif; color:var(--accent-dark); margin:0 0 3px 2px;}
+</style>
+</head>
+<body data-hud="9 клас · Практична · Столик з вазою і стаканом для олівців">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 9 клас · Інструменти витягування. Групи й компоненти</div>
+    <h1><svg class="h1-ico" id="h1Ico" viewBox="0 0 100 100" aria-hidden="true"></svg> Столик з вазою і стаканом для олівців</h1>
+    <p>Збери в Tinkercad журнальний столик, а на нього постав велику вазу й маленький стакан з олівцем. Усе — новими інструментами: Revolve sketch, Extrude sketch, три види груп і Cruise.</p>
+    <div class="meta"><span>⏱ 35 хв</span><span>🧊 Tinkercad (tinkercad.com)</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="result">
+      <div id="resultView"></div>
+      <ul>
+        <li><b>Ніжки</b> — точені, обкручені з профілю (<b>Revolve sketch</b>).</li>
+        <li><b>Стільниця</b> 70 × 70 мм із круглими кутами — перетин куба й циліндра (<b>Intersect</b>).</li>
+        <li><b>Столик</b> — одна деталь (<b>Union</b>).</li>
+        <li><b>Ваза</b> — Revolve sketch, заввишки 45 мм.</li>
+        <li><b>Стакан для олівців</b> — шестикутник з Extrude sketch з отвором (<b>Hole</b> + Union), значно нижчий за вазу.</li>
+        <li><b>Олівець</b> — циліндр і конус у групі <b>Bundle</b>, стоїть у стакані.</li>
+        <li>Ваза й стакан стоять на стільниці завдяки <b>Cruise</b>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи нову модель</h3>
+        <ol>
+          <li>Відкрий <b>tinkercad.com</b> і увійди шкільним акаунтом.</li>
+          <li><span class="menu">Create → 3D Design</span>.</li>
+          <li>Клацни випадкову назву вгорі ліворуч і напиши: <b>Столик — Прізвище</b>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Точена ніжка — Revolve sketch <span class="new">НОВЕ</span></h3>
+        <ol>
+          <li>На панелі Basic Shapes перетягни на площину <b>зелену дзиґу</b> — Revolve sketch (третій ряд, посередині, поруч із пером). Відкриється вікно малювання.</li>
+          <li>Інструментом <b>Straight Lines</b> намалюй <b>половину</b> ніжки біля осі, як на малюнку: товща внизу й угорі, тонша посередині. Контур має замкнутися — він стане синім.</li>
+          <li><span class="menu">Done</span> — профіль обкрутиться навколо осі.</li>
+          <li>Клацни числа біля ручок і введи розміри: <b>6</b>, <b>6</b> і висоту <b>50</b>.</li>
+        </ol>
+        <div class="pair">
+          <div><div class="cap">Профіль біля осі</div><div id="sk2"></div></div>
+          <div><div class="cap">Після Done і розмірів</div><div class="tcw" id="ed2"></div></div>
+        </div>
+        <div class="tip">Форма профілю може бути своя — головне, щоб він торкався осі й був замкнений.</div>
+        <div class="check-val">Перевір себе: ніжка кругла, тонка й висока — 6.00 × 6.00 × 50.00.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Ще три ніжки</h3>
+        <ol>
+          <li>Ніжка виділена? <span class="key">Ctrl</span>+<span class="key">D</span> — копія, і праворуч на 50 мм: <span class="key">Shift</span>+<span class="key">→</span> ×5.</li>
+          <li>Клацни першу ніжку, затисни <span class="key">Shift</span> і клацни другу — виділено обидві.</li>
+          <li><span class="key">Ctrl</span>+<span class="key">D</span>, а тоді від себе на 50 мм: <span class="key">Shift</span>+<span class="key">↑</span> ×5.</li>
+          <li><span class="key">Ctrl</span>+<span class="key">A</span> → <span class="menu">Group</span> (<span class="key">Ctrl</span>+<span class="key">G</span>) — чотири ніжки тепер рухаються разом.</li>
+        </ol>
+        <div class="pair">
+          <div><div class="cap">Дві ніжки</div><div class="tcw" id="ed3a"></div></div>
+          <div><div class="cap">Чотири ніжки — група</div><div class="tcw" id="ed3b"></div></div>
+        </div>
+        <div class="check-val">Перевір себе: у групи ніжок розміри <b>56.00 × 56.00 × 50.00</b>.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Стільниця — Intersect <span class="new">НОВЕ</span></h3>
+        <ol>
+          <li>Перетягни <b>Box</b> на вільне місце площини. Розміри: <b>70</b>, <b>70</b>, висота <b>4</b>.</li>
+          <li>Перетягни <b>Cylinder</b> поруч. Розміри: <b>84</b>, <b>84</b>, висота <b>4</b>.</li>
+          <li>Виділи обидва (<span class="key">Shift</span> + клацання) → <span class="menu">Align</span> (<span class="key">L</span>) → <b>середні</b> точки на двох осях площини. Циліндр ліг на куб центр у центр.</li>
+          <li><span class="menu">Group</span> (<span class="key">Ctrl</span>+<span class="key">G</span>). На панелі групи, у <span class="menu">Properties</span> → <b>Group type</b>, клацни <b>третю</b> кнопку — <b>Intersect</b>.</li>
+        </ol>
+        <div class="tcw" id="ed4b"></div>
+        <div class="tip">Intersect лишає лише спільну частину: від куба — усе, крім кутів, які виступали за коло. Так виходять круглі кути.</div>
+        <div class="check-val">Перевір себе: стільниця <b>70.00 × 70.00 × 4.00</b>, кути заокруглені.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Стільницю — на ніжки</h3>
+        <ol>
+          <li>Виділи стільницю й групу ніжок → <span class="menu">Align</span> → <b>середні</b> точки на двох осях площини.</li>
+          <li>Клацни на порожньому місці, потім — лише на стільницю.</li>
+          <li>Потягни чорний конус над нею трохи вгору, клацни число висоти й введи <b>50</b>.</li>
+        </ol>
+        <div class="pair">
+          <div><div class="cap">Align: середні точки</div><div class="tcw" id="ed5a"></div></div>
+          <div><div class="cap">Стільниця на висоті 50 мм</div><div class="tcw" id="ed5b"></div></div>
+        </div>
+        <div class="check-val">Перевір себе: глянь на столик спереду (ViewCube → <b>FRONT</b>) — стільниця лежить просто на ніжках, без щілини.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">6</div>
+      <div>
+        <h3>Столик — одна деталь: Union <span class="new">НОВЕ</span></h3>
+        <ol>
+          <li><span class="key">Ctrl</span>+<span class="key">A</span> → <span class="menu">Group</span>.</li>
+          <li>У <b>Group type</b> клацни <b>другу</b> кнопку — <b>Union</b>: ніжки й стільниця злилися.</li>
+          <li>Клацни кружечок <span class="menu">Solid</span> і обери <b>коричневий</b>, як дерево.</li>
+        </ol>
+        <div class="tcw" id="ed6"></div>
+        <div class="check-val">Перевір себе: столик одного кольору й рухається цілим — <b>70.00 × 70.00 × 54.00</b>.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">7</div>
+      <div>
+        <h3>Ваза — теж Revolve sketch</h3>
+        <ol>
+          <li>Перетягни <b>Revolve sketch</b> на вільне місце площини.</li>
+          <li>Намалюй профіль вази: дно, «пузо», вузьке горло. Хочеш порожнисту вазу — намалюй профіль зі стінкою, як на малюнку.</li>
+          <li><span class="menu">Done</span>, розміри <b>30</b>, <b>30</b> і висота <b>45</b> — ваза велика, колір — який подобається.</li>
+        </ol>
+        <div class="pair">
+          <div><div class="cap">Профіль вази зі стінкою</div><div id="sk7"></div></div>
+          <div><div class="cap">Ваза поруч зі столиком</div><div class="tcw" id="ed7"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">8</div>
+      <div>
+        <h3>Вазу — на стільницю: Cruise <span class="new">НОВЕ</span></h3>
+        <ol>
+          <li>Увімкни <b>Cruise</b> — кнопка з магнітом угорі (клавіша <span class="key">C</span>).</li>
+          <li>Перетягни вазу на стільницю ближче до лівого заднього кута й відпусти — вона сама стане на поверхню.</li>
+        </ol>
+        <div class="tcw" id="ed8"></div>
+        <div class="tip">Без Cruise вазу довелося б піднімати конусом на 54 мм — Cruise робить це сам.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">9</div>
+      <div>
+        <h3>Стакан для олівців — Extrude sketch і отвір <span class="new">НОВЕ</span></h3>
+        <ol>
+          <li>Перетягни на вільне місце <b>перо</b> — Extrude sketch.</li>
+          <li>Інструментом <b>Straight Lines</b> намалюй шестикутник і замкни контур. <span class="menu">Done</span>.</li>
+          <li>Розміри <b>14</b>, <b>12</b>, висота <b>18</b> — стакан маленький, значно нижчий за вазу. Колір — червоний.</li>
+          <li>Перетягни поруч <b>смугастий циліндр</b> з першого ряду панелі — це отвір (Hole). Розміри <b>9</b>, <b>9</b>, висота <b>18</b>.</li>
+          <li>Виділи обидва → <span class="menu">Align</span> → <b>середні</b> точки на двох осях площини. Клацни лише отвір і підніми на 2 мм: <span class="key">Ctrl</span>+<span class="key">↑</span> ×2 — так лишиться дно.</li>
+          <li>Виділи обидва → <span class="menu">Group</span> → у Group type <b>перша</b> кнопка — <b>Bundle</b>. Отвір видно, але він нічого не вирізав!</li>
+          <li>Тепер <b>друга</b> кнопка — <b>Union</b>: отвір вирізав порожнину, і стакан готовий.</li>
+        </ol>
+        <div class="pair">
+          <div><div class="cap">Шестикутник прямими лініями</div><div id="sk9"></div></div>
+          <div><div class="cap">Отвір посередині, піднятий на 2 мм</div><div class="tcw" id="ed9a"></div></div>
+        </div>
+        <div class="pair">
+          <div><div class="cap">Bundle: отвір не вирізає</div><div class="tcw" id="ed9b"></div></div>
+          <div><div class="cap">Union: порожнина для олівців</div><div class="tcw" id="ed9c"></div></div>
+        </div>
+        <div class="tip">Отвір вирізає лише в групі Union. Bundle тримає деталі разом, але кожна лишається собою — зелені контури показують, з яких деталей складається група.</div>
+        <div class="check-val">Перевір себе: глянь на стакан згори (ViewCube → <b>TOP</b>) — усередині кругла порожнина, а знизу дно.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">10</div>
+      <div>
+        <h3>Олівець у стакані — Bundle і Cruise</h3>
+        <ol>
+          <li>Перетягни на вільне місце <b>Cylinder</b>: розміри <b>4</b>, <b>4</b>, висота <b>30</b>, колір жовтий.</li>
+          <li>Cruise увімкнений? Перетягни <b>Cone</b> просто на верх циліндра — це вістря. Розміри <b>4</b>, <b>4</b>, висота <b>6</b>, колір бежевий.</li>
+          <li>Виділи циліндр і конус → <span class="menu">Group</span> → <b>Bundle</b>: олівець рухається цілим, а кольори лишилися різні.</li>
+          <li>Виділи олівець і стакан → <span class="menu">Align</span> → <b>середні</b> точки на двох осях площини. Клацни лише олівець і підніми на 2 мм: <span class="key">Ctrl</span>+<span class="key">↑</span> ×2 — він став на дно стакана.</li>
+          <li>Виділи стакан з олівцем → <span class="menu">Group</span> → <b>Bundle</b>. Перетягни їх на стільницю праворуч від вази — Cruise поставить стакан на поверхню.</li>
+        </ol>
+        <div class="pair">
+          <div><div class="cap">Олівець — Bundle з двох фігур</div><div class="tcw" id="ed10a"></div></div>
+          <div><div class="cap">Олівець у стакані</div><div class="tcw" id="ed10b"></div></div>
+        </div>
+        <div class="check-val">Перевір себе: ваза (45 мм) значно вища за стакан (18 мм), а олівець стирчить зі стакана.</div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">11</div>
+      <div>
+        <h3>Роздивися й поділись</h3>
+        <ol>
+          <li>Затисни праву кнопку миші й потягни — подивись на столик з усіх боків.</li>
+          <li>Клацни логотип Tinkercad → на картці моделі <span class="ms">settings</span> → <span class="menu">Properties</span> → <span class="menu">Privacy</span>: <b>Shareable</b> → <span class="menu">Save changes</span>.</li>
+          <li>Скопіюй посилання й додай його в завдання Google Classroom: <span class="menu">Додати або створити → Посилання</span> → <span class="menu">Здати</span>.</li>
+        </ol>
+        <p>Тут теж можна покрутити — мишею чи пальцем:</p>
+        <div class="tcw" id="ed11"></div>
+        <div class="tip">Для охочих: додай на столик ще щось своє — книжку з двох Box, яблуко з Revolve sketch чи табличку з Text.</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Інструменти витягування. Створення груп і компонентів» · 9 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script src="../../assets/mini3d.js"></script>
+<script>
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="hs-g" cx=".35" cy=".3"><stop offset="0" stop-color="#EEF0F3"/><stop offset="1" stop-color="#B5BCC7"/></radialGradient></defs></svg>');
+/* ---------- Деталі (1 одиниця = 10 мм; y — висота, z — до глядача) ---------- */
+const RED='#E8433A', ORANGE='#F29A2E', BLUE='#3D7FE0', BLACK='#2B2F3A', WOOD='#B9783E', MINT='#8FD18A', VASEC='#2E86C9';
+const LEG_H=5, TOP_H=.4, LX=2.5;                       // ніжки 6 × 6 × 50, стоять через 50 мм
+const LEGS=[[-LX,LX],[LX,LX],[-LX,-LX],[LX,-LX]];
+const TOP=clip(ngon(4.2,56), [[-3.5,-3.5],[3.5,-3.5],[3.5,3.5],[-3.5,3.5]]);   // Intersect: куб 70 × 70 ∩ циліндр Ø84
+const LEGP=[[0,0],[.32,0],[.32,.35],[.2,.55],[.17,1.6],[.24,2.3],[.3,2.5],[.24,2.7],[.17,3.4],[.2,4.45],[.32,4.62],[.32,5],[0,5]];
+const VASEP=[[0,0],[.62,0],[.95,.85],[.84,1.8],[.46,2.45],[.6,3],[.5,3],[.36,2.45],[.74,1.8],[.85,.88],[.56,.12],[0,.12]].map(([r,y])=>[r*1.5,y*1.5]);   // ваза 30 × 30 × 45
+// Підставка: шестикутник Ø20 (за кутами), висота 25; отвір Ø12, піднятий на 3 мм
+const HEX_N=24, HR=.7, PH=1.8, PR=.45, PB=.2, CUP='#E8433A', PENC='#F4C542', TIPC='#EBC99A';   // стакан Ø14 × 18, отвір Ø9, дно 2 мм; олівець 4 × 4 × 30 + конус 6
+const hexOut=(x,z)=>Array.from({length:HEX_N},(_,k)=>{ const a=k*2*Math.PI/HEX_N, r=HR*Math.cos(Math.PI/6)/Math.cos((a%(Math.PI/3))-Math.PI/6); return [x+r*Math.cos(a), z+r*Math.sin(a)]; });
+
+/* Перетин многокутника subj з опуклим clipPoly */
+function clip(subj, clipPoly){
+  let out=subj;
+  for(let i=0;i<clipPoly.length && out.length;i++){
+    const A=clipPoly[i], B=clipPoly[(i+1)%clipPoly.length], inp=out; out=[];
+    const inside=p=>(B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0])>=0;
+    const cross=(p,q)=>{ const a1=B[1]-A[1], b1=A[0]-B[0], c1=a1*A[0]+b1*A[1], a2=q[1]-p[1], b2=p[0]-q[0], c2=a2*p[0]+b2*p[1], d=a1*b2-a2*b1; return [(b2*c1-b1*c2)/d,(a1*c2-a2*c1)/d]; };
+    for(let j=0;j<inp.length;j++){ const P=inp[j], Q=inp[(j+1)%inp.length];
+      if(inside(Q)){ if(!inside(P)) out.push(cross(P,Q)); out.push(Q); } else if(inside(P)) out.push(cross(P,Q)); }
+  }
+  return out;
+}
+/* Тіло обертання: профіль [[r, y]…] навколо вертикальної осі в точці (x, y0, z) */
+function revolve(prof, color, x=0, y0=0, z=0, N=28){
+  const faces=[], P=(p,a)=>[x+p[0]*Math.cos(a), y0+p[1], z+p[0]*Math.sin(a)];
+  for(let i=0;i<prof.length-1;i++){ const p=prof[i], q=prof[i+1];
+    if(p[0]<1e-6 && q[0]<1e-6) continue;
+    const dr=q[0]-p[0], dy=q[1]-p[1];
+    for(let k=0;k<N;k++){ const a0=k/N*2*Math.PI, a1=(k+1)/N*2*Math.PI, am=(a0+a1)/2, pts=[P(p,a0),P(q,a0),P(q,a1),P(p,a1)];
+      faces.push({pts, n:unit([dy*Math.cos(am), -dr, dy*Math.sin(am)]), c:avg(pts), color, decals:[], kids:[]}); } }
+  const ys=prof.map(p=>p[1]);
+  return {faces, center:[x, y0+(Math.min(...ys)+Math.max(...ys))/2, z]};
+}
+const leg=(x,z,c=MINT)=>revolve(LEGP,c,x,0,z,20);
+const slab=(x,y,z,c)=>prism(TOP.map(([u,v])=>[u+x,v+z]),'y',y,y+TOP_H,c);
+const vase=(x,y,z)=>revolve(VASEP,VASEC,x,y,z);
+/* Фігура з порожниною: зовнішній outer і внутрішній inner контури ([x,z], однакова кількість вершин), від y0 до y1; дно порожнини yb */
+function hollow(outer, inner, y0, y1, yb, color){
+  const F=(pts,n)=>({pts, n:unit(n), c:avg(pts), color, decals:[], kids:[]});
+  const ctr=avg(inner.map(p=>[p[0],0,p[1]])), faces=[], N=outer.length;
+  const side=(a,b,ya,yb_,out)=>{ const pts=[[a[0],ya,a[1]],[b[0],ya,b[1]],[b[0],yb_,b[1]],[a[0],yb_,a[1]]];
+    let n=[b[1]-a[1],0,-(b[0]-a[0])]; const c=avg(pts), rad=[c[0]-ctr[0],0,c[2]-ctr[2]];
+    if((dot(n,rad)>0)!==out) n=n.map(v=>-v); return F(pts,n); };
+  for(let i=0;i<N;i++){ const j=(i+1)%N;
+    faces.push(side(outer[i],outer[j],y0,y1,true));
+    faces.push(side(inner[i],inner[j],yb,y1,false));
+    faces.push(F([[outer[i][0],y1,outer[i][1]],[outer[j][0],y1,outer[j][1]],[inner[j][0],y1,inner[j][1]],[inner[i][0],y1,inner[i][1]]],[0,1,0])); }
+  faces.push(F(inner.map(p=>[p[0],yb,p[1]]),[0,1,0])); faces.push(F(outer.map(p=>[p[0],y0,p[1]]),[0,-1,0]));
+  return {faces, center:[ctr[0],(y0+y1)/2,ctr[2]]};
+}
+const holder=(x,y,z)=>hollow(hexOut(x,z), ngon(PR,HEX_N,x,z), y, y+PH, y+PB, CUP);
+const hexSolid=(x,y,z)=>prism(ngon(HR,6,x,z),'y',y,y+PH,CUP);
+const pencil=(m,x,y,z,on)=>{ const b=m.add(prism(ngon(.2,6,x,z,Math.PI/6),'y',y,y+3,PENC),on); m.add(cone(12,.2,.6,x,y+3,z,TIPC),b.cap1); return b; };
+const hexHole=(x,y,z)=>prism(ngon(PR,28,x,z),'y',y+PB,y+PH+PB,'#C3C8D2',{hole:true});
+const cyl=(r,y0,y1,c,x=0,z=0,o)=>prism(ngon(r,36,x,z),'y',y0,y1,c,o);
+// Повний столик; o.vase, o.holder — що стоїть на стільниці
+const VZ=[-1.5,-1.2], CZ=[1.8,1.3];
+function table(o={}){
+  const m=mdl(), c=o.color||WOOD, t=slab(0,LEG_H,0,o.top||c);
+  m.add(t); LEGS.forEach(([x,z])=>m.add(leg(x,z,c),t.cap0));
+  if(o.vase) m.add(vase(VZ[0],LEG_H+TOP_H,VZ[1]),t.cap1);
+  if(o.holder){ const y=LEG_H+TOP_H, h=m.add(holder(CZ[0],y,CZ[1]),t.cap1); pencil(m,CZ[0],y+PB,CZ[1],h.faces[h.faces.length-2]); }
+  return m;
+}
+
+/* ---------- Вікно редактора (як у вікні уроку tcwin) ---------- */
+const ms=n=>`<span class="ms">${n}</span>`;
+const LOGO='<div class="tc-logo">'+[['T','#E8433A'],['I','#F2643D'],['N','#2FA84F'],['K','#1477D1'],['E','#F2643D'],['R','#E8433A'],['C','#2FA84F'],['A','#1477D1'],['D','#F4A11D']].map(([l,c])=>`<i style="background:${c}">${l}</i>`).join('')+'</div>';
+const svgOf=(m,o)=>`<svg viewBox="0 0 ${o.W} ${o.H}">${render3d(m, Object.assign({yaw:0.6,pitch:0.42,mode:'render',oy:1},o))}</svg>`;
+const one=f=>()=>{ const m=mdl(); f(m); return m; };
+const HOLEC='#C3C8D2';
+const SHAPES={
+  Box:     one(m=>m.add(box(0,1,0,2,2,2,RED))),
+  Cylinder:one(m=>m.add(cyl(1,0,2,ORANGE))),
+  Sphere:  one(m=>m.add({ball:true,c:[0,1,0],r:1.05,color:BLUE})),
+  Cone:    one(m=>m.add(cone(24,1,2,0,0,0,'#8E5BD9')))
+};
+const thumb=k=>svgOf(SHAPES[k](),{W:60,H:56,S:12,oy:1.1});
+const holeThumb=k=>{ const m=mdl(), H={hole:true};
+  if(k==='Box') m.add(prism(rect(-1,-1,1,1),'y',0,2,HOLEC,H));
+  else if(k==='Cylinder') m.add(prism(ngon(1,28),'y',0,2,HOLEC,H));
+  else return '<svg viewBox="0 0 60 56"><circle cx="30" cy="28" r="13" fill="url(#hs-g)"/><circle cx="30" cy="28" r="13" fill="url(#tx-hole)" stroke="#8C95A4"/></svg>';
+  return svgOf(m,{W:60,H:56,S:12,oy:1.1}); };
+const ICON={
+  'Extrude sketch':'<svg viewBox="0 0 60 56"><path d="M17 44l4-14 14-14 9 9-14 14z" fill="#B9C2F0" stroke="#5B66B8" stroke-width="2" stroke-linejoin="round"/><path d="M17 44l11-11" stroke="#5B66B8" stroke-width="2"/><circle cx="29.5" cy="31.5" r="3" fill="#5B66B8"/><path d="M35 16l5-5 9 9-5 5" fill="#D4DAF7" stroke="#5B66B8" stroke-width="2" stroke-linejoin="round"/></svg>',
+  'Revolve sketch':'<svg viewBox="0 0 60 56"><path d="M30 4v48" stroke="#A884E0" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M30 12c-2 8-3 13-9 17-6 2-10 4-10 7 0 3 8 5 19 5s19-2 19-5c0-3-4-5-10-7-6-4-7-9-9-17z" fill="#B6E3A8" stroke="#6BAE5A" stroke-width="1.5"/><path d="M27 41c1 4 2 7 3 9 1-2 2-5 3-9" fill="#B6E3A8" stroke="#6BAE5A" stroke-width="1.5"/></svg>',
+  'Scribble':'<svg viewBox="0 0 60 56"><path d="M12 40c2-12 6-22 10-18s0 16 6 16 4-22 10-22 2 20 8 18c3-1 3-8 5-12" fill="none" stroke="#7FA6D6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 40c2-12 6-22 10-18s0 16 6 16 4-22 10-22 2 20 8 18c3-1 3-8 5-12" fill="none" stroke="#B9D1EE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'Pyramid':'<svg viewBox="0 0 60 56"><path d="M30 8L14 42l14 6z" fill="#F4C542" stroke="#B88E10" stroke-width="1.2" stroke-linejoin="round"/><path d="M30 8l16 32-18 8z" fill="#E0AE22" stroke="#B88E10" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  'Roof':'<svg viewBox="0 0 60 56"><path d="M24 14l26 10-14 16L10 30z" fill="#5BB04E" stroke="#2F7A27" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 30l26 10 0 4-26-10z" fill="#2F7A27"/><path d="M36 40l14-16v4L36 44z" fill="#3E8E35"/></svg>'
+};
+const MAGNET='<svg class="ico" viewBox="0 0 24 24" fill="none"><path d="M6 13V7a6 6 0 0 1 12 0v6h-3.6V7a2.4 2.4 0 0 0-4.8 0v6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 10h3.6M14.4 10H18" stroke="currentColor" stroke-width="1.6"/><path d="M5 17.5h.01M8.5 19.5h.01M12 20.2h.01M15.5 19.5h.01M19 17.5h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const GROUP_ICO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4"/><rect x="6" y="6" width="8" height="8" rx="1"/><circle cx="15" cy="15" r="4.2"/></svg>';
+const UNGROUP_ICO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="16.5" cy="16.5" r="4.2"/><path d="M15 4l1.5 2M19.5 7.5l-2 .5M5 15l2 1.5M8 20l.5-2"/></svg>';
+const VCUBE=`<svg class="vcube" viewBox="0 0 40 40"><path d="M20 4l15 8-15 8-15-8z" fill="#F4F6F9" stroke="#AAB4C3"/><path d="M5 12l15 8v16L5 28z" fill="#E6EAF0" stroke="#AAB4C3"/><path d="M20 20l15-8v16l-15 8z" fill="#D8DEE7" stroke="#AAB4C3"/><text x="20" y="14" font-size="5" text-anchor="middle" fill="#5B6578" font-family="Roboto">TOP</text><text x="12" y="27" font-size="4.2" text-anchor="middle" fill="#5B6578" font-family="Roboto" transform="rotate(27 12 27)">FRONT</text><text x="28" y="27" font-size="4.2" text-anchor="middle" fill="#5B6578" font-family="Roboto" transform="rotate(-27 28 27)">RIGHT</text></svg>`;
+const GT={
+  bundle:'<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8V3h5M22 3h5v5M27 22v5h-5M8 27H3v-5"/><rect x="7" y="7" width="10" height="10" rx="1"/><circle cx="18.5" cy="18.5" r="5.5"/></svg>',
+  union:'<svg viewBox="0 0 30 30" stroke="currentColor" stroke-width="1.6"><path d="M6 6h11v6.2a6.5 6.5 0 1 1-4.8 4.8H6z" fill="#BFD6F2" stroke-linejoin="round"/></svg>',
+  intersect:'<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="11" height="11" rx="1" stroke-opacity=".45"/><circle cx="18" cy="18" r="6.5" stroke-opacity=".45"/><path d="M12 17a6.5 6.5 0 0 1 5-5v5z" fill="#BFD6F2" stroke-linejoin="round"/></svg>'
+};
+const NAME={bundle:'Bundle',union:'Union',intersect:'Intersect'};
+const PAL=['#E8433A','#F29A2E','#F4C542','#2FA84F','#3D7FE0','#8E5BD9','#EC6AA8',WOOD,'#FFFFFF','#9AA3B2','#4B5563',BLACK];
+
+/* Панель групи: g — вид групи, hl — яку кнопку підсвітити; color — колір Solid (для Union) */
+function grpPanel(g, o={}){
+  const dot=g==='bundle'?'class="rainbow"':`style="background:${o.color||RED}"`;
+  return `<div class="insp"><div class="gi-head">${ms('expand_less')}<b>${NAME[g]}</b><span class="grow"></span>${ms('lock_open')}${ms('lightbulb')}</div>
+    <div class="gi-mat"><span class="on${o.hlSolid?' hl':''}"><i ${dot}></i>Solid</span><span><i class="striped"></i>Hole</span></div>
+    ${o.palette?`<div class="pal">${PAL.map(x=>`<i style="background:${x}"${x===o.color?' class="hl"':''}></i>`).join('')}</div>`:''}
+    <div class="gi-props" style="margin-top:6px"><div class="gi-ph">Properties<span class="grow"></span>${ms('expand_less')}</div>
+      <div class="gi-type">Group type: ${NAME[g]}<span class="grow"></span><span class="gi-q">?</span></div>
+      <div class="gt-row">${['bundle','union','intersect'].map(k=>`<span class="gt-b${k===g?' on':''}${k===o.hl?' hl':''}" title="${NAME[k]}">${GT[k]}</span>`).join('')}</div></div></div>`;
+}
+/* Вікно редактора. cfg: tool — підсвічена кнопка (data-act); shape — підсвічена фігура; on — увімкнена кнопка (cruise);
+   panel — HTML панелі фігури/групи; compact — лише сцена;
+   scene — {m, marks, yaw, pitch, S, oy, dx, dy, drag, spin, halo:[деталі з зеленим контуром Bundle]} */
+function editor(id, cfg){
+  const el=document.getElementById(id);
+  const b=(a,ico,t,cls='')=>`<span class="ti ${cls}${cfg.tool===a?' hl':''}${cfg.on===a?' on':''}" title="${t}">${ico.startsWith('<')?ico:ms(ico)}</span>`;
+  const tile=(k,html)=>`<div class="${cfg.shape===k?'hl':''}" title="${k}">${html}</div>`;
+  const shapes=['Box','Cylinder','Sphere'].map(k=>tile(k+' (Hole)',holeThumb(k))).join('')
+    +['Box','Cylinder','Sphere'].map(k=>tile(k,thumb(k))).join('')
+    +['Extrude sketch','Revolve sketch','Scribble'].map(k=>tile(k,ICON[k])).join('')
+    +tile('Cone',thumb('Cone'))+tile('Pyramid',ICON.Pyramid)+tile('Roof',ICON.Roof);
+  el.classList.toggle('compact',!!cfg.compact);
+  el.innerHTML=`<div class="tcw-top">${LOGO}<span class="tcw-name">Столик — Прізвище</span>
+      <div class="tcw-act"><div class="tcw-mode"><span class="on">${ms('deployed_code')}3D</span><span class="sim">Sim Lab ${ms('expand_more')}</span></div>${ms('person_add')}<span class="tcw-ava"><i></i></span></div></div>
+    <div class="tcw-tools">${b('copy','content_copy','Copy (Ctrl + C)')}${b('paste','content_paste','Paste (Ctrl + V)')}${b('dup','library_add','Duplicate (Ctrl + D)')}${b('delete','delete','Delete')}<span class="sep"></span>${b('undo','undo','Undo (Ctrl + Z)')}${b('redo','redo','Redo (Ctrl + Y)','opt')}
+      <span class="grow"></span>${b('show','lightbulb','Show all','opt')}<span class="ti dd opt">${ms('arrow_drop_down')}</span><span class="sep opt"></span>${b('group',GROUP_ICO,'Group (Ctrl + G)')}${b('ungroup',UNGROUP_ICO,'Ungroup (Ctrl + Shift + G)')}${b('align','align_horizontal_left','Align (L)')}${b('mirror','flip','Mirror (M)')}${b('cruise',MAGNET,'Cruise (C)')}
+      <span class="tb">Import</span><span class="tb">Export</span><span class="tb">Send To</span></div>
+    <div class="tcw-main">
+      <div class="tcw-left">${VCUBE}<span class="rb">${ms('home')}</span><span class="rb">${ms('center_focus_weak')}</span><span class="rb">${ms('add')}</span><span class="rb">${ms('remove')}</span><span class="rb">${ms('deployed_code')}</span></div>
+      <div class="tcw-scene">${cfg.panel||''}<span class="tcw-snap"><span>Settings</span>Snap Grid <span>1.0 mm ▴</span></span></div>
+      <div class="tcw-right"><div class="tcw-icons">${ms('grid_on')}${ms('square_foot')}${ms('chat')}</div>
+        <div class="tcw-selrow"><div class="tcw-sel">Basic Shapes ${ms('unfold_more')}</div><span class="tcw-srch">${ms('search')}</span></div>
+        <div class="shp">${shapes}</div></div>
+    </div>`;
+  const s=cfg.scene||{};
+  const api=viewer(el.querySelector('.tcw-scene'), s.m||mdl(), {W:480,H:300,S:s.S||V.S,yaw:s.yaw??V.yaw,pitch:s.pitch??V.pitch,oy:s.oy??V.oy,dx:s.dx??(cfg.panel?-60:0),dy:s.dy??V.dy,
+    mode:'render',D:40,grid:{n:s.n||8},marks:s.marks||[],drag:!!s.drag,spin:s.spin||0,minP:0.1,maxP:1.4});
+  if(s.halo){ const draw0=api.draw; api.draw=()=>{ draw0(); const lines=api.svg.querySelectorAll('polyline');
+      const out=[]; s.halo.forEach(p=>p.faces.forEach(f=>{ out.push(`<polygon points="${f.pts.map(q=>project3d(api.v,q)).map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="#2FA84F" stroke="#2FA84F" stroke-width="5" stroke-linejoin="round"/>`); }));
+      lines[lines.length-1].insertAdjacentHTML('afterend',out.join('')); }; api.draw(); }
+  return api;
+}
+const V={S:15, oy:2.6, dy:16, yaw:0.5, pitch:0.45};
+
+/* Ручки виділення: x0..x1, y0..y1 (висота), z0..z1; lab — числа розмірів [ширина, глибина, висота] */
+const handles=(x0,x1,y0,y1,z0,z1,lab)=>[
+  ...[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([x,z])=>({p:[x,y0,z],kind:'handle'})),
+  {p:[(x0+x1)/2,y1,(z0+z1)/2],kind:'top'}, {p:[(x0+x1)/2,y1+1.1,(z0+z1)/2],kind:'lift'},
+  ...(lab?[{p:[(x0+x1)/2,y0,z1+1.3],kind:'label',text:lab[0]},{p:[x1+2,y0,(z0+z1)/2],kind:'label',text:lab[1]},{p:[x0-2.2,y1,z1],kind:'label',text:lab[2]}]:[])
+];
+/* Точки Align для рамки; hot — підсвічені (x1 — середня спереду, z1 — середня ліворуч) */
+function dots(x0,x1,y0,y1,z0,z1,hot=[]){
+  const out=[], cx=(x0+x1)/2, cz=(z0+z1)/2;
+  [x0,cx,x1].forEach((x,k)=>out.push({p:[x,y0,z1+1],kind:hot.includes('x'+k)?'hot':'dot'}));
+  [z0,cz,z1].forEach((z,k)=>out.push({p:[x0-1,y0,z],kind:hot.includes('z'+k)?'hot':'dot'}));
+  [y0,(y0+y1)/2,y1].forEach(y=>out.push({p:[x1+1,y,z1+1],kind:'dot'}));
+  return out;
+}
+
+/* ---------- Вікно малювання Sketch ---------- */
+const TOOLS={
+  line:['Straight Lines','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 18l6-11 6 8 6-9"/><circle cx="3" cy="18" r="1.6" fill="currentColor"/><circle cx="9" cy="7" r="1.6" fill="currentColor"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/><circle cx="21" cy="6" r="1.6" fill="currentColor"/></svg>'],
+  smooth:['Smooth Curve','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17c3-9 6-9 9-4s6 5 9-5"/><circle cx="3" cy="17" r="1.6" fill="currentColor"/><circle cx="12" cy="13" r="1.6" fill="currentColor"/><circle cx="21" cy="8" r="1.6" fill="currentColor"/></svg>'],
+  bezier:['Bezier Curve','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 19C6 6 15 4 21 7"/><path d="M3 19l3-12M21 7l-6-4" stroke-width="1.2" stroke-dasharray="2 2"/><rect x="4.6" y="5.4" width="3" height="3" fill="currentColor"/><rect x="13.5" y="1.6" width="3" height="3" fill="currentColor"/></svg>']
+};
+/* kind — 'Revolve sketch' | 'Extrude sketch'; tool — обраний інструмент; pts — контур у координатах поля 300 × 240; axis — x осі; dots — точки, через які малювали */
+function sketch(id, o){
+  const N=300, H=240; let grid='';
+  for(let x=0;x<=N;x+=15) grid+=`<path d="M${x} 0V${H}" stroke="${x%30?'#E6EDF6':'#D3DEEC'}"/>`;
+  for(let y=0;y<=H;y+=15) grid+=`<path d="M0 ${y}H${N}" stroke="${y%30?'#E6EDF6':'#D3DEEC'}"/>`;
+  const d='M'+o.pts.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')+'Z';
+  document.getElementById(id).innerHTML=`<div class="sk-win"><div class="sk-bar"><span class="sk-title">${o.kind}</span>
+      ${Object.keys(TOOLS).map(k=>`<span class="sk-tool${k===o.tool?' on':''}" title="${TOOLS[k][0]}">${TOOLS[k][1]}</span>`).join('')}
+      <span class="grow"></span><span class="sk-done hl">Done</span></div>
+    <div class="sk-pad"><svg viewBox="0 0 ${N} ${H}">${grid}
+      ${o.axis!=null?`<path d="M${o.axis} 4V${H-4}" stroke="#E8433A" stroke-width="2" stroke-dasharray="7 5"/>`:''}
+      <path d="${d}" fill="rgba(20,119,209,.35)" stroke="#1477D1" stroke-width="3" stroke-linejoin="round"/>
+      ${(o.dots||o.pts).map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="#1477D1" stroke="#fff" stroke-width="1.5"/>`).join('')}</svg></div></div>`;
+}
+
+/* ---------- Ілюстрації ---------- */
+const FULL=()=>table({vase:true,holder:true});
+document.getElementById('h1Ico').innerHTML=render3d(FULL(), {W:100,H:100,S:8,yaw:0.5,pitch:0.4,oy:4.8,dy:4,mode:'render',D:40});
+viewer(document.getElementById('resultView'), FULL(), {W:320,H:260,S:17,yaw:0.5,pitch:0.42,oy:4.6,dy:12,mode:'render',D:40,grid:{n:6},drag:true,spin:0.35,minP:0.1,maxP:1.4});
+
+// 2. Ніжка: профіль → тіло обертання
+const AX=120, KL=44;
+sketch('sk2', {kind:'Revolve sketch', tool:'line', axis:AX, pts:LEGP.map(([r,y])=>[AX+r*KL*2.6, 230-y*KL])});
+editor('ed2', {compact:true, scene:{m:one(m=>m.add(leg(0,0)))(), S:24, oy:2.4, dy:14, marks:handles(-.32,.32,0,5,-.32,.32,['6.00','6.00','50.00'])}});
+// 3. Дві → чотири ніжки (група)
+editor('ed3a', {compact:true, scene:{m:one(m=>{ m.add(leg(-LX,LX)); m.add(leg(LX,LX)); })(), marks:handles(LX-.32,LX+.32,0,5,LX-.32,LX+.32)}});
+editor('ed3b', {compact:true, tool:'group', scene:{m:one(m=>LEGS.forEach(([x,z])=>m.add(leg(x,z))))(), marks:handles(-2.82,2.82,0,5,-2.82,2.82)}});
+// 4. Стільниця: куб + циліндр → Intersect
+editor('ed4b', {tool:'group', panel:grpPanel('intersect',{hl:'intersect'}), scene:{m:one(m=>m.add(slab(0,0,0,RED)))(), S:20, oy:.4, dy:8, dx:-70, marks:handles(-3.5,3.5,0,.4,-3.5,3.5)}});
+// 5. Стільниця перед ніжками → Align → на висоті 50 мм
+editor('ed5a', {compact:true, tool:'align', scene:{m:one(m=>{ LEGS.forEach(([x,z])=>m.add(leg(x,z-2.2))); m.add(slab(0,0,4.4,RED)); })(), S:14, oy:1.8, dy:16, marks:dots(-3.5,3.5,0,5,-4.7,7.9,['x1','z1'])}});
+editor('ed5b', {compact:true, scene:{m:table({color:MINT, top:RED}), S:15, oy:2.6, marks:[...handles(-3.5,3.5,5,5.4,-3.5,3.5), {p:[-2.4,7.2,0],kind:'label',text:'50.00'}]}});
+// 6. Union, коричневий
+editor('ed6', {tool:'group', panel:grpPanel('union',{color:WOOD, palette:true, hlSolid:false, hl:'union'}), scene:{m:table(), S:17, marks:handles(-3.5,3.5,0,5.4,-3.5,3.5,['70.00','70.00','54.00'])}});
+// 7. Ваза: профіль зі стінкою → поруч зі столиком
+const KV=66;
+sketch('sk7', {kind:'Revolve sketch', tool:'line', axis:AX, pts:VASEP.map(([r,y])=>[AX+r*KV*1.2, 228-y*KV*.7])});
+editor('ed7', {compact:true, scene:{m:one(m=>{ table().parts.filter(p=>!p.on).forEach(p=>m.add(p)); m.add(vase(5.6,0,2.6)); })(), S:14, oy:3.2, marks:handles(4.17,7.03,0,4.5,1.17,4.03)}});
+// 8. Cruise — ваза на стільниці
+editor('ed8', {tool:'cruise', on:'cruise', scene:{m:table({vase:true}), S:15, oy:4, marks:handles(VZ[0]-1.43,VZ[0]+1.43,5.4,9.9,VZ[1]-1.43,VZ[1]+1.43)}});
+// 9. Шестикутник → отвір → Bundle / Union
+sketch('sk9', {kind:'Extrude sketch', tool:'line', pts:ngon(90,6,150,120)});
+const hx=hexSolid(0,0,0), hh=hexHole(0,0,0), V9={S:60, oy:.9, dy:18, n:2};
+editor('ed9a', {compact:true, scene:{...V9, m:one(m=>{ m.add(hexSolid(0,0,0)); m.add(hexHole(0,0,0)); })(), marks:handles(-PR,PR,PB,PB+PH,-PR,PR)}});
+editor('ed9b', {compact:true, tool:'group', scene:{...V9, m:one(m=>{ m.add(hx); m.add(hh); })(), halo:[hx]}});
+editor('ed9c', {compact:true, tool:'group', scene:{...V9, m:one(m=>m.add(holder(0,0,0)))()}});
+// 10. Готовий столик — крутиться
+// 10. Олівець (Bundle) → у стакані
+const pb=prism(ngon(.2,6,0,0,Math.PI/6),'y',0,3,PENC), pt=cone(12,.2,.6,0,3,0,TIPC);
+editor('ed10a', {compact:true, tool:'group', scene:{m:one(m=>{ m.add(pb); m.add(pt,pb.cap1); })(), S:34, oy:2, dy:22, n:3, halo:[pb,pt]}});
+editor('ed10b', {compact:true, tool:'align', scene:{m:one(m=>{ const h=m.add(holder(0,0,0)); pencil(m,0,PB,0,h.faces[h.faces.length-2]); })(), S:34, oy:1.7, dy:22, n:3}});
+editor('ed11', {scene:{m:FULL(), S:17, oy:4.4, dy:16, yaw:.5, pitch:.45, n:6, drag:true}});
+</script>
+</body>
+</html>

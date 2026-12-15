@@ -88,7 +88,7 @@ function project3d(v, p){
   const cyw=Math.cos(v.yaw), syw=Math.sin(v.yaw), cp=Math.cos(v.pitch), sp=Math.sin(v.pitch);
   const D=v.D||9, x=p[0], y=p[1]-(v.oy||0), z=p[2];
   const x1=x*cyw+z*syw, z1=-x*syw+z*cyw, q=[x1, y*cp-z1*sp, y*sp+z1*cp], f=D/(D-q[2]);
-  return [v.W/2+q[0]*v.S*f, v.H/2+(v.dy||0)-q[1]*v.S*f];
+  return [v.W/2+(v.dx||0)+q[0]*v.S*f, v.H/2+(v.dy||0)-q[1]*v.S*f];
 }
 function dec(face, pts, color, o={}){ face.decals.push({pts, color, ...o}); }
 function mdl(){ const m={parts:[]}; m.add=(p,on)=>{ if(on){ p.on=true; on.kids.push(p); } m.parts.push(p); return p; }; return m; }
