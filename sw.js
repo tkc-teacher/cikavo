@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '92566b2336b3';
+const VERSION = 'f6e75d31f9cc';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -108,8 +108,8 @@ const FILES = {
   "5/test-internet-info-processes/images/os-linux.svg": "cd503ad510e1",
   "5/test-internet-info-processes/images/os-windows.svg": "0f6b74d8d8ed",
   "5/test-internet-info-processes/images/yahoo.svg": "e70397f3f789",
-  "5/test-internet-info-processes/index.html": "41d9a9998aa1",
-  "6/index.html": "fb8a5171760d",
+  "5/test-internet-info-processes/index.html": "aaeff3fd9b84",
+  "6/index.html": "0868780a01bc",
   "6/lesson-collaboration/images/calendar.svg": "de808e757869",
   "6/lesson-collaboration/images/chat.svg": "af89ff67fc90",
   "6/lesson-collaboration/images/classroom.svg": "43f9a06289c1",
@@ -151,6 +151,7 @@ const FILES = {
   "6/practice-party-budget/index.html": "943a82eab16f",
   "6/practice-text-documents/index.html": "22e9b20ff236",
   "6/practice-text-editing/index.html": "1631bfcaa7f8",
+  "6/test-text-documents/index.html": "a22ef6f9f702",
   "7-morze/index.html": "9c85087abffb",
   "7-morze/lesson-address-book/index.html": "75601b75c6b6",
   "7-morze/lesson-binary-code/index.html": "a366413366ef",
@@ -307,7 +308,7 @@ const FILES = {
   "8/practice-references/index.html": "e10a2589f6c4",
   "8/practice-simple-calculations/index.html": "54b6bef4b26a",
   "8/practice-variables-types/index.html": "383601c3529d",
-  "8/test-programming/index.html": "60eafaa2b0be",
+  "8/test-programming/index.html": "2090078a6933",
   "9/index.html": "8ffee17e3753",
   "9/lesson-3d-extrude-groups/index.html": "8cd7dbe2e91d",
   "9/lesson-3d-models/index.html": "eeb41881949f",
@@ -402,8 +403,8 @@ const FILES = {
   "assets/fonts/roboto-latin-400-700.woff2": "0a44e0bb6ba5",
   "assets/fonts/roboto-latin-ext-400-700.woff2": "cdd53dc5576a",
   "assets/footer.js": "837b1f6d060a",
-  "assets/lesson.css": "40fae5f0fbec",
-  "assets/lesson.js": "6131e69aab69",
+  "assets/lesson.css": "fedb60f222ac",
+  "assets/lesson.js": "957acbd52423",
   "assets/logos/classroom.svg": "43f9a06289c1",
   "assets/logos/colab.svg": "8f8467735a0a",
   "assets/logos/commons.svg": "237a16a3b700",

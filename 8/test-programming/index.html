@@ -13,17 +13,13 @@
     --label:#D08A00; --bg:#F4F7FB; --line:#DCE6F1;
     --hud-bar:linear-gradient(90deg, #3776AB, #FFD43B);
   }
-  .rules{display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; margin-top:14px;}
-  @media (max-width:640px){ .rules{grid-template-columns:repeat(2, 1fr);} }
-  .rule{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:12px 12px 10px; text-align:center; font-size:14px;}
-  .rule b{display:block; font-family:'Baloo 2',sans-serif; font-size:26px; line-height:1.1; color:var(--accent);}
-  .rule svg{width:30px; height:30px; display:block; margin:0 auto 2px;}
 
   .quiz-q pre.py-code{width:fit-content; min-width:min(360px, 100%); max-width:100%; margin:14px auto 4px; font-size:14px;}
   .quiz-options code, .quiz-q code, .ms-card code, .mo-step code{font-family:var(--code-font); font-size:.93em; background:var(--accent-soft); border-radius:6px; padding:1px 6px;}
   .ms-card code, .mo-step code{background:transparent; padding:0;}
 
   /* ілюстрації над запитанням */
+  #testSection h2{max-width:none;}   /* назва розділу — в один рядок */
   .q-ill{display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin:0 0 14px;}
   .q-ill svg{width:100%; max-width:360px; height:auto; max-height:160px;}
   .lbox{display:inline-flex; flex-direction:column; align-items:flex-start;}
@@ -53,7 +49,6 @@
       <div class="hero-eyebrow">Інформатика · 8 клас · Тематична робота</div>
       <h1>Програмування</h1>
       <p>Перевір, що запам'ятав з розділу: програми й мови, змінні та типи даних, списки, введення й виведення, умови, цикли та функції.</p>
-      <button class="btn-primary" onclick="document.getElementById('testSection').scrollIntoView()">Почати</button>
     </div>
     <svg class="mascot" viewBox="0 0 140 140" fill="none" aria-hidden="true">
       <circle cx="70" cy="70" r="56" fill="#E8F0F8"/>
@@ -71,23 +66,6 @@
 </section>
 
 <div class="container">
-
-  <section class="block" data-guide>
-    <div class="step-label">Перед стартом</div>
-    <h2>Як проходити роботу</h2>
-    <div class="rules">
-      <div class="rule"><b id="nQ">24</b>завдання</div>
-      <div class="rule"><b id="nMax">—</b>нейрончиків можна заробити</div>
-      <div class="rule"><svg viewBox="0 0 24 24" fill="none"><line x1="16.2" y1="12" x2="20.3" y2="12" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="20.3" cy="12" r="1.2" fill="#FFC93C"/><line x1="14.1" y1="15.6" x2="16.6" y2="20" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.6" cy="20" r="1.2" fill="#FFC93C"/><line x1="9.9" y1="15.6" x2="7.4" y2="20" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.4" cy="20" r="1.2" fill="#FFC93C"/><line x1="7.8" y1="12" x2="3.7" y2="12" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="3.7" cy="12" r="1.2" fill="#FFC93C"/><line x1="9.9" y1="8.4" x2="7.4" y2="4" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="7.4" cy="4" r="1.2" fill="#FFC93C"/><line x1="14.1" y1="8.4" x2="16.6" y2="4" stroke="#FFC93C" stroke-width="1.6" stroke-linecap="round"/><circle cx="16.6" cy="4" r="1.2" fill="#FFC93C"/><circle cx="12" cy="12" r="4.4" fill="#FFC93C"/></svg>нейрончик за кожну правильну відповідь</div>
-      <div class="rule"><b>1</b>спроба</div>
-    </div>
-    <ul>
-      <li>Спершу впиши своє прізвище та ім'я — вони потраплять у посилання з результатами.</li>
-      <li>Обери відповідь — її ще можна змінити, поки не натиснув «Далі».</li>
-      <li>Після «Далі» повернутися до запитання не вийде.</li>
-      <li>Наприкінці натисни «Поділитися результатами» й надішли посилання вчителю.</li>
-    </ul>
-  </section>
 
   <section class="block" id="testSection">
     <div class="step-label">Тематична робота</div>
@@ -257,9 +235,6 @@ const questions = QUESTIONS.map(x=>{
   const order = shuffle(x.opts.map((_, i)=>i));
   return { q:x.q, opts:order.map(i=>x.opts[i]), correct:order.indexOf(x.correct) };
 });
-const max = QUESTIONS.reduce((s, x)=>s + (x.pairs || x.items || x.order || x.tf || [1]).length, 0);
-document.getElementById('nQ').textContent = QUESTIONS.length;
-document.getElementById('nMax').textContent = max;
 
 makeFinalQuiz('finalQuiz', questions, {
   html:true, askName:true, perCorrect:1, bonus:0, reveal:false, retake:false,

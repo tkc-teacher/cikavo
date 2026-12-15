@@ -816,6 +816,8 @@ function makeFinalQuiz(containerId, questions, {summary:text = '', perCorrect = 
     quizScore = [best, total]; t1 = Date.now();
     done();
     showCompletion();
+    // тематична робота завершена: правила «Перед стартом» і кнопка «Почати» вже не потрібні
+    if(!retake){ document.body.classList.add('test-done'); fin.section.scrollIntoView(); }
     if(attempt === 1 && bonus) addNeurons(bonus);
     if(!reveal) $('.quiz-score').innerHTML = `Правильних відповідей: <b>${score} з ${total}</b>`;
     summary();
@@ -844,8 +846,7 @@ function makeFinalQuiz(containerId, questions, {summary:text = '', perCorrect = 
     gate.className = 'name-gate';
     gate.innerHTML = `<label for="studentName">Твої прізвище та ім'я</label>
       <div class="ng-row"><input id="studentName" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Наприклад: Коваленко Олена">
-      <button class="btn-primary" type="submit" disabled>Почати роботу</button></div>
-      <p class="ng-hint">Вчитель побачить їх у посиланні з результатами. Після старту змінити не можна.</p>`;
+      <button class="btn-primary" type="submit" disabled>Почати роботу</button></div>`;
     box.before(gate);
     const inp = gate.querySelector('input'), go = gate.querySelector('button');
     inp.addEventListener('input', ()=>{ go.disabled = !NAME_RE.test(cleanName(inp.value)); });
