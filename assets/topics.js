@@ -9,7 +9,8 @@
    PLAN — масив семестрів { semester, themes:[…] } або одразу масив тем.
    Тема: { title, hours, short?, icon?, color?, practiceColor?, lessons:[…] } — practiceColor — колір «Практикуємо» (інакше контрастний до color).
    Урок: { title, link?, practice?:{title, link} | [{title, link}, …], test?, review?, short?, icon?, note?, kind? } —
-   test — тематична робота (кнопка «Перевіряємо»), review — урок-повторення до неї (кнопка «Повторюємо» в тій самій картці);
+   test — тематична робота (кнопка «Перевіряємо»), review — урок-повторення до неї (кнопка «Повторюємо» в тій самій картці;
+   review без test — урок-повторення з кнопкою «Повторюємо» замість «Вчимося», напр. з практичною);
    practice масивом — кілька практичних: кнопки «Практикуємо 1», «Практикуємо 2»…;
    note — короткий зміст під назвою (лише «Список»), kind: 'practice' | 'project' — бейдж «Практикум» / «Проєкт»;
    icon — ключ SVG-значка з assets/topic-icons.js (підключати перед topics.js) або емодзі;
@@ -85,6 +86,7 @@
       // з повторенням кнопки в кольорах уроку: «Повторюємо» — як «Вчимося», «Перевіряємо» — як «Практикуємо»
       + (l.review ? `<a class="btn-open" href="${l.review}">Повторюємо</a>` : '')
       + (l.test ? `<a class="${l.review ? 'btn-practice' : 'btn-open btn-test'}" href="${l.test}">Перевіряємо</a>`
+        : l.review ? ''
         : l.link ? `<a class="btn-open" href="${l.link}">Вчимося</a>`
         : `<span class="tag-soon">Скоро</span>`);
   }
@@ -109,7 +111,7 @@
   /* ---------- «Картки» ---------- */
   function lessonCard(l){
     const i = numbers.get(l);
-    const ready = l.link || l.test;
+    const ready = l.link || l.test || l.review;
     const cls = l.test && !l.review ? 'lc test' : ready ? 'lc ready' : 'lc soon';
     const ico = l.test ? (l.icon || (isSvg('trophy') ? 'trophy' : '🏆')) : l.icon;
     const head = `${ico ? `<span class="lc-num">${l.test ? '✓' : i}</span>` : ''}
@@ -120,7 +122,7 @@
     const go = l.test ? 'Перевіряємо' : 'Вчимося';
     return `<div class="${cls}" title="${esc(l.title)}">
         ${head}
-        ${l.review ? `<a class="lc-main" href="${l.review}"><span>Повторюємо</span></a><a class="lc-prac" href="${l.test}">Перевіряємо</a>`
+        ${l.review ? `<a class="lc-main" href="${l.review}"><span>Повторюємо</span></a>${l.test ? `<a class="lc-prac" href="${l.test}">Перевіряємо</a>` : ''}`
           : ready ? `<a class="lc-main" href="${href}"><span>${go}</span></a>` : `<span class="lc-soon">Скоро</span>`}
         ${pracHTML(l, 'lc-prac')}
       </div>`;

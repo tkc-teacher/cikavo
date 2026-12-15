@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Моя зима в Google Презентаціях</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#7048E8,#F59F00); --accent:#7048E8; --accent-dark:#5233B8; --accent-soft:#F0EBFF; --bg:#F7F5FF; --line:#E2DCF7; }
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:20px; line-height:1; display:inline-block; vertical-align:middle; white-space:nowrap; direction:ltr; font-feature-settings:'liga'; overflow:hidden; width:1em;}
+  .g{font-family:'Roboto',sans-serif; font-size:14px; color:#1F1F1F;}
+  kbd{display:inline-block; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13.5px; line-height:1; padding:4px 7px 3px; border-radius:6px; background:#fff; border:1.5px solid #CFC6F2; box-shadow:0 2px 0 #CFC6F2; white-space:nowrap;}
+  .hlt{outline:2.5px solid #FAB005; outline-offset:1px; border-radius:6px;}
+
+  /* Слайд: усе в cqw, тож текст масштабується разом зі слайдом */
+  .sl{aspect-ratio:16/9; background:#fff; border:1px solid #DADCE0; border-radius:6px; position:relative; overflow:hidden; font-family:'Roboto',sans-serif; container-type:inline-size;}
+  .sl::before{content:''; position:absolute; left:0; right:0; bottom:0; height:7%; background:linear-gradient(90deg,#7048E8 60%,#F59F00 60%);}
+  .sl > *{position:relative; z-index:1;}
+  .sl h4{font-weight:700; color:#5233B8; margin:0;}
+  .sl.title{display:flex; flex-direction:column; justify-content:center; padding:0 8%;}
+  .sl.title h4{font-size:11cqw; line-height:1.08; margin-bottom:3cqw;}
+  .sl.title p{font-size:5.6cqw; margin:0; color:#5F6368;}
+  .sl.body{padding:5.5% 7%;}
+  .sl.body h4{font-size:8cqw; margin-bottom:4cqw;}
+  .sl.body .cols{display:grid; grid-template-columns:1.3fr 1fr; gap:5cqw; align-items:center;}
+  .sl.body ul{margin:0; padding-left:6cqw;}
+  .sl.body li{font-size:5cqw; line-height:1.25; margin:0 0 2.4cqw; color:#3C4043;}
+  .sl.only{padding:6% 7%;} .sl.only h4{font-size:8cqw;}
+  .sl.end{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;}
+  .sl.end h4{font-size:10cqw;}
+  .sl .rid{font-size:6cqw; color:#3C4043; margin:2cqw 0 5cqw;}
+  .sl .ice{width:40cqw; margin-top:3cqw;} .sl .ice svg{width:100%; height:auto; display:block; border-radius:2cqw;}
+  .sl .photo{aspect-ratio:1; border-radius:2cqw; background:#E7F5FF; display:flex; align-items:center; justify-content:center; overflow:hidden;}
+  .sl .photo svg{width:100%; height:100%;}
+  .sl .tree{width:17cqw; margin:1cqw 0 3cqw;} .sl .tree svg{width:100%; height:auto; display:block;}
+  .mine{background:#FFF3BF; box-shadow:0 0 0 .5cqw #FAB005; border-radius:1cqw; padding:0 1cqw;}
+  .bt{position:relative; display:inline-block; font-weight:700; font-size:6cqw; color:#fff; background:#2F9E44; border-radius:3.5cqw; padding:2cqw 6cqw; box-shadow:0 1cqw 0 rgba(0,0,0,.18);}
+  .bt .to{position:absolute; right:-4cqw; top:-4.5cqw; background:#FAB005; color:#3C2A1E; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:4.4cqw; line-height:1; padding:1.2cqw 2cqw .9cqw; border-radius:99px; white-space:nowrap;}
+  .bt.sel{outline:.5cqw solid #1A73E8; outline-offset:.8cqw;}
+
+  .deck{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px;}
+  @media (max-width:640px){ .deck{grid-template-columns:1fr;} }
+  .deck figure{margin:0;}
+  .deck figcaption{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13.5px; color:var(--accent-dark); margin-bottom:4px;}
+  .legend{font-size:14px; color:var(--ink-soft); margin:10px 0 0;}
+  .legend .mine{font-size:13px; padding:1px 6px; box-shadow:0 0 0 2px #FAB005;}
+
+  /* Кадри-ілюстрації: кадр → стрілка → кадр */
+  .flow{display:flex; align-items:flex-start; gap:8px; margin:10px 0 8px;}
+  .fl{flex:1 1 0; min-width:0;}
+  .fl-n{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:13.5px; color:var(--accent-dark); margin-bottom:5px; line-height:1.2;}
+  .fl-arr{align-self:center; color:#A99BDB;}
+  .fl-arr .ms{font-size:24px;}
+  @media (max-width:640px){ .flow{flex-direction:column; align-items:stretch;} .fl-arr{text-align:center;} .fl-arr .ms{transform:rotate(90deg);} }
+
+  /* Меню й панелі Google */
+  .pop{background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.2); padding:6px 0; font-size:13px;}
+  .pop > div{display:flex; align-items:center; gap:12px; padding:7px 14px; white-space:nowrap;}
+  .pop .ms{color:#444746; font-size:18px;}
+  .pop .sub{margin-left:auto;}
+  .pop hr{border:0; border-top:1px solid #E1E3E1; margin:5px 0;}
+  .pop .on{background:#E3EAF8; box-shadow:inset 0 0 0 2.5px #FAB005;}
+  .shapes{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; padding:10px; background:#fff; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,.2); width:max-content; margin-top:8px;}
+  .shapes i{width:26px; height:18px; border:2px solid #5F6368; display:block; margin:4px;}
+  .shapes i.r{border-radius:6px;} .shapes i.o{border-radius:50%;} .shapes i.on{outline:2.5px solid #FAB005; outline-offset:3px; background:#E3EAF8;}
+  .shapes i.t{border:none; width:0; height:0; border-left:13px solid transparent; border-right:13px solid transparent; border-bottom:20px solid #5F6368; margin:4px auto;}
+  .linkbox{background:#fff; border-radius:8px; box-shadow:0 2px 10px rgba(0,0,0,.22); padding:12px; font-size:13px;}
+  .linkbox .grp{display:flex; align-items:center; gap:10px; padding:6px 4px; font-weight:500;}
+  .linkbox .grp .ms{color:#444746; font-size:18px;}
+  .linkbox .it{padding:6px 4px 6px 32px; border-radius:4px;}
+  .linkbox .it.on{background:#E3EAF8; box-shadow:inset 0 0 0 2.5px #FAB005;}
+  .themes{display:grid; grid-template-columns:1fr 1fr; gap:8px; max-width:340px; background:#fff; border:1px solid #DADCE0; border-radius:8px; padding:10px;}
+  .themes .sl{border-radius:4px;}
+  .themes .on{box-shadow:0 0 0 3px #1A73E8;}
+  .th-dark{background:#212529;} .th-dark h4{color:#fff !important;} .th-dark::before{background:#FCC419;}
+  .th-loud{background:#E64980;} .th-loud h4{color:#FFD43B !important;} .th-loud::before{background:#7950F2;}
+  .th-plain::before{display:none;} .th-plain h4{color:#1F1F1F !important;}
+  .gs-show{display:inline-flex; align-items:center; gap:6px; border:1px solid #747775; border-radius:999px; padding:6px 12px; font-weight:500; font-size:13px; white-space:nowrap; background:#fff;}
+  .gs-show .ms{font-size:18px;}
+  .rules{margin:8px 0 0; padding-left:20px;}
+  .rules li{margin-bottom:3px;}
+</style>
+</head>
+<body data-hud="5 клас · Практична · Моя зима">
+
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 5 клас · Комп'ютерні презентації</div>
+    <h1>❄️ Моя зима</h1>
+    <p>П'ять слайдів про твою зиму.</p>
+    <div class="meta"><span>⏱ 25 хв</span><span><img src="../../assets/logos/slides.svg" alt="">Google Презентації</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="deck">
+      <figure><figcaption>Слайд 1 · титульний</figcaption><div class="sl" data-sl="title"></div></figure>
+      <figure><figcaption>Слайд 2 · що я люблю</figcaption><div class="sl" data-sl="love"></div></figure>
+      <figure><figcaption>Слайд 3 · загадка</figcaption><div class="sl" data-sl="riddle"></div></figure>
+      <figure><figcaption>Слайд 4 · відгадка</figcaption><div class="sl" data-sl="answer"></div></figure>
+      <figure><figcaption>Слайд 5 · привітання</figcaption><div class="sl" data-sl="end"></div></figure>
+    </div>
+    <p class="legend"><span class="mine">Жовте</span> — пишеш своє. <b>→ N</b> — куди веде кнопка.</p>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи презентацію</h3>
+        <div class="variants">
+          <div class="variant">
+            <div class="v-title">🎓 Через Google Classroom</div>
+            <ol>
+              <li>Відкрий завдання → <span class="menu">Переглянути вказівки</span>.</li>
+              <li><span class="menu">Додати або створити → Презентації</span>.</li>
+            </ol>
+          </div>
+          <div class="variant">
+            <div class="v-title">📁 Через Google Диск</div>
+            <ol>
+              <li><span class="menu">+ Створити</span>.</li>
+              <li><span class="menu">Google Презентації</span>.</li>
+            </ol>
+          </div>
+        </div>
+        <p>Назви її: <b>Моя зима — Прізвище</b>.</p>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Тема й титульний слайд</h3>
+        <ol>
+          <li><span class="menu">Слайд → Змінити тему</span> → обери тему, на якій текст добре видно.</li>
+          <li>На слайді 1 напиши <b>Моя зима</b>, а нижче — своє ім'я, прізвище й клас.</li>
+        </ol>
+        <div class="flow g">
+          <div class="fl"><div class="fl-n">Панель «Теми»</div>
+            <div class="themes">
+              <div class="sl th-plain" data-sl="mini"></div>
+              <div class="sl on" data-sl="mini"></div>
+              <div class="sl th-dark" data-sl="mini"></div>
+              <div class="sl th-loud" data-sl="mini"></div>
+            </div>
+          </div>
+          <div class="fl-arr"><span class="ms">arrow_forward</span></div>
+          <div class="fl"><div class="fl-n">Слайд 1</div><div class="sl" data-sl="title"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Що ти любиш узимку?</h3>
+        <ol>
+          <li>Додай ще 4 слайди: <kbd>Ctrl</kbd> + <kbd>M</kbd>.</li>
+          <li>На слайді 2 напиши заголовок <b>Що я люблю взимку</b>.</li>
+          <li>Нижче — <b>3 свої пункти</b>, по 1–3 слова. Новий пункт — <kbd>Enter</kbd>.</li>
+          <li>Виділи пункти й постав шрифт <b>24</b> або більше.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Додай картинку</h3>
+        <ol>
+          <li><span class="menu">Вставити → Зображення → Пошук в Інтернеті</span>.</li>
+          <li>Напиши, що шукаєш (наприклад, <i>ковзани</i>), і натисни <kbd>Enter</kbd>.</li>
+          <li>Обери чітку картинку до теми → <span class="menu">Вставити</span>.</li>
+          <li>Перетягни її праворуч. Розмір — лише за <b>кутовий</b> квадратик.</li>
+        </ol>
+        <div class="flow g">
+          <div class="fl"><div class="fl-n">Вставити → Зображення</div>
+            <div class="pop">
+              <div><span class="ms">text_fields</span>Текстове поле</div>
+              <div class="on"><span class="ms">image</span>Зображення<span class="ms sub">arrow_right</span></div>
+              <div><span class="ms">category</span>Фігура<span class="ms sub">arrow_right</span></div>
+              <hr>
+              <div><span class="ms">upload</span>Завантажити з комп'ютера</div>
+              <div class="on"><span class="ms">search</span>Пошук в Інтернеті</div>
+              <div><span class="ms">add_to_drive</span>Диск</div>
+            </div>
+          </div>
+          <div class="fl-arr"><span class="ms">arrow_forward</span></div>
+          <div class="fl"><div class="fl-n">Слайд 2</div><div class="sl" data-sl="love"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Загадка і відгадка</h3>
+        <ol>
+          <li>Слайд 3: заголовок <b>Відгадай загадку!</b>, нижче — <b>Біла морквина взимку росте.</b></li>
+          <li>Слайд 4: заголовок <b>Це бурулька!</b> і картинка бурульки.</li>
+          <li>Слайд 5: заголовок <b>Гарної зими!</b></li>
+        </ol>
+        <div class="flow g">
+          <div class="fl"><div class="fl-n">Слайд 3</div><div class="sl" data-sl="riddleText"></div></div>
+          <div class="fl-arr"><span class="ms">arrow_forward</span></div>
+          <div class="fl"><div class="fl-n">Слайд 4</div><div class="sl" data-sl="answer"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">6</div>
+      <div>
+        <h3>Дві кнопки</h3>
+        <ol>
+          <li>На слайді 3: <span class="menu">Вставити → Фігура → Фігури</span> → прямокутник. Протягни мишею.</li>
+          <li>Двічі клацни її й напиши <b>Відповідь</b>.</li>
+          <li>Клацни кнопку → <kbd>Ctrl</kbd> + <kbd>K</kbd> → <span class="menu">Слайди в цій презентації</span> → <b>Слайд 4</b> → <span class="menu">Застосувати</span>.</li>
+          <li>Так само на слайді 5 — кнопка <b>На початок</b> → <b>Слайд 1</b>.</li>
+        </ol>
+        <div class="flow g">
+          <div class="fl">
+            <div class="pop">
+              <div><span class="ms">image</span>Зображення<span class="ms sub">arrow_right</span></div>
+              <div class="on"><span class="ms">category</span>Фігура<span class="ms sub">arrow_right</span></div>
+            </div>
+            <div class="shapes"><i></i><i class="r on"></i><i class="o"></i><i class="t"></i></div>
+          </div>
+          <div class="fl-arr"><span class="ms">arrow_forward</span></div>
+          <div class="fl"><div class="sl" data-sl="endSel"></div></div>
+          <div class="fl-arr"><span class="ms">arrow_forward</span></div>
+          <div class="fl">
+            <div class="linkbox">
+              <div class="grp"><span class="ms">slideshow</span>Слайди в цій презентації</div>
+              <div class="it on">Слайд 1: Моя зима</div>
+              <div class="it">Слайд 2: Що я люблю взимку</div>
+              <div class="it">Слайд 3: Відгадай загадку!</div>
+              <div class="it">Слайд 4: Це бурулька!</div>
+              <div class="it">Слайд 5: Гарної зими!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">7</div>
+      <div>
+        <h3>Перевір і покажи</h3>
+        <ul class="rules">
+          <li>на слайді 2 — не більше 3 пунктів, шрифт від 24;</li>
+          <li>текст добре видно на тлі;</li>
+          <li>картинка чітка, до теми, не сплющена.</li>
+        </ul>
+        <p>Клацни слайд 1 → <span class="gs-show hlt g"><span class="ms">slideshow</span>Слайд-шоу</span>. Гортай <kbd>→</kbd>, на слайдах 3 і 5 клацай кнопки. Вийти — <kbd>Esc</kbd>.</p>
+        <div class="check-val">Готово, якщо 5 слайдів як на зразку й обидві кнопки працюють.</div>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+<footer><span class="page-name">Практична робота · «Моя зима» · 5 клас</span></footer>
+
+<script src="../../assets/practice.js"></script>
+<script>
+const SKATE = `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#E7F5FF"/><circle cx="18" cy="16" r="2" fill="#fff"/><circle cx="80" cy="12" r="2" fill="#fff"/><circle cx="62" cy="26" r="2" fill="#fff"/><path d="M30 20 H52 V52 Q72 54 78 62 Q80 70 72 70 H30Z" fill="#7048E8"/><path d="M36 28 H50 M36 36 H50 M36 44 H50" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="30" y="66" width="50" height="8" rx="2" fill="#5233B8"/><path d="M34 74 V82 M74 74 V82" stroke="#868E96" stroke-width="3"/><path d="M22 84 H84 Q92 84 90 78" stroke="#ADB5BD" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const TREE = `<svg viewBox="0 0 100 100"><rect x="45" y="78" width="10" height="16" fill="#8C5A3C"/><path d="M50 8 L22 46 H36 L16 80 H84 L64 46 H78Z" fill="#2F9E44"/><circle cx="40" cy="58" r="4" fill="#E03131"/><circle cx="60" cy="66" r="4" fill="#FAB005"/><circle cx="54" cy="40" r="4" fill="#7048E8"/><circle cx="36" cy="72" r="4" fill="#FAB005"/><path d="M50 2 l3 6 h6 l-5 4 2 6 -6 -4 -6 4 2 -6 -5 -4 h6z" fill="#FCC419"/></svg>`;
+const ICICLE = `<svg viewBox="0 0 120 70"><rect width="120" height="70" fill="#E7F5FF"/><path d="M0 0 H120 V10 Q60 16 0 10Z" fill="#fff"/><path d="M14 10 L20 40 L26 11Z M34 12 L42 62 L50 13Z M58 13 L63 34 L68 13Z M76 13 L83 52 L90 12Z M98 11 L103 30 L108 11Z" fill="#A5D8FF" stroke="#4DABF7" stroke-width="1.5"/><path d="M38 18 L42 46 M80 18 L83 40" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="42" cy="66" r="2" fill="#74C0FC"/></svg>`;
+const SLIDES = {
+  title: ['title', '<h4>Моя зима</h4><p><span class="mine">Олена Коваль, 5-А клас</span></p>'],
+  mini:  ['title', '<h4>Заголовок</h4><p>Підзаголовок</p>'],
+  love:  ['body', `<h4>Що я люблю взимку</h4><div class="cols"><ul><li><span class="mine">Ковзанка</span></li><li><span class="mine">Какао з корицею</span></li><li><span class="mine">Ліплю фортецю</span></li></ul><div class="photo">${SKATE}</div></div>`],
+  end:   ['end', `<h4>Гарної зими!</h4><div class="tree">${TREE}</div><span class="bt">На початок<span class="to">→ 1</span></span>`],
+  riddle:['end', '<h4>Відгадай загадку!</h4><p class="rid">Біла морквина взимку росте.</p><span class="bt">Відповідь<span class="to">→ 4</span></span>'],
+  riddleText:['end', '<h4>Відгадай загадку!</h4><p class="rid">Біла морквина взимку росте.</p>'],
+  answer:['end', `<h4>Це бурулька!</h4><div class="ice">${ICICLE}</div>`],
+  endSel:['end', `<h4>Гарної зими!</h4><div class="tree">${TREE}</div><span class="bt sel">На початок</span>`]
+};
+document.querySelectorAll('[data-sl]').forEach(el=>{
+  const [kind, html] = SLIDES[el.dataset.sl];
+  el.classList.add(kind); el.innerHTML = html;
+});
+</script>
+
+</body>
+</html>

@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '0f1d55c5c3c7';
+const VERSION = '9fd3aafe42d5';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -24,7 +24,7 @@ const FILES = {
   "1/lesson-mouse/index.html": "466b82d46eb9",
   "1/lesson-power-on-off/index.html": "594eb2458278",
   "1/lesson-program-window/index.html": "854b32d9afba",
-  "5/index.html": "66c1cc454071",
+  "5/index.html": "1b99d07c2263",
   "5/lesson-classroom-intro/index.html": "084848ae855a",
   "5/lesson-computer-systems/images/blok-zhyvlennya.jpg": "bc75061070f3",
   "5/lesson-computer-systems/images/materynska-plata.jpg": "6cff84da6e0d",
@@ -71,6 +71,7 @@ const FILES = {
   "5/lesson-networks-internet/images/starlink-launch.jpg": "abbcd8d7acab",
   "5/lesson-networks-internet/images/starlink-ukraine.jpg": "f96c02180d0f",
   "5/lesson-networks-internet/index.html": "cc086ebabc77",
+  "5/lesson-presentation-review/index.html": "ef770d8739e1",
   "5/lesson-presentation-script/index.html": "68296b409846",
   "5/lesson-presentation-software/index.html": "fb48bed86e8e",
   "5/lesson-web-search/images/bing.svg": "ff0f5b38b23f",
@@ -94,6 +95,7 @@ const FILES = {
   "5/practice-info-reliability/images/pile-6.svg": "6e547cee2ddd",
   "5/practice-info-reliability/images/pile-7.svg": "ce6cef58089e",
   "5/practice-info-reliability/index.html": "1726d6feeb6d",
+  "5/practice-presentation-review/index.html": "44b6722816c6",
   "5/practice-presentation-script/index.html": "5bfdfff05659",
   "5/practice-presentation-software/index.html": "7f1359a26fa6",
   "5/test-internet-info-processes/images/bing.svg": "ff0f5b38b23f",
@@ -420,7 +422,7 @@ const FILES = {
   "assets/skulpt/skulpt.min.js": "1a319d8eedf3",
   "assets/topic-icons.js": "a16dda910dcb",
   "assets/topics.css": "d01bde2517e9",
-  "assets/topics.js": "82ffad3bd34e",
+  "assets/topics.js": "7018f350d3e1",
   "index.html": "cde8a03822fb",
   "labs/avatar-maker/index.html": "d69159521977",
   "labs/avatar-maker/logo.svg": "9dea4c88ab3a",
