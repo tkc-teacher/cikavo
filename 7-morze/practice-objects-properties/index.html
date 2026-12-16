@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практична робота: Інтернет-магазин гаджетів — Об'єкти та їх властивості</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/practice.css">
+<style>
+  :root{ --hud-bar:linear-gradient(90deg,#2B9348,#D6336C); --accent:#2B9348; --accent-dark:#1E6E35; --accent-soft:#E5F5E9; --bg:#F5FAF6; --line:#DCEBDF; --ink:#17301F; --ink-soft:#4D6455; }
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:1.15em; line-height:1; display:inline-block; vertical-align:-.2em; letter-spacing:normal; text-transform:none; white-space:nowrap; direction:ltr; -webkit-font-smoothing:antialiased; font-feature-settings:'liga'; font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 20; overflow:hidden; width:1em; margin-right:3px; color:#444746;}
+  .menu{white-space:normal;}
+  /* Каталог */
+  .cat{border-collapse:collapse; font-size:13.5px; background:#fff; min-width:100%;}
+  .cat th, .cat td{border:1px solid #DADCE0; padding:6px 10px; white-space:nowrap;}
+  .cat th{background:#DCE8FB; font-weight:700; text-align:center; font-size:12.5px;}
+  .cat td{text-align:right;}
+  .cat td.n{text-align:left; font-weight:700; background:#D9F2DF;}
+  .cat td.n svg{width:14px; height:22px; vertical-align:-6px; margin-right:7px;}
+  .cat td.c{text-align:left;}
+  .cat mark{border-radius:3px; padding:0 2px;}
+  .legend{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 0;}
+  .legend span{font-size:13px; font-weight:700; padding:3px 10px; border-radius:999px;}
+  .lg-o{background:#D9F2DF; color:#1E6E35;} .lg-p{background:#DCE8FB; color:#1A4E9A;} .lg-v{background:#FCE8EF; color:#A61E4D;}
+  /* Покупці */
+  .buyers{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:10px 0;}
+  .buyer{background:#fff; border:2px solid var(--b); border-radius:16px; padding:12px 14px; position:relative; display:flex; flex-direction:column;}
+  .buyer .who{display:flex; align-items:center; gap:10px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:17px; color:var(--ink);}
+  .buyer .who span{font-size:30px;}
+  .buyer p{margin:6px 0 10px; font-size:14.5px;}
+  .buyer .hl{align-self:flex-start; margin-top:auto; font-size:12.5px; font-weight:700; background:var(--b); border-radius:6px; padding:2px 8px;}
+  .b1{--b:#FFE066;} .b2{--b:#8CE99A;} .b3{--b:#A5D8FF;}
+  /* Зразок документа */
+  .doc{background:#fff; border:1px solid #DADCE0; border-radius:4px; box-shadow:0 1px 3px rgba(0,0,0,.12); padding:22px 26px; font-family:'Roboto',sans-serif; font-size:13px; color:#202124; overflow-x:auto;}
+  .doc h4{font-size:20px; margin:0 0 10px; font-weight:500;}
+  .doc .cat{font-size:12px;}
+  .doc .cat th, .doc .cat td{padding:4px 7px;}
+  .doc .cat th{background:#fff;} .doc .cat td.n{background:#fff;}
+  .doc .mine{background:#FFF8DC; color:#8A6D00; font-style:italic;}
+  .doc ol{margin:10px 0 0; padding-left:22px;}
+  .copy-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:10px 0 4px;}
+  .copy-btn{display:inline-flex; align-items:center; gap:6px; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; background:var(--accent); color:#fff; border:0; border-radius:999px; padding:8px 18px; cursor:pointer; transition:background .15s ease;}
+  .copy-btn:hover{background:var(--accent-dark);}
+  .copy-btn .ms{color:#fff; margin:0;}
+  .copy-msg{font-size:13.5px; font-weight:700; color:#137333;}
+  #clip{position:fixed; left:-9999px; top:0;}
+</style>
+</head>
+<body data-hud="7 клас · Практична · Магазин гаджетів">
+<div class="container">
+
+  <section class="p-hero">
+    <div class="p-eyebrow">Практична робота · 7 клас · Об'єкти та їх властивості</div>
+    <h1>📱 Інтернет-магазин гаджетів</h1>
+    <p>Ти — консультант магазину «Гаджетленд». Порівняй властивості смартфонів і допоможи покупцям обрати.</p>
+    <div class="meta"><span>⏱ 20–25 хв</span><span><img src="../../assets/logos/docs.svg" alt="">Google Документи</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Каталог</h2>
+    <p>Кожен смартфон — об'єкт, кожен стовпець — властивість.</p>
+    <div class="sheet-wrap"><table class="cat" id="catalog"></table></div>
+    <div class="legend"><span class="lg-o">Об'єкти</span><span class="lg-p">Властивості</span><span class="lg-v">Значення — у клітинках</span></div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покупці</h2>
+    <div class="buyers">
+      <div class="buyer b1"><div class="who"><span>👵</span>Бабуся Ганна</div>
+        <p>«Погано бачу дрібне — екран від <b>6,7″</b>. Маю до <b>8 000 грн</b>».</p><span class="hl">жовтий</span></div>
+      <div class="buyer b2"><div class="who"><span>👦</span>Максим</div>
+        <p>«Граю в ігри — оперативна пам'ять від <b>12 ГБ</b>. Маю до <b>20 000 грн</b>».</p><span class="hl">зелений</span></div>
+      <div class="buyer b3"><div class="who"><span>👧</span>Софія</div>
+        <p>«Веду блог — камера від <b>100 Мп</b>. Маю до <b>15 000 грн</b>».</p><span class="hl">блакитний</span></div>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Що має вийти</h2>
+    <div class="doc">
+      <h4>Гаджетленд</h4>
+      <div id="sampleDoc"></div>
+      <ol>
+        <li>Ганні раджу <mark style="background:#FFE066">…</mark>, бо …</li>
+        <li>Максиму раджу <mark style="background:#8CE99A">…</mark>, бо …</li>
+        <li>Софії раджу <mark style="background:#A5D8FF">…</mark>, бо …</li>
+        <li class="mine">Мої вимоги: … Мені підходить …, бо …</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="p-section">
+    <h2>Покроково</h2>
+
+    <div class="guide-card">
+      <div class="g-num">1</div>
+      <div>
+        <h3>Створи документ</h3>
+        <div class="variants">
+          <div class="variant">
+            <div class="v-title">🎓 Через Google Classroom</div>
+            <ol>
+              <li>Відкрий завдання → <span class="menu">Переглянути вказівки</span>.</li>
+              <li>У блоці «Ваша робота»: <span class="menu">Додати або створити → Документи</span>.</li>
+            </ol>
+          </div>
+          <div class="variant">
+            <div class="v-title">📁 Через Google Диск</div>
+            <ol>
+              <li><span class="menu">Створити → Google Документи</span>.</li>
+              <li>Назви файл: <b>Гаджетленд — Прізвище</b>.</li>
+            </ol>
+          </div>
+        </div>
+        <ul>
+          <li>Перший рядок — заголовок <b>Гаджетленд</b>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">2</div>
+      <div>
+        <h3>Встав каталог</h3>
+        <ol>
+          <li>Натисни кнопку — каталог скопіюється.</li>
+          <li>У документі під заголовком натисни <b>Ctrl + V</b> (на Mac — <b>⌘ + V</b>).</li>
+        </ol>
+        <div class="copy-row">
+          <button class="copy-btn" id="copyBtn"><span class="ms">content_copy</span>Скопіювати каталог</button>
+          <span class="copy-msg" id="copyMsg"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">3</div>
+      <div>
+        <h3>Бабуся Ганна</h3>
+        <ol>
+          <li>Переглянь стовпці <b>Екран</b> і <b>Ціна</b>. Знайди смартфон, у якого підходять <b>обидва</b> значення.</li>
+          <li>Виділи його назву й ці два значення → <span class="menu"><span class="ms">ink_highlighter</span>Колір виділення</span> → жовтий.</li>
+          <li>Під таблицею напиши: <b>1. Ганні раджу …, бо …</b> — назви значення властивостей.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">4</div>
+      <div>
+        <h3>Максим і Софія</h3>
+        <ul>
+          <li>Так само знайди смартфони для Максима (виділення — <b>зелений</b>) і Софії (<b>блакитний</b>).</li>
+          <li>Допиши пункти 2 і 3.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="guide-card">
+      <div class="g-num">5</div>
+      <div>
+        <h3>Смартфон для мене</h3>
+        <ol>
+          <li>Подумай, для чого тобі смартфон. Обери <b>2–3 властивості</b>, важливі саме для тебе.</li>
+          <li>Допиши пункт 4: <b>Мої вимоги: …</b> — властивості й потрібні значення.</li>
+          <li>Знайди в каталозі смартфон, що підходить за всіма вимогами: <b>Мені підходить …, бо …</b></li>
+        </ol>
+      </div>
+    </div>
+
+  </section>
+</div>
+<footer><span class="page-name">Практична робота · «Інтернет-магазин гаджетів» · 7 клас</span></footer>
+<script src="../../assets/practice.js"></script>
+<div id="clip"></div>
+<script>
+// Каталог: одне джерело для таблиці на сторінці, зразка й кнопки «Скопіювати каталог»
+const HEAD = ['Смартфон', 'Ціна, грн', 'Екран, дюйми', 'Оперативна пам\'ять, ГБ', 'Пам\'ять для файлів, ГБ', 'Камера, Мп', 'Батарея, мА·год', 'Колір'];
+const PHONES = [
+  // назва, ціна, екран, ОЗП, пам'ять, камера, батарея, колір, колір корпусу
+  ['Комета S',     7500,  6.1, 6,  128, 50,  4000, 'чорний',  '#343A40'],
+  ['Блиск 12',     8000,  6.8, 4,  128, 50,  6000, 'синій',   '#1C7ED6'],
+  ['Карпати Pro',  19000, 6.7, 12, 256, 50,  5000, 'зелений', '#2F9E44'],
+  ['Пульсар Mini', 12500, 5.9, 8,  256, 108, 4200, 'рожевий', '#E64980'],
+  ['Орбіта X',     23000, 6.8, 16, 512, 200, 5500, 'сірий',   '#868E96'],
+  ['Нова Lite',    6000,  6.5, 4,  64,  13,  5000, 'білий',   '#F1F3F5']
+];
+const fmt = v => typeof v === 'number' ? (v >= 1000 ? v.toLocaleString('uk-UA') : String(v).replace('.', ',')) : v;
+const phoneSVG = c => `<svg viewBox="0 0 14 22" aria-hidden="true"><rect x="1" y="1" width="12" height="20" rx="2.5" fill="${c}" stroke="#17301F" stroke-width="1.2"/><rect x="2.8" y="3" width="8.4" height="14" rx="1" fill="#E7F5FF"/></svg>`;
+
+function table(icons){
+  return '<tr>' + HEAD.map(h=>`<th>${h}</th>`).join('') + '</tr>'
+    + PHONES.map(p=>'<tr>' + p.slice(0, 8).map((v, j)=>
+        j === 0 ? `<td class="n">${icons ? phoneSVG(p[8]) : ''}${v}</td>`
+        : `<td${j === 7 ? ' class="c"' : ''}>${fmt(v)}</td>`).join('') + '</tr>').join('');
+}
+document.getElementById('catalog').innerHTML = table(true);
+document.getElementById('sampleDoc').innerHTML = `<table class="cat">${table(false)}</table>`;
+
+// Копіювання: таблиця HTML (Google Документи вставлять її таблицею) + запасний текст
+const html = `<table border="1" style="border-collapse:collapse">${table(false).replace(/<th>/g, '<th><b>').replace(/<\/th>/g, '</b></th>')}</table>`;
+const text = [HEAD, ...PHONES.map(p=>p.slice(0, 8).map(fmt))].map(r=>r.join('\t')).join('\n');
+const msg = document.getElementById('copyMsg');
+document.getElementById('copyBtn').addEventListener('click', async ()=>{
+  let ok = false;
+  try{
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([html], {type:'text/html'}),
+      'text/plain': new Blob([text], {type:'text/plain'})
+    })]);
+    ok = true;
+  }catch(e){
+    // Запасний спосіб: виділити приховану таблицю й скопіювати
+    const box = document.getElementById('clip');
+    box.innerHTML = html;
+    const r = document.createRange(); r.selectNodeContents(box);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    try{ ok = document.execCommand('copy'); }catch(_){}
+    sel.removeAllRanges(); box.innerHTML = '';
+  }
+  msg.style.color = ok ? '#137333' : '#B3261E';
+  msg.textContent = ok ? '✓ Скопійовано! Тепер встав у документ.' : 'Не вдалося скопіювати — виділи каталог мишею й натисни Ctrl+C.';
+});
+</script>
+</body>
+</html>

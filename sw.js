@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '6ef87cb54b9a';
+const VERSION = '066de4f9bea3';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -152,7 +152,7 @@ const FILES = {
   "6/practice-text-documents/index.html": "22e9b20ff236",
   "6/practice-text-editing/index.html": "1631bfcaa7f8",
   "6/test-text-documents/index.html": "a22ef6f9f702",
-  "7-morze/index.html": "d2717ad59c2c",
+  "7-morze/index.html": "2a1f646e70b5",
   "7-morze/lesson-address-book/index.html": "75601b75c6b6",
   "7-morze/lesson-binary-code/index.html": "a366413366ef",
   "7-morze/lesson-cloud-services/images/classroom.svg": "43f9a06289c1",
@@ -191,6 +191,7 @@ const FILES = {
   "7-morze/practice-info-data-knowledge/index.html": "f29edf45d236",
   "7-morze/practice-info-trash/images/case-photo.jpg": "7061d3bd00b7",
   "7-morze/practice-info-trash/index.html": "2e86460341be",
+  "7-morze/practice-objects-properties/index.html": "2efc7750ccb9",
   "7-morze/practice-tech-diagnostics/index.html": "b7540f8804ff",
   "7/index.html": "1dfa20c9cf36",
   "7/lesson-browser/images/chrome.png": "473ec12b2dff",
