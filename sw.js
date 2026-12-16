@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '99680b409116';
+const VERSION = '6ef87cb54b9a';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -152,7 +152,7 @@ const FILES = {
   "6/practice-text-documents/index.html": "22e9b20ff236",
   "6/practice-text-editing/index.html": "1631bfcaa7f8",
   "6/test-text-documents/index.html": "a22ef6f9f702",
-  "7-morze/index.html": "9c85087abffb",
+  "7-morze/index.html": "d2717ad59c2c",
   "7-morze/lesson-address-book/index.html": "75601b75c6b6",
   "7-morze/lesson-binary-code/index.html": "a366413366ef",
   "7-morze/lesson-cloud-services/images/classroom.svg": "43f9a06289c1",
@@ -181,6 +181,7 @@ const FILES = {
   "7-morze/lesson-e-services/index.html": "52ba8b858b31",
   "7-morze/lesson-info-data-knowledge/index.html": "0d61bcb767e4",
   "7-morze/lesson-info-trash/index.html": "ac0f53228730",
+  "7-morze/lesson-objects-properties/index.html": "80333e35df4a",
   "7-morze/lesson-online-safety/index.html": "eeebe3615f01",
   "7-morze/lesson-tech-diagnostics/index.html": "97d5d6bbaad1",
   "7-morze/practice-binary-code/index.html": "1692e8071936",

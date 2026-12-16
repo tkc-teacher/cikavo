@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Об'єкти та їх властивості — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  /* Гама уроку: зелено-малинова */
+  :root{
+    --accent:#2B9348; --accent-dark:#1E6E35; --accent-soft:#E5F5E9;
+    --label:#D6336C;
+    --bg:#F5FAF6; --line:#DCEBDF; --ink:#17301F; --ink-soft:#4D6455;
+    --hud-bar:linear-gradient(90deg,#2B9348,#D6336C);
+    --pink:#D6336C; --pink-soft:#FCE8EF;
+  }
+  .ico{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; line-height:1; display:inline-block; letter-spacing:normal; text-transform:none; white-space:nowrap; direction:ltr; -webkit-font-smoothing:antialiased; font-feature-settings:'liga'; font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20;}
+
+  /* ---------- МАСКОТ ---------- */
+  .mascot .shoe{animation:hop 3s ease-in-out infinite; transform-origin:70px 110px;}
+  @keyframes hop{0%,70%,100%{transform:translateY(0) rotate(0);} 78%{transform:translateY(-8px) rotate(-4deg);} 86%{transform:translateY(0) rotate(1deg);}}
+  .mascot .tag{animation:swing 3s ease-in-out infinite; transform-origin:96px 24px;}
+  @keyframes swing{0%,100%{transform:rotate(-5deg);} 50%{transform:rotate(5deg);}}
+  .mascot text{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:10px; fill:#1C7ED6;}
+  .mascot text.v{font-size:9px; fill:#D6336C;}
+
+  /* ---------- КРОК 1: ОБ'ЄКТ, ВЛАСТИВІСТЬ, ЗНАЧЕННЯ ---------- */
+  .t-o{color:#2B9348;} .t-p{color:#1C7ED6;} .t-v{color:#D6336C;}
+  .phone-fig{margin:10px 0 0;}
+  .phone-fig svg{display:block; width:100%; max-width:640px; height:auto; margin:0 auto;}
+  .phone-fig text{font-family:'Baloo 2',sans-serif; font-weight:700;}
+  .phone-fig .tg{opacity:0; animation:tagIn .5s ease forwards;}
+  .phone-fig .tg:nth-of-type(2){animation-delay:.25s;} .phone-fig .tg:nth-of-type(3){animation-delay:.5s;} .phone-fig .tg:nth-of-type(4){animation-delay:.75s;}
+  @keyframes tagIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+  .phone-fig .pin{animation:pin 2s ease-in-out infinite; transform-box:fill-box; transform-origin:center;}
+  @keyframes pin{50%{transform:scale(1.5);}}
+  .formula{display:flex; align-items:flex-start; justify-content:center; flex-wrap:wrap; gap:8px; margin:12px 0 4px;}
+  .formula .f{display:flex; flex-direction:column; align-items:center; font-family:'Baloo 2',sans-serif; font-weight:800; font-size:18px; padding:6px 16px 4px; border-radius:12px; background:var(--fs); color:var(--fc);}
+  .formula .f small{font-family:'Nunito Sans',sans-serif; font-weight:700; font-size:12px; opacity:.8;}
+  .formula .f.o{--fc:#2B9348; --fs:#E5F5E9;} .formula .f.p{--fc:#1C7ED6; --fs:#E7F2FC;} .formula .f.v{--fc:#D6336C; --fs:#FCE8EF;}
+  @media (max-width:480px){ .formula{gap:4px; flex-wrap:nowrap;} .formula .f{font-size:14px; padding:5px 8px 3px;} .formula .f small{font-size:10.5px;} .formula .op{font-size:18px;} }
+  .formula .op{font-family:'Baloo 2',sans-serif; font-weight:800; font-size:24px; color:var(--ink-soft); padding-top:4px;}
+  .sort-buckets.three .bucket{min-height:120px;}
+  #opvPool{display:grid; grid-template-columns:repeat(5,1fr); gap:8px;}
+  #opvPool .sort-chip{max-width:none; display:flex; align-items:center; justify-content:center; text-align:center; min-height:44px;}
+  @media (max-width:640px){ #opvPool{grid-template-columns:repeat(3,1fr);} }
+  @media (max-width:420px){ #opvPool{grid-template-columns:1fr 1fr;} }
+  .sort-buckets.three #bkObj .bucket-title{color:#2B9348;} .sort-buckets.three #bkProp .bucket-title{color:#1C7ED6;} .sort-buckets.three #bkVal .bucket-title{color:#D6336C;}
+
+  /* ---------- КРОК 2: СТУДІЯ КРОСІВОК ---------- */
+  .factory{display:grid; grid-template-columns:200px 1fr; gap:18px; align-items:start;}
+  @media (max-width:640px){ .factory{grid-template-columns:1fr;} }
+  .order{background:#FFF9DB; border:1.5px dashed #F2C94C; border-radius:var(--radius-m); padding:12px 14px; font-size:14.5px;}
+  .order h3{margin:0 0 6px; font-size:16px; color:#A0690B; display:flex; align-items:center; gap:6px;}
+  .order h3 .ico{font-size:20px;}
+  .order table{width:100%; border-collapse:collapse;}
+  .order td{padding:3px 4px; border-top:1px solid #F3E3A6;}
+  .order td:first-child{color:var(--ink-soft);}
+  .order td:last-child{font-weight:800; text-align:right;}
+  .order tr.diff td{color:#C92A2A; background:#FFE3E3;}
+  .stage{display:flex; justify-content:center; background:radial-gradient(ellipse at 50% 85%, #E5F5E9 0 45%, transparent 70%); border-radius:var(--radius-m); margin-bottom:6px;}
+  .stage svg{width:260px; height:auto;}
+  .stage svg.yay{animation:yay .7s ease;}
+  @keyframes yay{30%{transform:translateY(-14px) rotate(-6deg);} 60%{transform:translateY(0) rotate(3deg);}}
+  .controls{display:grid; gap:8px;}
+  .ctl{display:grid; grid-template-columns:96px 1fr; align-items:center; gap:8px;}
+  .ctl > span{font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; color:#1C7ED6;}
+  .seg{display:flex; flex-wrap:wrap; gap:5px;}
+  .seg button{font:600 14px 'Nunito Sans',sans-serif; border:1.5px solid var(--line); background:var(--surface); border-radius:999px; padding:5px 12px; cursor:pointer; color:var(--ink);}
+  .seg button:hover{border-color:var(--accent);}
+  .seg button.on{background:var(--pink); border-color:var(--pink); color:#fff;}
+  .fac-foot{display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:14px;}
+  .zoo{display:flex; gap:8px; margin-left:auto;}
+  .zoo figure{margin:0; text-align:center; font-family:'Baloo 2',sans-serif; font-size:12.5px; font-weight:700; color:var(--ink-soft);}
+  .zoo svg{width:76px; height:46px; display:block;}
+  .zoo .empty{width:76px; height:46px; border:2px dashed var(--line); border-radius:12px;}
+
+  /* ---------- КРОК 3: ОБ'ЄКТИ ОС І ВІКНО ВЛАСТИВОСТЕЙ ---------- */
+  .os-objs{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0 14px;}
+  @media (max-width:700px){ .os-objs{grid-template-columns:1fr 1fr;} }
+  .oso{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:10px 12px; font-size:13.5px;}
+  .oso b{display:flex; align-items:center; gap:6px; font-family:'Baloo 2',sans-serif; font-size:15.5px; color:var(--accent-dark); margin-bottom:4px;}
+  .oso b .ico{font-size:22px; color:var(--pink);}
+  .oso ul{margin:0; padding-left:16px; color:var(--ink-soft);}
+  .task-line{display:flex; align-items:center; gap:10px; background:var(--pink-soft); border-radius:var(--radius-m); padding:10px 14px; margin-bottom:12px; font-size:15.5px; font-weight:700;}
+  .task-line .n{flex-shrink:0; font-family:'Baloo 2',sans-serif; font-size:13px; color:#fff; background:var(--pink); border-radius:999px; padding:2px 10px;}
+  .task-line.done{background:var(--ok-soft); color:#256B36;}
+  .task-line.done .n{background:var(--ok);}
+  .w11{max-width:430px; margin:0 auto; background:#F3F3F3; border:1px solid #C9C9C9; border-radius:8px; box-shadow:0 12px 30px rgba(0,0,0,.18); font-family:'Segoe UI',Roboto,sans-serif; font-size:12.5px; color:#1B1B1B; user-select:none; -webkit-user-select:none; overflow:hidden;}
+  .w11-title{display:flex; align-items:center; gap:8px; padding:8px 0 8px 12px;}
+  .w11-title .x{margin-left:auto; width:44px; text-align:center; font-size:16px; color:#555;}
+  .w11-tabs{display:flex; gap:2px; padding:0 10px; border-bottom:1px solid #D5D5D5;}
+  .w11-tabs span{padding:6px 10px; border-radius:4px 4px 0 0;}
+  .w11-tabs span.on{background:#fff; border:1px solid #D5D5D5; border-bottom-color:#fff; margin-bottom:-1px;}
+  .w11-body{background:#fff; margin:0 10px; border:1px solid #D5D5D5; border-top:none; padding:10px 8px;}
+  .w11-row{display:grid; grid-template-columns:118px 1fr; gap:6px; padding:5px 6px; border-radius:5px; cursor:pointer; align-items:center; position:relative;}
+  .w11-row:hover{background:#E8F1FB;}
+  .w11-row.found{background:#E4F8E6; outline:1.5px solid var(--ok);}
+  .w11-row.wrong-flash{background:#FDE6E1; outline:1.5px solid var(--coral);}
+  .w11-row .v{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .w11-row .badge{position:absolute; right:6px; top:50%; transform:translateY(-50%); font:700 11px 'Nunito Sans',sans-serif; background:var(--ok); color:#fff; border-radius:999px; padding:1px 8px;}
+  .w11-hr{height:1px; background:#E1E1E1; margin:5px 4px;}
+  .w11-name{display:flex; align-items:center; gap:10px;}
+  .w11-name input{flex:1; min-width:0; border:1px solid #C9C9C9; border-bottom:2px solid #8A8A8A; border-radius:4px; padding:4px 7px; font:inherit; pointer-events:none; background:#fff;}
+  .w11-btn{display:inline-block; border:1px solid #CFCFCF; background:#FDFDFD; border-radius:4px; padding:3px 12px; margin-left:8px; font-size:12px;}
+  .w11-chk{display:inline-flex; align-items:center; gap:5px; margin-right:12px;}
+  .w11-chk i{width:13px; height:13px; border:1px solid #6E6E6E; border-radius:3px; display:inline-block;}
+  @media (max-width:480px){ .w11-row{grid-template-columns:92px 1fr;} .w11-row .v{white-space:normal;} .w11-tabs{overflow:hidden; white-space:nowrap;} }
+  .w11-foot{display:flex; justify-content:flex-end; gap:8px; padding:10px;}
+  .w11-foot span{min-width:70px; text-align:center; border:1px solid #CFCFCF; background:#FDFDFD; border-radius:4px; padding:4px 10px;}
+  .w11-foot span.pri{background:#005FB8; border-color:#005FB8; color:#fff;}
+
+  /* ---------- КРОК 4: ІНСПЕКТОР ОБ'ЄКТІВ ---------- */
+  .insp-wrap{display:grid; grid-template-columns:1fr 250px; gap:14px; align-items:start;}
+  @media (max-width:700px){ .insp-wrap{grid-template-columns:1fr;} }
+  .app{background:#fff; border:1px solid #D0D7DE; border-radius:12px; box-shadow:0 10px 26px rgba(23,48,31,.12); overflow:hidden; font-family:'Segoe UI',Roboto,sans-serif; font-size:14px;}
+  .app-bar{display:flex; align-items:center; gap:8px; padding:9px 14px; background:linear-gradient(90deg,#1E1B4B,#4C1D95); color:#fff; font-weight:600;}
+  .app-bar .dots{margin-left:auto; display:flex; gap:6px;}
+  .app-bar .dots i{width:10px; height:10px; border-radius:50%; background:rgba(255,255,255,.4);}
+  .app-body{padding:14px 16px 16px; display:grid; gap:10px;}
+  .obj{position:relative; border-radius:10px; padding:6px 8px; outline:2px solid transparent; transition:outline-color .15s, background .15s;}
+  .obj:hover{background:#F6F8FA;}
+  .obj.sel{outline-color:#7048E8; background:#F3F0FF;}
+  .obj.sel::after{content:attr(data-type); position:absolute; top:-9px; right:8px; font:700 10.5px 'Nunito Sans',sans-serif; background:#7048E8; color:#fff; border-radius:4px; padding:0 6px;}
+  .obj.wrong-flash{outline-color:var(--coral); background:#FDE6E1;}
+  .obj label.cap{display:block; font-size:12px; color:#57606A; margin-bottom:3px;}
+  .obj input[type=text]{width:100%; box-sizing:border-box; font:inherit; border:1px solid #D0D7DE; border-radius:8px; padding:6px 10px; background:#fff;}
+  .dd{position:relative;}
+  .dd-btn{width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px; font:inherit; color:inherit; text-align:left; border:1px solid #D0D7DE; border-radius:8px; padding:6px 8px 6px 10px; background:#fff; cursor:pointer;}
+  .dd-btn .ico{font-size:20px; color:#57606A; transition:transform .2s;}
+  .dd.open .dd-btn{border-color:#7048E8;}
+  .dd.open .dd-btn .ico{transform:rotate(180deg);}
+  .dd-menu{position:absolute; z-index:5; left:0; right:0; top:calc(100% + 4px); background:#fff; border:1px solid #D0D7DE; border-radius:8px; box-shadow:0 8px 20px rgba(0,0,0,.14); padding:4px;}
+  .dd-menu[hidden]{display:none;}
+  .dd-menu div{padding:6px 10px; border-radius:6px; cursor:pointer;}
+  .dd-menu div:hover{background:#F3F0FF;}
+  .dd-menu div.on{font-weight:700; color:#7048E8;}
+  .obj input[type=range]{width:100%; accent-color:#7048E8;}
+  .obj .radios{display:flex; gap:14px; flex-wrap:wrap;}
+  .obj .radios label, .obj .chk{display:inline-flex; align-items:center; gap:6px; cursor:pointer;}
+  .obj input[type=radio], .obj input[type=checkbox]{accent-color:#7048E8; width:16px; height:16px;}
+  .play{font:700 15px 'Baloo 2',sans-serif; background:#7048E8; color:#fff; border:none; border-radius:10px; padding:8px 26px; cursor:pointer;}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  @media (max-width:440px){ .row2{grid-template-columns:1fr;} }
+  .inspector{background:#1E1E2E; color:#CDD6F4; border-radius:12px; padding:12px 14px; font-family:'JetBrains Mono',monospace; font-size:12.5px; min-height:210px;}
+  .inspector h4{margin:0 0 8px; font:700 12px 'Nunito Sans',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#A6ADC8; display:flex; align-items:center; gap:6px;}
+  .inspector h4 .ico{font-size:17px; color:#F5C2E7;}
+  .inspector .kind{font-size:15px; color:#A6E3A1; margin-bottom:8px;}
+  .inspector .kind small{color:#7F849C;}
+  .inspector .p{display:flex; justify-content:space-between; gap:8px; padding:3px 0; border-top:1px dashed #45475A;}
+  .inspector .p span:first-child{color:#89B4FA;}
+  .inspector .p span:last-child{color:#FAB387; text-align:right;}
+  .inspector .p.flash span:last-child{animation:pflash .6s;}
+  @keyframes pflash{0%{background:#F9E2AF; color:#1E1E2E;} 100%{background:transparent;}}
+  .inspector .hint{color:#7F849C; font-family:'Nunito Sans',sans-serif; font-size:13.5px;}
+
+  /* ---------- КРОК 5: ОБ'ЄКТИ КОМП'ЮТЕРА ---------- */
+  .hw{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 4px;}
+  @media (max-width:640px){ .hw{grid-template-columns:1fr 1fr;} }
+  .hwc{display:flex; gap:10px; align-items:flex-start; background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:10px 12px; font-size:13.5px;}
+  .hwc .ico{font-size:28px; color:var(--c); flex-shrink:0;}
+  .hwc b{display:block; font-family:'Baloo 2',sans-serif; font-size:15px; color:var(--ink);}
+  .hwc span{color:var(--ink-soft);}
+  .shop{display:flex; align-items:center; gap:12px; margin-bottom:12px; font-size:14.5px;}
+  .shop .ico{font-size:34px; color:var(--pink);}
+  .shop b{font-family:'Baloo 2',sans-serif; font-size:18px;}
+  .sort-buckets.six{grid-template-columns:repeat(3,1fr);}
+  @media (max-width:640px){ .sort-buckets.six{grid-template-columns:1fr 1fr;} }
+  .sort-buckets.six .bucket{min-height:92px;}
+  .sort-buckets.six .bucket-title{display:flex; align-items:center; gap:5px;}
+  .sort-buckets.six .bucket-title .ico{font-size:19px; color:var(--pink);}
+  #hwChoices{margin-top:18px;}
+</style>
+</head>
+<body data-lesson="lesson7m-objects-properties" data-hud="7 клас · Об'єкти й властивості">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Дані та дії з ними · Урок 15</div>
+      <h1>Об'єкти та їх властивості</h1>
+      <p>Як описати будь-що — від кота до комп'ютера — набором властивостей та їх значень.</p>
+      <button class="btn-primary" onclick="document.getElementById('recap').scrollIntoView()">Почати</button>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none" id="mascot"></svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" id="recap">
+    <div class="step-label recap">Повторення · Кодування та двійковий код</div>
+    <h2>Що ти вже знаєш</h2>
+    <p class="soft">Обери термін, а потім клацни пояснення, яке йому відповідає.</p>
+    <div class="exercise">
+      <div class="match-pool" id="recapPool"></div>
+      <div id="recapList"></div>
+      <div class="progress-line" id="recapProgress"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 1 · Об'єкт і властивість</div>
+    <h2>Об'єкт, властивість, значення</h2>
+    <ul>
+      <li><b class="t-o">Об'єкт</b> — щось конкретне, що можна описати й вивчити: предмет, тварина, людина, файл.</li>
+      <li><b class="t-p">Властивість</b> — ознака, яка описує об'єкт і відрізняє його від інших.</li>
+      <li><b class="t-v">Значення</b> — яка саме ця властивість у цього об'єкта.</li>
+    </ul>
+    <figure class="phone-fig">
+      <svg viewBox="0 0 600 330" fill="none">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#1C7ED6"/></marker><linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3F0FF"/><stop offset="1" stop-color="#D0EBFF"/></linearGradient></defs>
+        <!-- телефон -->
+        <rect x="240" y="14" width="120" height="270" rx="22" fill="#7048E8" stroke="#3B2A8C" stroke-width="3"/>
+        <rect x="248" y="24" width="104" height="250" rx="15" fill="url(#scr)"/>
+        <rect x="288" y="30" width="24" height="8" rx="4" fill="#1A1A2E"/>
+        <rect x="324" y="40" width="18" height="9" rx="2.5" stroke="#1A1A2E" stroke-width="1.6"/><rect x="326" y="42" width="12" height="5" rx="1" fill="#2B9348"/><rect x="342.5" y="42.5" width="2" height="4" rx="1" fill="#1A1A2E"/>
+        <g fill="#fff" stroke="#DCE3F0"><rect x="258" y="64" width="38" height="38" rx="10"/><rect x="304" y="64" width="38" height="38" rx="10"/><rect x="258" y="110" width="38" height="38" rx="10"/><rect x="304" y="110" width="38" height="38" rx="10"/></g>
+        <circle cx="277" cy="83" r="9" fill="#FFC93C"/><path d="M314 92 L323 74 L332 92 Z" fill="#40C057"/><rect x="267" y="121" width="20" height="16" rx="3" fill="#FF6B6B"/><circle cx="323" cy="129" r="9" fill="#4DABF7"/>
+        <rect x="258" y="196" width="84" height="48" rx="10" fill="#fff" stroke="#DCE3F0"/>
+        <text x="266" y="214" font-size="11" fill="#4D6455">Пам'ять</text>
+        <rect x="266" y="221" width="68" height="6" rx="3" fill="#E9ECEF"/><rect x="266" y="221" width="41" height="6" rx="3" fill="#7048E8"/>
+        <text x="266" y="239" font-size="10" fill="#4D6455">78 з 128 ГБ</text>
+        <line x1="257" y1="35" x2="343" y2="263" stroke="#1C7ED6" stroke-width="2" opacity=".75" marker-start="url(#arr)" marker-end="url(#arr)"/>
+        <rect x="279" y="139" width="42" height="21" rx="10.5" fill="#fff" stroke="#1C7ED6" stroke-width="2"/>
+        <text x="300" y="155" font-size="13" fill="#1C7ED6" text-anchor="middle">6,1″</text>
+        <!-- бирки -->
+        <g class="tg"><path d="M200 58 C222 58 222 92 240 92" stroke="#1C7ED6" stroke-width="2"/><circle class="pin" cx="240" cy="92" r="4" fill="#1C7ED6"/>
+          <rect x="20" y="30" width="180" height="56" rx="12" fill="#fff" stroke="#1C7ED6" stroke-width="2"/>
+          <text x="36" y="54" font-size="17" fill="#1C7ED6">колір корпусу</text><text x="36" y="76" font-size="19" fill="#D6336C">фіолетовий</text></g>
+        <g class="tg"><path d="M200 228 C240 228 250 150 279 150" stroke="#1C7ED6" stroke-width="2"/><circle class="pin" cx="279" cy="150" r="4" fill="#1C7ED6"/>
+          <rect x="20" y="200" width="180" height="56" rx="12" fill="#fff" stroke="#1C7ED6" stroke-width="2"/>
+          <text x="36" y="224" font-size="17" fill="#1C7ED6">діагональ екрана</text><text x="36" y="246" font-size="19" fill="#D6336C">6,1 дюйма</text></g>
+        <g class="tg"><path d="M400 58 C372 58 372 45 346 45" stroke="#1C7ED6" stroke-width="2"/><circle class="pin" cx="346" cy="45" r="4" fill="#1C7ED6"/>
+          <rect x="400" y="30" width="180" height="56" rx="12" fill="#fff" stroke="#1C7ED6" stroke-width="2"/>
+          <text x="416" y="54" font-size="17" fill="#1C7ED6">заряд батареї</text><text x="416" y="76" font-size="19" fill="#D6336C">85 %</text></g>
+        <g class="tg"><path d="M400 228 C372 228 370 220 342 220" stroke="#1C7ED6" stroke-width="2"/><circle class="pin" cx="342" cy="220" r="4" fill="#1C7ED6"/>
+          <rect x="400" y="200" width="180" height="56" rx="12" fill="#fff" stroke="#1C7ED6" stroke-width="2"/>
+          <text x="416" y="224" font-size="17" fill="#1C7ED6">обсяг пам'яті</text><text x="416" y="246" font-size="19" fill="#D6336C">128 ГБ</text></g>
+        <!-- назва об'єкта -->
+        <rect x="205" y="294" width="190" height="32" rx="16" fill="#2B9348"/>
+        <text x="300" y="316" font-size="17" fill="#fff" text-anchor="middle">Об'єкт: смартфон Олі</text>
+      </svg>
+    </figure>
+    <div class="formula">
+      <span class="f o">смартфон Олі<small>об'єкт</small></span>
+      <span class="op">→</span>
+      <span class="f p">обсяг пам'яті<small>властивість</small></span>
+      <span class="op">=</span>
+      <span class="f v">128 ГБ<small>значення</small></span>
+    </div>
+    <p class="soft">Розклади картки: що тут об'єкт, що властивість, а що — її значення.</p>
+    <div class="exercise">
+      <div class="sort-buckets three">
+        <div class="bucket" id="bkObj"><div class="bucket-title">Об'єкт</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bkProp"><div class="bucket-title">Властивість</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bkVal"><div class="bucket-title">Значення</div><div class="bucket-items"></div></div>
+      </div>
+      <div class="sort-pool" id="opvPool"></div>
+      <div class="progress-line" id="opvProgress"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 2 · Значення властивостей</div>
+    <h2>Студія кросівок</h2>
+    <p>Усі кросівки мають однакові властивості, але різні їх значення — тому кожна пара окремий об'єкт.</p>
+    <p class="soft">Зміни значення властивостей так, як у замовленні, і натисни «Перевірити».</p>
+    <div class="exercise" id="factory">
+      <div class="factory">
+        <div class="order" id="order"></div>
+        <div>
+          <div class="stage" id="stage"></div>
+          <div class="controls" id="controls"></div>
+        </div>
+      </div>
+      <div class="fac-foot">
+        <button class="btn-primary" id="facCheck">Перевірити</button>
+        <div class="progress-line" id="facProgress" style="margin:0"></div>
+        <div class="zoo" id="zoo"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 3 · Об'єкти операційної системи</div>
+    <h2>Файл — теж об'єкт</h2>
+    <p>Операційна система керує своїми об'єктами й пам'ятає їхні властивості.</p>
+    <div class="os-objs">
+      <div class="oso"><b><span class="ico">description</span>Файл</b><ul><li>ім'я</li><li>розмір</li><li>розташування</li></ul></div>
+      <div class="oso"><b><span class="ico">memory_alt</span>Пам'ять</b><ul><li>обсяг</li><li>скільки зайнято</li></ul></div>
+      <div class="oso"><b><span class="ico">person</span>Користувач</b><ul><li>ім'я облікового запису</li><li>права доступу</li></ul></div>
+      <div class="oso"><b><span class="ico">wifi</span>Мережеве з'єднання</b><ul><li>IP-адреса</li><li>стан: активне чи ні</li></ul></div>
+    </div>
+    <p class="soft">Властивості файлу показує вікно «Властивості» (права кнопка миші на файлі). Знайди в ньому потрібне.</p>
+    <div class="exercise" id="props">
+      <div class="task-line" id="fpTask"></div>
+      <div class="w11" id="w11"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 4 · Об'єкти вікна</div>
+    <h2>Інспектор об'єктів</h2>
+    <p>Кнопки, прапорці, списки у вікні програми — теж об'єкти. Програмісти бачать їхні властивості в «інспекторі».</p>
+    <p class="soft">Клацни об'єкт, який підходить до завдання. В інспекторі з'являться його властивості — спробуй їх змінити.</p>
+    <div class="exercise" id="inspEx">
+      <div class="task-line" id="inTask"></div>
+      <div class="insp-wrap">
+        <div class="app">
+          <div class="app-bar"><span class="ico">rocket_launch</span>Космічні перегони · Налаштування<span class="dots"><i></i><i></i><i></i></span></div>
+          <div class="app-body" id="appBody">
+            <div class="row2">
+              <div class="obj" data-k="input" data-type="Поле введення"><label class="cap">Нікнейм</label><input type="text" id="oNick" value="Зоряна" maxlength="12"></div>
+              <div class="obj" data-k="select" data-type="Список"><label class="cap">Мова</label><div class="dd" id="oLang"><button type="button" class="dd-btn"><span class="dd-val">Українська</span><span class="ico">expand_more</span></button><div class="dd-menu" hidden><div class="on">Українська</div><div>English</div><div>Polski</div></div></div></div>
+            </div>
+            <div class="obj" data-k="radio" data-type="Перемикач"><label class="cap">Складність</label>
+              <div class="radios"><label><input type="radio" name="lvl" value="Легко">Легко</label><label><input type="radio" name="lvl" value="Нормально" checked>Нормально</label><label><input type="radio" name="lvl" value="Важко">Важко</label></div>
+            </div>
+            <div class="row2">
+              <div class="obj" data-k="check" data-type="Прапорець"><label class="chk"><input type="checkbox" id="oSub" checked>Субтитри</label></div>
+              <div class="obj" data-k="range" data-type="Повзунок"><label class="cap">Гучність: <b id="volV">70</b></label><input type="range" id="oVol" min="0" max="100" value="70"></div>
+            </div>
+            <div class="obj" data-k="button" data-type="Кнопка" style="justify-self:end"><button class="play" type="button">▶ Грати</button></div>
+          </div>
+        </div>
+        <div class="inspector" id="inspector"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 5 · Об'єкти комп'ютера</div>
+    <h2>Що ховається в характеристиках</h2>
+    <p>Кожна частина комп'ютера — об'єкт зі своїми властивостями. Від їхніх значень залежить, як швидко й зручно він працюватиме.</p>
+    <div class="hw">
+      <div class="hwc" style="--c:#1C7ED6"><span class="ico">memory</span><div><b>Процесор</b><span>частота (ГГц), кількість ядер</span></div></div>
+      <div class="hwc" style="--c:#2B9348"><span class="ico">memory_alt</span><div><b>Оперативна пам'ять</b><span>обсяг (8–32 ГБ), швидкість (МГц)</span></div></div>
+      <div class="hwc" style="--c:#E8590C"><span class="ico">hard_drive</span><div><b>Накопичувач (SSD)</b><span>обсяг (сотні ГБ, ТБ), швидкість читання (МБ/с)</span></div></div>
+      <div class="hwc" style="--c:#7048E8"><span class="ico">developer_board</span><div><b>Відеокарта</b><span>відеопам'ять (ГБ), графічні ядра</span></div></div>
+      <div class="hwc" style="--c:#D6336C"><span class="ico">desktop_windows</span><div><b>Монітор</b><span>діагональ, роздільна здатність, тип матриці</span></div></div>
+      <div class="hwc" style="--c:#0C8599"><span class="ico">wifi</span><div><b>Мережа</b><span>тип з'єднання, швидкість (Мбіт/с)</span></div></div>
+    </div>
+    <div class="exercise">
+      <div class="shop"><span class="ico">laptop_chromebook</span><div><b>Ноутбук «Кодер 15»</b><br><span class="soft">Розклади характеристики з інтернет-магазину: до якого об'єкта належить кожне значення?</span></div></div>
+      <div class="sort-buckets six">
+        <div class="bucket" id="bkCpu"><div class="bucket-title"><span class="ico">memory</span>Процесор</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bkRam"><div class="bucket-title"><span class="ico">memory_alt</span>Оперативна пам'ять</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bkSsd"><div class="bucket-title"><span class="ico">hard_drive</span>Накопичувач</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bkGpu"><div class="bucket-title"><span class="ico">developer_board</span>Відеокарта</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bkMon"><div class="bucket-title"><span class="ico">desktop_windows</span>Монітор</div><div class="bucket-items"></div></div>
+        <div class="bucket" id="bkNet"><div class="bucket-title"><span class="ico">wifi</span>Мережа</div><div class="bucket-items"></div></div>
+      </div>
+      <div class="sort-pool" id="hwPool"></div>
+      <div class="progress-line" id="hwProgress"></div>
+    </div>
+    <div id="hwChoices"></div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Об'єкти та їх властивості» · 7 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script>
+/* ---------- КРОСІВКА: малюнок за значеннями властивостей ---------- */
+const UPPER = { 'білий':'#F8F9FA', 'червоний':'#E03131', 'синій':'#1971C2' };
+const SOLE = { 'біла':'#FFFFFF', 'чорна':'#343A40', 'жовта':'#FAB005' };
+function sneaker(p, w = 240){
+  const ink = '#212529', up = UPPER[p.color], acc = p.color === 'білий' ? '#343A40' : '#FFFFFF';
+  const high = p.height === 'високі';
+  const upper = high
+    ? 'M24 112 L24 30 Q24 22 32 22 L70 22 Q78 22 79 30 L83 62 Q88 72 100 78 L120 86 Q150 92 190 96 Q216 99 220 112 Z'
+    : 'M24 112 L24 82 Q24 66 42 64 L68 62 Q82 62 92 70 L120 84 Q150 92 190 96 Q216 99 220 112 Z';
+  const collar = high ? `<ellipse cx="51" cy="23" rx="25" ry="4" fill="${ink}" opacity=".85"/>`
+    : `<path d="M44 65 Q66 70 88 69" stroke="${ink}" stroke-width="5" stroke-linecap="round"/>`;
+  const pts = high ? [[76, 36], [79, 47], [82, 58], [94, 73], [106, 79], [118, 84]] : [[94, 73], [106, 79], [118, 84]];
+  let fasten;
+  if(p.fasten === 'шнурки'){
+    const lc = p.color === 'білий' ? '#343A40' : '#FFFFFF';
+    fasten = pts.map(([x, y])=>`<path d="M${x - 5} ${y - 4} L${x + 5} ${y + 4} M${x + 5} ${y - 4} L${x - 5} ${y + 4}" stroke="${lc}" stroke-width="3" stroke-linecap="round"/>`).join('');
+  } else {
+    const straps = high ? [[72, 38, 0], [78, 56, 0], [104, 77, 24]] : [[92, 71, 24], [122, 86, 24]];
+    fasten = straps.map(([x, y, a])=>`<rect x="${x - 14}" y="${y - 5}" width="28" height="10" rx="4" fill="${acc}" stroke="${ink}" stroke-width="2" transform="rotate(${a} ${x} ${y})"/>`).join('');
+  }
+  let pattern = '';
+  if(p.pattern === 'смужки') pattern = `<path d="M118 108 L140 86 L150 89 L128 108 Z M140 108 L160 90 L170 92 L150 108 Z" fill="${acc}" opacity=".9"/>`;
+  if(p.pattern === 'зірка'){
+    const cx = 56, cy = 92;
+    const d = Array.from({length:10}, (_, i)=>{ const r = i % 2 ? 6 : 14, a = Math.PI / 5 * i - Math.PI / 2; return `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`; });
+    pattern = `<path d="M${d.join(' L')} Z" fill="${p.color === 'білий' ? '#FAB005' : '#FFD43B'}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"/>`;
+  }
+  return `<svg viewBox="0 0 240 145" width="${w}" fill="none">
+    <ellipse cx="124" cy="138" rx="104" ry="5" fill="rgba(23,48,31,.13)"/>
+    <path d="${upper}" fill="${up}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M168 95 Q206 98 219 111 L170 111 Q164 103 168 95 Z" fill="${acc}" opacity=".28"/>
+    ${pattern}${collar}${fasten}
+    <path d="M16 110 H224 Q232 110 232 118 V121 Q232 131 222 131 H26 Q16 131 16 121 Z" fill="${SOLE[p.sole]}" stroke="${ink}" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M28 125 H220" stroke="${ink}" stroke-width="2" stroke-dasharray="6 6" opacity=".3"/></svg>`;
+}
+
+/* Маскот: кросівка з биркою властивості */
+document.getElementById('mascot').innerHTML = `
+  <circle cx="70" cy="72" r="58" fill="#E5F5E9"/>
+  <g class="shoe"><svg x="6" y="50" width="124" height="75" viewBox="0 0 240 145">${sneaker({color:'червоний', sole:'біла', height:'низькі', fasten:'шнурки', pattern:'смужки'}).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg></g>
+  <path d="M60 87 C70 60 84 44 96 30" stroke="#1C7ED6" stroke-width="1.8"/>
+  <g class="tag">
+    <rect x="88" y="16" width="46" height="34" rx="7" fill="#fff" stroke="#1C7ED6" stroke-width="2.2"/>
+    <circle cx="96" cy="24" r="2.4" fill="#1C7ED6"/>
+    <text x="113" y="32" text-anchor="middle">колір</text>
+    <text class="v" x="111" y="44" text-anchor="middle">червоний</text>
+  </g>`;
+
+/* ---------- ПОВТОРЕННЯ ---------- */
+makeMatching('recapPool', 'recapList', [
+  { name:'Кодування', desc:'Перетворення повідомлення за правилами: вигляд змінюється, зміст — ні' },
+  { name:'Декодування', desc:'Перетворення коду назад на зрозуміле повідомлення' },
+  { name:'Біт', desc:'Одна двійкова цифра: 0 або 1' },
+  { name:'Байт', desc:'Вісім бітів' },
+  { name:'Кілобайт', desc:'1024 байти' },
+  { name:'Unicode', desc:'Таблиця кодів, де має свій код кожен символ будь-якої мови' }
+], 'recapProgress');
+
+/* ---------- КРОК 1 ---------- */
+makeSortBoard('opvPool', { o:'bkObj', p:'bkProp', v:'bkVal' }, [
+  { text:'яблуко', bucket:'o' },
+  { text:'шкільна парта', bucket:'o' },
+  { text:'велосипед', bucket:'o' },
+  { text:'кіт Мурчик', bucket:'o' },
+  { text:'ноутбук', bucket:'o' },
+  { text:'смак', bucket:'p' },
+  { text:'матеріал', bucket:'p' },
+  { text:'кількість передач', bucket:'p' },
+  { text:'вага', bucket:'p' },
+  { text:'роздільна здатність', bucket:'p' },
+  { text:'кисло-солодкий', bucket:'v' },
+  { text:'дерево', bucket:'v' },
+  { text:'21', bucket:'v' },
+  { text:'4 кг', bucket:'v' },
+  { text:'1920 × 1080', bucket:'v' }
+], 'opvProgress');
+
+/* ---------- КРОК 2: СТУДІЯ КРОСІВОК ---------- */
+(function(){
+  const PROPS = [
+    { k:'color', name:'колір', vals:['білий', 'червоний', 'синій'] },
+    { k:'sole', name:'підошва', vals:['біла', 'чорна', 'жовта'] },
+    { k:'height', name:'висота', vals:['низькі', 'високі'] },
+    { k:'fasten', name:'застібка', vals:['шнурки', 'липучки'] },
+    { k:'pattern', name:'візерунок', vals:['немає', 'смужки', 'зірка'] }
+  ];
+  const ORDERS = [
+    { name:'№1', color:'червоний', sole:'біла', height:'низькі', fasten:'шнурки', pattern:'смужки' },
+    { name:'№2', color:'синій', sole:'жовта', height:'високі', fasten:'липучки', pattern:'зірка' },
+    { name:'№3', color:'білий', sole:'чорна', height:'високі', fasten:'шнурки', pattern:'немає' }
+  ];
+  const cur = { color:'білий', sole:'біла', height:'низькі', fasten:'шнурки', pattern:'немає' };
+  const $ = id=>document.getElementById(id);
+  const stage = $('stage'), order = $('order'), controls = $('controls'), zoo = $('zoo'), btn = $('facCheck'), progress = $('facProgress');
+  const hit = trackTask($('factory'), ORDERS.length, ORDERS.length * 2);
+  let k = 0;
+
+  const draw = ()=>{ stage.innerHTML = sneaker(cur, 260); };
+  function showOrder(){
+    if(k >= ORDERS.length){
+      order.innerHTML = `<h3><span class="ico">task_alt</span>Усі замовлення готові!</h3><p style="margin:0">Три пари — однакові властивості, різні значення.</p>`;
+      btn.disabled = true;
+      progress.textContent = 'Виконано: 3 з 3 ✓';
+      return;
+    }
+    const o = ORDERS[k];
+    order.innerHTML = `<h3><span class="ico">receipt_long</span>Замовлення ${o.name}</h3><table>${PROPS.map(p=>`<tr data-k="${p.k}"><td>${p.name}</td><td>${o[p.k]}</td></tr>`).join('')}</table>`;
+    progress.textContent = `Виконано: ${k} з ${ORDERS.length}`;
+  }
+  function renderZoo(){
+    zoo.innerHTML = ORDERS.map((o, i)=>i < k ? `<figure>${sneaker(o, 76)}${o.name}</figure>` : `<figure><div class="empty"></div>&nbsp;</figure>`).join('');
+  }
+  PROPS.forEach(p=>{
+    const row = document.createElement('div');
+    row.className = 'ctl';
+    row.innerHTML = `<span>${p.name}</span><div class="seg">${p.vals.map(v=>`<button type="button" data-v="${v}">${v}</button>`).join('')}</div>`;
+    row.querySelectorAll('button').forEach(b=>{
+      b.classList.toggle('on', cur[p.k] === b.dataset.v);
+      b.addEventListener('click', ()=>{
+        cur[p.k] = b.dataset.v;
+        row.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x === b));
+        order.querySelector(`tr[data-k="${p.k}"]`)?.classList.remove('diff');
+        draw();
+      });
+    });
+    controls.appendChild(row);
+  });
+  btn.addEventListener('click', ()=>{
+    const o = ORDERS[k];
+    if(!o) return;
+    const bad = PROPS.filter(p=>cur[p.k] !== o[p.k]);
+    order.querySelectorAll('tr').forEach(tr=>tr.classList.toggle('diff', bad.some(p=>p.k === tr.dataset.k)));
+    if(bad.length){
+      btn.classList.add('wrong-try');
+      setTimeout(()=>btn.classList.remove('wrong-try'), 400);
+      progress.textContent = `Не збігається: ${bad.map(p=>p.name).join(', ')}`;
+      return;
+    }
+    stage.querySelector('svg').classList.add('yay');
+    addNeurons(2); hit();
+    k++;
+    renderZoo();
+    setTimeout(showOrder, 700);
+  });
+  draw(); showOrder(); renderZoo();
+})();
+
+/* ---------- КРОК 3: ВІКНО «ВЛАСТИВОСТІ» ---------- */
+(function(){
+  const $ = id=>document.getElementById(id);
+  const w = $('w11'), task = $('fpTask');
+  const ROWS = [
+    { k:'type', l:'Тип файлу:', v:'Файл PNG (.png)' },
+    { k:'app', l:'Програма:', v:'Фотографії<span class="w11-btn">Змінити…</span>' },
+    'hr',
+    { k:'loc', l:'Розташування:', v:'C:\\Users\\Olena\\Pictures' },
+    { k:'size', l:'Розмір:', v:'1,24 МБ (1 302 528 байт)' },
+    { k:'size', l:'На диску:', v:'1,24 МБ (1 306 624 байт)' },
+    'hr',
+    { k:'created', l:'Створено:', v:'16 грудня 2026 р., 10:15:32' },
+    { k:'mod', l:'Змінено:', v:'16 грудня 2026 р., 10:15:32' },
+    { k:'acc', l:'Відкрито:', v:'16 грудня 2026 р., 12:40:05' },
+    'hr',
+    { k:'ro', l:'Атрибути:', v:'<span class="w11-chk"><i></i>Лише читання</span><span class="w11-chk"><i></i>Прихований</span>' }
+  ];
+  const TASKS = [
+    { k:'loc', q:'У якій папці лежить файл?' },
+    { k:'size', q:'Скільки місця файл займає?' },
+    { k:'app', q:'Що запуститься, якщо двічі клацнути файл?' },
+    { k:'name', q:'Що змінити, щоб файл називався інакше?' },
+    { k:'type', q:'Це малюнок, текст чи музика? Де це видно?' },
+    { k:'created', q:'Коли файл уперше з\'явився на комп\'ютері?' },
+    { k:'ro', q:'Що позначити, щоб файл не можна було випадково змінити?' }
+  ];
+  const hit = trackTask($('props'), TASKS.length, TASKS.length);
+  let t = 0;
+  w.innerHTML = `
+    <div class="w11-title"><span class="ico" style="color:#0F6CBD;font-size:18px">image</span>Властивості: Вишиванка.png<span class="x">✕</span></div>
+    <div class="w11-tabs"><span class="on">Загальні</span><span>Безпека</span><span>Подробиці</span><span>Попередні версії</span></div>
+    <div class="w11-body">
+      <div class="w11-row" data-k="name"><div class="w11-name" style="grid-column:1/-1"><span class="ico" style="font-size:30px;color:#0F6CBD">image</span><input value="Вишиванка.png" tabindex="-1"></div></div>
+      <div class="w11-hr"></div>
+      ${ROWS.map(r=>r === 'hr' ? '<div class="w11-hr"></div>' : `<div class="w11-row" data-k="${r.k}"><span>${r.l}</span><span class="v">${r.v}</span></div>`).join('')}
+    </div>
+    <div class="w11-foot"><span class="pri">OK</span><span>Скасувати</span><span>Застосувати</span></div>`;
+  function showTask(){
+    if(t >= TASKS.length){ task.classList.add('done'); task.innerHTML = '<span class="n">✓</span>Усі властивості знайдено!'; return; }
+    task.innerHTML = `<span class="n">${t + 1} з ${TASKS.length}</span>${TASKS[t].q}`;
+  }
+  w.querySelectorAll('.w11-row').forEach(row=>row.addEventListener('click', ()=>{
+    if(t >= TASKS.length) return;
+    if(row.dataset.k === TASKS[t].k){
+      w.querySelectorAll(`.w11-row[data-k="${row.dataset.k}"]`).forEach(x=>x.classList.add('found'));
+      if(!row.querySelector('.badge')) row.insertAdjacentHTML('beforeend', '<span class="badge">✓</span>');
+      addNeurons(1); hit(); t++; showTask();
+    } else {
+      row.classList.add('wrong-flash');
+      setTimeout(()=>row.classList.remove('wrong-flash'), 450);
+    }
+  }));
+  showTask();
+})();
+
+/* ---------- КРОК 4: ІНСПЕКТОР ОБ'ЄКТІВ ---------- */
+(function(){
+  const $ = id=>document.getElementById(id);
+  const body = $('appBody'), insp = $('inspector'), task = $('inTask');
+  let langVal = 'Українська';
+  const nick = $('oNick'), lang = $('oLang'), sub = $('oSub'), vol = $('oVol');
+  const lvl = ()=>body.querySelector('input[name=lvl]:checked').value;
+  const yes = b=>b ? 'так' : 'ні';
+  const PROPS = {
+    button: ()=>[['напис', '«▶ Грати»'], ['колір', 'фіолетовий'], ['доступна', 'так'], ['ширина', '120 пікселів']],
+    check: ()=>[['напис', '«Субтитри»'], ['позначено', yes(sub.checked)], ['доступний', 'так']],
+    radio: ()=>[['назва групи', '«Складність»'], ['варіантів', '3'], ['вибрано', `«${lvl()}»`]],
+    select: ()=>[['вибрано', `«${langVal}»`], ['варіантів', '3'], ['розгорнуто', yes(lang.classList.contains('open'))]],
+    input: ()=>[['текст', `«${nick.value}»`], ['довжина', `${nick.value.length} симв.`], ['найбільше', '12 симв.']],
+    range: ()=>[['значення', vol.value], ['мінімум', '0'], ['максимум', '100']]
+  };
+  const TASKS = [
+    { k:'button', q:'Об\'єкт, який натискають, щоб щось запустити' },
+    { k:'check', q:'Об\'єкт, який можна позначити галочкою або зняти позначку' },
+    { k:'radio', q:'Об\'єкт, де можна обрати лише один варіант із кількох' },
+    { k:'select', q:'Об\'єкт, що розгортається й показує перелік варіантів' },
+    { k:'input', q:'Об\'єкт, куди вводять текст із клавіатури' },
+    { k:'range', q:'Об\'єкт, який тягнуть, щоб плавно змінити значення' }
+  ];
+  const hit = trackTask($('inspEx'), TASKS.length, TASKS.length);
+  let t = 0, selected = null, lastDown = 0;
+
+  function showTask(){
+    if(t >= TASKS.length){ task.classList.add('done'); task.innerHTML = '<span class="n">✓</span>Усі об\'єкти знайдено! Можеш і далі змінювати їхні властивості.'; return; }
+    task.innerHTML = `<span class="n">${t + 1} з ${TASKS.length}</span>${TASKS[t].q}`;
+  }
+  function render(flashKey){
+    if(!selected){ insp.innerHTML = '<h4><span class="ico">frame_inspect</span>Інспектор</h4><div class="hint">Клацни будь-який об\'єкт у вікні гри — тут з\'являться його властивості.</div>'; return; }
+    const k = selected.dataset.k;
+    insp.innerHTML = `<h4><span class="ico">frame_inspect</span>Інспектор</h4>
+      <div class="kind">${selected.dataset.type}</div>
+      ${PROPS[k]().map(([n, v])=>`<div class="p${n === flashKey ? ' flash' : ''}"><span>${n}</span><span>${v}</span></div>`).join('')}`;
+  }
+  function select(obj){
+    body.querySelectorAll('.obj').forEach(o=>o.classList.toggle('sel', o === obj));
+    selected = obj;
+    render();
+    if(t >= TASKS.length) return;
+    if(obj.dataset.k === TASKS[t].k){ addNeurons(1); hit(); t++; showTask(); }
+    else {
+      obj.classList.add('wrong-flash');
+      setTimeout(()=>obj.classList.remove('wrong-flash'), 450);
+    }
+  }
+  body.querySelectorAll('.obj').forEach(obj=>{
+    obj.addEventListener('pointerdown', ()=>{ lastDown = Date.now(); if(selected !== obj || t < TASKS.length && obj.dataset.k === TASKS[t].k) select(obj); });
+    obj.addEventListener('focusin', ()=>{ if(Date.now() - lastDown > 500 && selected !== obj) select(obj); });
+  });
+  // Живі властивості: змінюєш об'єкт — змінюється значення в інспекторі
+  const live = (el, k, prop)=>el.addEventListener('input', ()=>{ if(selected?.dataset.k === k) render(prop); });
+  live(nick, 'input', 'текст'); live(sub, 'check', 'позначено'); live(vol, 'range', 'значення');
+  body.querySelectorAll('input[name=lvl]').forEach(r=>live(r, 'radio', 'вибрано'));
+  sub.addEventListener('change', ()=>{ if(selected?.dataset.k === 'check') render('позначено'); });
+  // Список: розгортається своєю кнопкою, тож інспектор бачить, чи він відкритий
+  const ddMenu = lang.querySelector('.dd-menu');
+  const setOpen = (open, prop = 'розгорнуто')=>{
+    if(lang.classList.contains('open') === open && prop === 'розгорнуто') return;
+    lang.classList.toggle('open', open); ddMenu.hidden = !open;
+    if(selected?.dataset.k === 'select') render(prop);
+  };
+  lang.querySelector('.dd-btn').addEventListener('click', ()=>setOpen(!lang.classList.contains('open')));
+  ddMenu.querySelectorAll('div').forEach(o=>o.addEventListener('click', ()=>{
+    langVal = o.textContent;
+    lang.querySelector('.dd-val').textContent = langVal;
+    ddMenu.querySelectorAll('div').forEach(x=>x.classList.toggle('on', x === o));
+    lang.classList.remove('open'); ddMenu.hidden = true;
+    if(selected?.dataset.k === 'select') render('вибрано');
+  }));
+  document.addEventListener('pointerdown', e=>{ if(!lang.contains(e.target)) setOpen(false); });
+  vol.addEventListener('input', ()=>{ $('volV').textContent = vol.value; });
+  showTask(); render();
+})();
+
+/* ---------- КРОК 5 ---------- */
+makeSortBoard('hwPool', { cpu:'bkCpu', ram:'bkRam', ssd:'bkSsd', gpu:'bkGpu', mon:'bkMon', net:'bkNet' }, [
+  { text:'4,5 ГГц', bucket:'cpu' },
+  { text:'8 ядер', bucket:'cpu' },
+  { text:'16 ГБ', bucket:'ram' },
+  { text:'4800 МГц', bucket:'ram' },
+  { text:'512 ГБ', bucket:'ssd' },
+  { text:'читання 3500 МБ/с', bucket:'ssd' },
+  { text:'6 ГБ відеопам\'яті', bucket:'gpu' },
+  { text:'2560 графічних ядер', bucket:'gpu' },
+  { text:'15,6 дюйма', bucket:'mon' },
+  { text:'1920 × 1080', bucket:'mon' },
+  { text:'Wi-Fi 6', bucket:'net' },
+  { text:'до 2400 Мбіт/с', bucket:'net' }
+], 'hwProgress');
+
+makeChoices('hwChoices', [
+  { text:'Хочеш тримати на ноутбуці всі свої фільми й фото. На що дивишся найперше?', opts:['Обсяг накопичувача', 'Частота процесора', 'Діагональ монітора'], correct:0, why:'Файли лежать на накопичувачі — що більший його обсяг, то більше вміститься.' },
+  { text:'Відкрито 30 вкладок браузера й гру — комп\'ютер «задихається». Якої властивості бракує?', opts:['Роздільної здатності', 'Обсягу оперативної пам\'яті', 'Швидкості Wi-Fi'], correct:1, why:'Усі відкриті програми працюють в оперативній пам\'яті.' },
+  { text:'Дрібний текст на великому екрані виглядає розмитим, «квадратиками». Що варто порівняти в іншого монітора?', opts:['Кількість ядер', 'Обсяг SSD', 'Роздільну здатність'], correct:2, why:'Що більше пікселів на тій самій діагоналі, то чіткіше зображення.' }
+]);
+
+/* ---------- ФІНАЛЬНИЙ ТЕСТ ---------- */
+const mix = qs=>qs.map(q=>{ const o = shuffle(q.opts.map((t, i)=>({t, i}))); return {...q, opts:o.map(x=>x.t), correct:o.findIndex(x=>x.i === q.correct)}; });
+makeFinalQuiz('finalQuiz', mix([
+  { q:'Що таке об\'єкт?', opts:['Щось конкретне, що можна описати й вивчити', 'Лише жива істота', 'Лише файл на комп\'ютері', 'Будь-яке число'], correct:0 },
+  { q:'Запис «колір шерсті: рудий». Що тут властивість?', opts:['колір шерсті', 'рудий', 'кіт', 'увесь запис'], correct:0 },
+  { q:'Запис «матеріал: дерево». Що тут значення властивості?', opts:['дерево', 'матеріал', 'парта', 'увесь запис'], correct:0 },
+  { q:'Дві пари кросівок мають однакові властивості, але різні їх значення. Це…', opts:['Два різні об\'єкти', 'Один і той самий об\'єкт', 'Дві властивості', 'Помилка'], correct:0 },
+  { q:'Яка властивість файлу показує, де він лежить на диску?', opts:['Розташування', 'Розмір', 'Тип файлу', 'Дата створення'], correct:0 },
+  { q:'Який об\'єкт вікна дає обрати лише один варіант із кількох?', opts:['Перемикач', 'Прапорець', 'Кнопка', 'Поле введення'], correct:0 },
+  { q:'У чому вимірюють частоту процесора?', opts:['У гігагерцах (ГГц)', 'У гігабайтах (ГБ)', 'У дюймах', 'У мегабітах за секунду'], correct:0 },
+  { q:'Яка з цих властивостей належить кнопці у вікні програми?', opts:['Напис', 'Обсяг відеопам\'яті', 'Частота', 'Діагональ'], correct:0 }
+]), {summary:'Тепер ти знаєш, що будь-який об\'єкт — від кота до процесора — описують властивостями та їх значеннями, і саме за ними одні об\'єкти відрізняють від інших.'});
+</script>
+
+</body>
+</html>
