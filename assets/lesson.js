@@ -591,9 +591,28 @@ const donutFig = (cls, title, sub)=>`
     <figcaption>${title}<small>${sub}</small></figcaption>
   </figure>`;
 
+// Перегляд тесту для вчителя (?preview, лише file://): кожне запитання карткою, правильне позначено ✓
+function previewQuiz(root, questions, put){
+  const esc = t=>put === 'innerHTML' ? t : String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const pts = q=>(q.pairs || q.items || q.order || q.tf || [1]).length;
+  const total = questions.reduce((t, q)=>t + pts(q), 0);
+  root.innerHTML = `<p class="qp-head">Перегляд для вчителя: ${questions.length} запитань, ${total} балів. Учні бачать запитання по одному.</p>` + questions.map((q, n)=>{
+    let body;
+    if(q.pairs) body = `<div class="qp-pairs">${q.pairs.map(p=>`<div><b>${esc(p.name)}</b><span>→</span><span class="qp-pic">${p.pic}</span></div>`).join('')}</div>`;
+    else if(q.items) body = `<div class="qp-buckets">${q.buckets.map((b, bi)=>`<div><b>${esc(b)}</b>${q.items.filter(it=>it.bucket === bi).map(it=>`<span>${esc(it.html)}</span>`).join('')}</div>`).join('')}</div>`;
+    else if(q.order) body = `<ol class="qp-order">${q.order.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>`;
+    else if(q.tf) body = `<ul class="qp-tf">${q.tf.map(t=>`<li><b class="${t.correct ? 'ok' : 'no'}">${t.correct ? 'Правда' : 'Неправда'}</b> ${esc(t.text)}</li>`).join('')}</ul>`;
+    else body = `<ul class="qp-opts">${q.opts.map((o, i)=>`<li class="${i === q.correct ? 'ok' : ''}">${i === q.correct ? '✓ ' : ''}${esc(o)}</li>`).join('')}</ul>` + (q.why ? `<p class="qp-why">${esc(q.why)}</p>` : '');
+    return `<div class="qp-card"><div class="qp-num">Запитання ${n + 1} · ${pts(q)} ${plural(pts(q), 'бал', 'бали', 'балів')}</div><div class="qp-q">${put === 'innerHTML' ? q.q : esc(q.q)}</div>${body}</div>`;
+  }).join('');
+}
+
 function makeFinalQuiz(containerId, questions, {summary:text = '', perCorrect = 2, html = false, bonus = 3, reveal = true, retake = true, title = 'Урок пройдено!', askName = false} = {}){
   const put = html ? 'innerHTML' : 'textContent';     // html:true — у питаннях і варіантах можна розмітку (напр. <code>)
   const root = document.getElementById(containerId);
+  // ?preview — усі запитання списком з відповідями, щоб учитель швидко переглянув тест.
+  // Лише для файлу на комп'ютері (file://): на живому сайті режим не вмикається, щоб учні не бачили ключів.
+  if(questions.length && location.protocol === 'file:' && /[?&]preview\b/.test(location.search)){ previewQuiz(root, questions, put); return; }
   const noQuiz = !questions.length;
   root.innerHTML = (noQuiz ? `
     <div class="finish-box"><button class="btn-primary finish-btn">Завершити урок ✓</button></div>` : `
