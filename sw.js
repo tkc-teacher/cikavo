@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = 'f6e75d31f9cc';
+const VERSION = '586955e9028d';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -191,7 +191,7 @@ const FILES = {
   "7-morze/practice-info-trash/images/case-photo.jpg": "7061d3bd00b7",
   "7-morze/practice-info-trash/index.html": "2e86460341be",
   "7-morze/practice-tech-diagnostics/index.html": "b7540f8804ff",
-  "7/index.html": "7753e97428dd",
+  "7/index.html": "1fcb128a3daf",
   "7/lesson-browser/images/chrome.png": "473ec12b2dff",
   "7/lesson-browser/images/edge.png": "67248885ec68",
   "7/lesson-browser/images/firefox.png": "8050a584964c",
@@ -274,6 +274,7 @@ const FILES = {
   "7/practice-publications/index.html": "50bca79a869e",
   "7/practice-styles-toc/index.html": "f3f02ce3f93e",
   "7/practice-visual-content/index.html": "513db7d724c2",
+  "7/test-visual-texts/index.html": "edfd2f0fb459",
   "8/index.html": "1e04a65e8845",
   "8/lesson-charts/index.html": "60fb033a7e18",
   "8/lesson-complex-calculations/index.html": "da6c94f4ffb4",
@@ -403,7 +404,7 @@ const FILES = {
   "assets/fonts/roboto-latin-400-700.woff2": "0a44e0bb6ba5",
   "assets/fonts/roboto-latin-ext-400-700.woff2": "cdd53dc5576a",
   "assets/footer.js": "837b1f6d060a",
-  "assets/lesson.css": "fedb60f222ac",
+  "assets/lesson.css": "1e03d31fee53",
   "assets/lesson.js": "957acbd52423",
   "assets/logos/classroom.svg": "43f9a06289c1",
   "assets/logos/colab.svg": "8f8467735a0a",
