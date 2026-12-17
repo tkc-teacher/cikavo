@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '3529a446a0b0';
+const VERSION = 'b7e3ab131c84';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -312,7 +312,7 @@ const FILES = {
   "8/practice-simple-calculations/index.html": "54b6bef4b26a",
   "8/practice-variables-types/index.html": "383601c3529d",
   "8/test-programming/index.html": "2090078a6933",
-  "9/index.html": "2625ceb99cea",
+  "9/index.html": "30c62af9c614",
   "9/lesson-3d-extrude-groups/index.html": "8cd7dbe2e91d",
   "9/lesson-3d-models/index.html": "eeb41881949f",
   "9/lesson-3d-rendering/index.html": "0a825e76a3c8",
@@ -347,6 +347,7 @@ const FILES = {
   "9/practice-db-queries/index.html": "930c9cab6e8c",
   "9/practice-sort-filter-pivot/index.html": "a05bcffc229f",
   "9/practice-sql-query/index.html": "84e457311077",
+  "9/test-3d-modeling/index.html": "62200127b573",
   "about/index.html": "38ef3f3546f3",
   "assets/app.js": "3cfe522916fc",
   "assets/app/apple-touch-icon.png": "b074c794285f",
@@ -407,8 +408,8 @@ const FILES = {
   "assets/fonts/roboto-latin-400-700.woff2": "0a44e0bb6ba5",
   "assets/fonts/roboto-latin-ext-400-700.woff2": "cdd53dc5576a",
   "assets/footer.js": "837b1f6d060a",
-  "assets/lesson.css": "1e03d31fee53",
-  "assets/lesson.js": "957acbd52423",
+  "assets/lesson.css": "c63899e0f81e",
+  "assets/lesson.js": "34d8067fb676",
   "assets/logos/classroom.svg": "43f9a06289c1",
   "assets/logos/colab.svg": "8f8467735a0a",
   "assets/logos/commons.svg": "237a16a3b700",

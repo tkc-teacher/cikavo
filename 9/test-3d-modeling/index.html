@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тематична робота · Тривимірне моделювання — 9 клас</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  :root{
+    --accent:#1F6FC2; --accent-dark:#174F8A; --accent-soft:#E6F1FC;
+    --label:#C2410C; --bg:#F5F8FC; --line:#DCE6F2;
+    --hud-bar:linear-gradient(90deg,#1F6FC2,#2FA84F,#F2A324,#E8433A);
+  }
+  .v3d{display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none;}
+  #testSection h2{max-width:none;}
+
+  /* ---------- Вікно редактора Tinkercad (за скриншотами, грудень 2026) ---------- */
+  .tcw{border:1px solid #CBD3E1; border-radius:10px; overflow:hidden; background:#FAFAFB; font-family:'Roboto',sans-serif; font-size:13px; color:#2D3E54; box-shadow:0 2px 10px rgba(20,40,90,.07);}
+  .tcw svg{display:block;}
+  .tcw-top{display:flex; align-items:center; gap:8px; height:40px; padding:0 8px; background:#FAFAFB; border-bottom:2px solid #DCE0E7;}
+  .tc-logo{display:grid; grid-template-columns:repeat(3,8px); gap:1px; flex-shrink:0;}
+  .tc-logo i{width:8px; height:8px; border-radius:1px; font:700 6.5px/8px 'Roboto',sans-serif; color:#fff; text-align:center; font-style:normal;}
+  .tcw-name{flex:0 1 190px; font-size:14px; padding:4px 13px; border:2px solid #E4E7ED; border-radius:999px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; background:#fff;}
+  .tcw-mode{margin-left:auto; display:flex; align-items:center; border:2px solid #E4E7ED; border-radius:999px; background:#fff; font-size:13px; flex-shrink:0;}
+  .tcw-mode span{display:flex; align-items:center; gap:4px; padding:3px 11px; white-space:nowrap; color:#5B6B80;}
+  .tcw-mode .on{border:2px solid #3B78C9; border-radius:999px; margin:-2px 0 -2px -2px; color:#2F5FA8; font-weight:500;}
+  .tcw-mode svg{width:17px; height:17px;}
+  .tcw-ava{width:27px; height:27px; border-radius:50%; background:#4A7FD0; flex-shrink:0; overflow:hidden;}
+  .tcw-tools{display:flex; align-items:center; background:#F0F1F4; border-bottom:1px solid #D9DDE5; padding:3px 0;}
+  .tg{display:flex; padding:0 3px; border-right:1px solid #D9DDE5;}
+  .tg.r{border-left:1px solid #D9DDE5;} .tg:last-child{border-right:0;}
+  .ti{position:relative; width:31px; height:31px; padding:4px; border:0; border-radius:5px; background:none; color:#2B4A70; --f:#BFDDFB; display:block; flex-shrink:0;}
+  .ti svg{width:100%; height:100%;}
+  .ti.off{color:#C2C8D1; --f:#D3D8DF;}
+  button.ti{cursor:pointer;} button.ti:hover{background:#DDE9F7;}
+  .tb{align-self:center; border:1px solid #D3D8E0; border-radius:3px; background:#F7F8FA; font:500 12px 'Roboto',sans-serif; padding:5px 8px; margin:0 2px; color:#3F4E62;}
+  .grow{flex:1;}
+  .tcw-main{display:grid; grid-template-columns:minmax(0,1fr) 150px;}
+  .tcw-main.solo{grid-template-columns:minmax(0,1fr);}
+  .tcw-scene{position:relative; min-width:0;}
+  .tcw-scene > .v3d{width:100%; height:auto;}
+  .tcw-left{position:absolute; left:7px; top:7px; display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:none;}
+  .tcw-left .vc{width:44px; height:44px;}
+  .rb{width:27px; height:27px; border-radius:50%; background:#fff; border:2px solid #EEF0F4; box-shadow:0 1px 3px rgba(20,40,90,.10); color:#2B4A70; --f:#BFDDFB; padding:4px;}
+  .rb svg{width:100%; height:100%;}
+  .tcw-snap{position:absolute; right:8px; bottom:6px; font-size:11px; color:#3F4E62; pointer-events:none; display:flex; gap:6px; align-items:center;}
+  .tcw-snap span{background:#fff; border:1px solid #D9DDE5; border-radius:3px; padding:1px 6px;}
+  .tcw-right{border-left:1px solid #DCE0E7; padding:7px 6px 8px; background:#F3F4F7; min-width:0;}
+  .tcw-ic{display:flex; justify-content:space-around; margin:0 0 7px; color:#3D8BC4;} .tcw-ic svg{width:27px; height:27px;}
+  .tcw-sel{display:flex; gap:3px; margin-bottom:6px; font-size:12.5px;}
+  .tcw-sel span{background:#F9FAFB; border:1px solid #D9DDE5; border-radius:3px; padding:5px 6px; display:flex; align-items:center; justify-content:space-between; white-space:nowrap;} .tcw-sel span:first-child{flex:1;}
+  .tcw-sel svg{width:13px; height:13px;}
+  .shp{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px;}
+  .shp > *{display:flex; align-items:center; justify-content:center; aspect-ratio:1/1.08; border-radius:3px; border:1.5px solid transparent; background:#FAFBFC; padding:1px; position:relative;}
+  .shp svg{width:100%; height:auto;}
+  .shp button{cursor:pointer;} .shp button:hover{border-color:#9CC0EA;}
+  .shp button.sel{border-color:#1F6FC2; background:#DCEBFB;}
+  .shp button.sel::after{content:'✓'; position:absolute; top:1px; right:2px; width:15px; height:15px; border-radius:50%; background:#1F6FC2; color:#fff; font:700 11px/15px 'Roboto',sans-serif;}
+  /* Панель фігури */
+  .insp{position:absolute; top:8px; right:8px; width:188px; background:#fff; border-radius:5px; box-shadow:0 2px 9px rgba(20,40,90,.16); font-size:13px;}
+  .in-h{display:flex; align-items:center; gap:8px; padding:7px 10px; font-weight:500; font-size:14px; border-bottom:1px solid #E7EAEF;} .in-h svg{width:17px; height:17px;}
+  .in-b{background:#F0F1F4; padding:6px; display:grid; gap:6px;}
+  .in-b > div{background:#fff; border-radius:5px; padding:8px 9px;}
+  .in-mat{display:flex; justify-content:space-around;}
+  .in-mat > *{display:flex; flex-direction:column; align-items:center; gap:4px; border:0; background:none; font:500 12.5px 'Roboto',sans-serif; color:#3F4E62; padding:2px 8px;}
+  .in-mat i{width:34px; height:34px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1.5px transparent;}
+  .in-mat .on{color:#5A8FD8;} .in-mat .on i{box-shadow:0 0 0 2px #5A8FD8;}
+  .in-mat button{cursor:pointer;}
+  .striped{background:repeating-linear-gradient(135deg,#CFCFCF 0 5px,#A9A9A9 5px 10px);}
+  .in-p{display:flex; justify-content:space-between; align-items:center; font-weight:500; margin-bottom:6px;} .in-p svg{width:14px; height:14px;}
+  .in-r{display:grid; grid-template-columns:1fr auto; gap:3px 8px; align-items:center;}
+  .in-r input{grid-column:1/-1; width:100%; margin:2px 0; accent-color:#3B78C9;}
+  .in-r b{min-width:40px; text-align:right; border:1px solid #D3D8E0; border-radius:3px; padding:1px 6px; font-weight:400; background:#fff;}
+  .gt{display:grid; grid-template-columns:repeat(3,1fr); border:1.5px solid #E4E7ED; border-radius:5px; margin-top:6px;}
+  .gt span{display:flex; justify-content:center; padding:4px; border:2px solid transparent; border-radius:5px; color:#2B4A70; --f:#BFDDFB; margin:-1.5px;} .gt svg{width:27px; height:27px;} .gt .on{border-color:#3B78C9;}
+
+  /* ---------- Завдання ---------- */
+  .q-ill{max-width:430px; margin:12px auto 4px;}
+  .q-ill.wide{max-width:none;}
+  .q-ill svg{display:block; width:100%; height:auto;}
+  .card3d{border:1.5px solid var(--line); border-radius:var(--radius-m); overflow:hidden; background:radial-gradient(120% 90% at 50% 15%,#FFFFFF,#EAF1F9);}
+  /* варіанти-картинки — сіткою 2 × 2 */
+  .quiz-options:has(> .quiz-opt .op){display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px;}
+  @media (max-width:640px){ .quiz-options:has(> .quiz-opt .op){grid-template-columns:repeat(2,minmax(0,1fr));} }
+  .quiz-opt:has(.op){padding:6px;}
+  .op{display:block;} .op svg{display:block; width:100%; height:auto;}
+  /* картинки в «Поєднай» і «По порядку» */
+  .mq-pic svg, .qp-pic svg{width:132px; max-width:100%; height:auto; display:block;}
+  .qp-order .stg{display:inline-flex; vertical-align:middle;}
+  .stg{display:flex; align-items:center; gap:14px;} .stg svg{width:84px; height:58px; flex-shrink:0;}
+  .mo-step{padding:5px 14px 5px 8px;} .mo-list li.mo-empty span{height:70px;}
+  /* шпильки: номер дії → кнопка */
+  .pn{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;}
+  @media (max-width:560px){ .pn{grid-template-columns:1fr;} }
+  .pn button{display:flex; align-items:center; gap:10px; text-align:left; font:600 15px 'Nunito Sans',sans-serif; padding:8px 12px; border:1.5px solid var(--line); border-radius:var(--radius-s); background:var(--bg); color:var(--ink); cursor:pointer;}
+  .pn button i, .pn-b{font:700 13px/22px 'Baloo 2',sans-serif; width:22px; height:22px; border-radius:50%; text-align:center; flex-shrink:0; background:#C7D3E2; color:#fff;}
+  .pn button.done i, .pn-b{background:#E8590C;}
+  .pn button.sel{border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent);} .pn button.sel i{background:var(--accent);}
+  .pn-b{position:absolute; right:-5px; top:-7px; z-index:2; box-shadow:0 0 0 2px #fff; pointer-events:none;}
+  [data-hit]{cursor:pointer;} .mk-hit > circle:first-child{transition:opacity .15s;} .mk-hit:hover > circle:first-child{opacity:.2; fill:#1F6FC2;}
+  /* клавіатура */
+  .keys{display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-end; gap:10px 26px; margin-top:12px;}
+  .keys .mod, .keys .arr{display:grid; gap:5px;} .keys .mod{grid-template-columns:auto auto;} .keys .arr{grid-template-columns:repeat(3,46px);}
+  .key{font:600 15px 'Roboto',sans-serif; height:42px; min-width:46px; padding:0 14px; border:1.5px solid #B9C4D3; border-bottom-width:4px; border-radius:8px; background:#fff; color:#2D3E54; cursor:pointer;}
+  .key:active{border-bottom-width:1.5px; transform:translateY(2px);} .key.on{background:#DCEBFB; border-color:#1F6FC2; color:#174F8A;}
+  .again{font:600 14px 'Baloo 2',sans-serif; border:1.5px solid var(--line); border-radius:999px; background:var(--surface); color:var(--ink-soft); padding:4px 14px; cursor:pointer;}
+  .again:hover{border-color:var(--accent);}
+  .row-end{display:flex; justify-content:flex-end; margin-top:8px;}
+  /* зразок у кутку сцени */
+  .rel{position:relative;}
+  .b2a{display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:14px; font:700 26px/1 'Baloo 2',sans-serif; color:var(--ink-soft);}
+  .b2a figure{margin:0; width:170px; background:#fff; border:1.5px solid var(--line); border-radius:var(--radius-m); padding:6px 6px 8px; text-align:center;}
+  .b2a figure.to{border:2px solid #F2A324;}
+  .b2a svg{display:block; width:100%; height:auto;}
+  .b2a figcaption{font:700 15px/1.2 'Baloo 2',sans-serif; color:var(--ink);}
+  .fl{display:flex; align-items:center; gap:10px; font-family:'Roboto',sans-serif; font-weight:500;} .fl svg{width:26px; height:30px; flex-shrink:0;} .fl span{margin-left:auto; color:#6B7A8E; font-weight:400;}
+  @media (max-width:640px){
+    .tcw-name{flex-basis:110px;} .tcw-mode span:last-child, .tb, .tcw-snap{display:none;}
+    .tcw-tools{flex-wrap:wrap;} .tcw-tools .grow{display:none;} .tg{border:0 !important; padding:0 1px;}
+    .tcw-main{grid-template-columns:minmax(0,1fr);} .tcw-right{display:none;}
+    .tcw-right.use{display:block; border-left:0; border-top:1px solid #DCE0E7;} .tcw-right.use .shp{grid-template-columns:repeat(6,minmax(0,1fr));} .tcw-right.use .tcw-ic{display:none;}
+    .insp{position:static; width:auto; border-radius:0; box-shadow:none; border-top:1px solid #DCE0E7;}
+    .rb{display:none;}
+  }
+</style>
+</head>
+<body data-lesson="test9-3d-modeling" data-hud="9 клас · Тематична робота: Тривимірне моделювання">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · 9 клас · Тематична робота</div>
+      <h1>Тривимірне моделювання</h1>
+      <p>Моделюй просто тут: клацай кнопки Tinkercad, рухай, вирівнюй і витягуй фігури.</p>
+    </div>
+    <svg class="mascot" viewBox="0 0 140 140" fill="none" stroke-linejoin="round">
+      <circle cx="70" cy="70" r="56" fill="#E6F1FC"/>
+      <path d="M70 92l44-18-44-18-44 18z" fill="#fff" stroke="#9CC6E8" stroke-width="2.5"/><path d="M48 83l44-18M37 78.500l44-18M59 87.500l44-18M92 83L48 65M103 78.500l-44-18M81 87.500L37 69.5" stroke="#CFE3F4" stroke-width="1.5"/>
+      <path d="M46 46l24 10v28L46 74z" fill="#C92A22"/><path d="M94 46L70 56v28l24-10z" fill="#A11F19"/><path d="M70 36l24 10-24 10-24-10z" fill="#EF5A50"/>
+      <path d="M70 12l26 33-26 11-26-11z" fill="#5DB04C"/><path d="M70 12v44l26-11z" fill="#3F8B31"/>
+      <path d="M58 79V66l7 3v13z" fill="#FFE08A"/>
+      <circle cx="108" cy="104" r="18" fill="#F2A324"/><path d="M100 104l6 6 10-11" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="122" cy="34" r="4" fill="#1F6FC2"/><circle cx="18" cy="98" r="3.5" fill="#E8433A"/><circle cx="30" cy="116" r="5" fill="#FFC93C"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+  <section class="block" id="testSection">
+    <div class="step-label">Тематична робота</div>
+    <h2>Тривимірне моделювання</h2>
+    <div id="finalQuiz"></div>
+  </section>
+</div>
+
+<footer><span class="page-name">Тематична робота · «Тривимірне моделювання» · 9 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/mini3d.js"></script>
+<script>
+/* Фігура з порожниною: зовнішній outer і внутрішній inner контури ([x,z], однакова кількість вершин), від y0 до y1; дно порожнини yb */
+function hollow(outer, inner, y0, y1, yb, color){
+  const F=(pts,n)=>({pts, n:unit(n), c:avg(pts), color, decals:[], kids:[]});
+  const ctr=avg(inner.map(p=>[p[0],0,p[1]])), faces=[], N=outer.length;
+  const side=(a,b,ya,yb_,out)=>{ const pts=[[a[0],ya,a[1]],[b[0],ya,b[1]],[b[0],yb_,b[1]],[a[0],yb_,a[1]]];
+    let n=[b[1]-a[1],0,-(b[0]-a[0])]; const c=avg(pts), rad=[c[0]-ctr[0],0,c[2]-ctr[2]];
+    if((dot(n,rad)>0)!==out) n=n.map(v=>-v); return F(pts,n); };
+  for(let i=0;i<N;i++){ const j=(i+1)%N;
+    faces.push(side(outer[i],outer[j],y0,y1,true));
+    faces.push(side(inner[i],inner[j],yb,y1,false));
+    faces.push(F([[outer[i][0],y1,outer[i][1]],[outer[j][0],y1,outer[j][1]],[inner[j][0],y1,inner[j][1]],[inner[i][0],y1,inner[i][1]]],[0,1,0]));
+    if(yb<=y0) faces.push(F([[outer[i][0],y0,outer[i][1]],[outer[j][0],y0,outer[j][1]],[inner[j][0],y0,inner[j][1]],[inner[i][0],y0,inner[i][1]]],[0,-1,0]));
+  }
+  if(yb>y0){ faces.push(F(inner.map(p=>[p[0],yb,p[1]]),[0,1,0])); faces.push(F(outer.map(p=>[p[0],y0,p[1]]),[0,-1,0])); }
+  return {faces, center:[ctr[0],(y0+y1)/2,ctr[2]]};
+}
+/* Перетин многокутника subj з опуклим clipPoly (обидва — проти годинникової стрілки) */
+function clip(subj, clipPoly){
+  let out=subj;
+  for(let i=0;i<clipPoly.length && out.length;i++){
+    const A=clipPoly[i], B=clipPoly[(i+1)%clipPoly.length], inp=out; out=[];
+    const inside=p=>(B[0]-A[0])*(p[1]-A[1])-(B[1]-A[1])*(p[0]-A[0])>=0;
+    const cross=(p,q)=>{ const a1=B[1]-A[1], b1=A[0]-B[0], c1=a1*A[0]+b1*A[1], a2=q[1]-p[1], b2=p[0]-q[0], c2=a2*p[0]+b2*p[1], d=a1*b2-a2*b1; return [(b2*c1-b1*c2)/d,(a1*c2-a2*c1)/d]; };
+    for(let j=0;j<inp.length;j++){ const P=inp[j], Q=inp[(j+1)%inp.length];
+      if(inside(Q)){ if(!inside(P)) out.push(cross(P,Q)); out.push(Q); } else if(inside(P)) out.push(cross(P,Q)); }
+  }
+  return out;
+}
+/* Об'єднання двох опуклих многокутників, що обидва містять точку (0,0): промені з центру */
+function rayHit(poly, a){ const d=[Math.cos(a),Math.sin(a)]; let best=0;
+  for(let i=0;i<poly.length;i++){ const p=poly[i], q=poly[(i+1)%poly.length], e=[q[0]-p[0],q[1]-p[1]], den=d[0]*e[1]-d[1]*e[0];
+    if(Math.abs(den)<1e-12) continue; const t=(p[0]*e[1]-p[1]*e[0])/den, u=(p[0]*d[1]-p[1]*d[0])/den;
+    if(t>0 && u>=-1e-9 && u<=1+1e-9) best=Math.max(best,t); }
+  return best; }
+function union2(A,B){
+  const angs=new Set(); for(let k=0;k<144;k++) angs.add(k/144*2*Math.PI);
+  [...A,...B].forEach(p=>{ const a=Math.atan2(p[1],p[0]); angs.add((a+2*Math.PI)%(2*Math.PI)); });
+  return [...angs].sort((x,y)=>x-y).map(a=>{ const r=Math.max(rayHit(A,a),rayHit(B,a)); return [r*Math.cos(a), r*Math.sin(a)]; });
+}
+/* Тіло обертання: профіль [[r, y]…] обертається навколо осі y на кут A (°); closed — профіль замкнений (не торкається осі) */
+function revolve(prof, color, A=360, closed=false, N=36){
+  const faces=[], steps=Math.max(1,Math.round(N*A/360)), segs=closed?prof.length:prof.length-1;
+  const P=(p,a)=>[p[0]*Math.cos(a), p[1], p[0]*Math.sin(a)];
+  for(let i=0;i<segs;i++){ const p=prof[i], q=prof[(i+1)%prof.length];
+    if(p[0]<1e-6 && q[0]<1e-6) continue;
+    const dr=q[0]-p[0], dy=q[1]-p[1];
+    for(let k=0;k<steps;k++){ const a0=k/steps*A*Math.PI/180, a1=(k+1)/steps*A*Math.PI/180, am=(a0+a1)/2;
+      const pts=[P(p,a0),P(q,a0),P(q,a1),P(p,a1)];
+      faces.push({pts, n:unit([dy*Math.cos(am), -dr, dy*Math.sin(am)]), c:avg(pts), color, decals:[], kids:[]}); }
+  }
+  // Сам профіль (видно, поки обертання не завершене)
+  if(A<359.9){ const flat=prof.map(p=>[p[0],p[1],0]), a=A*Math.PI/180, end=prof.map(p=>P(p,a));
+    const F=(pts,n)=>({pts, n, c:avg(pts), color:'#FFD43B', decals:[], kids:[]});
+    faces.push(F(flat,[0,0,-1]), F(flat.slice().reverse(),[0,0,1]));
+    if(A>0){ faces.push(F(end,[-Math.sin(a),0,Math.cos(a)]), F(end.slice().reverse(),[Math.sin(a),0,-Math.cos(a)])); } }
+  const ys=prof.map(p=>p[1]);
+  return {faces, center:[0,(Math.min(...ys)+Math.max(...ys))/2,0]};
+}
+
+
+/* ============ ПОРЯДОК МАЛЮВАННЯ ============ */
+// Межі деталі [x0,y0,z0,x1,y1,z1]
+function bbox(p){
+  if(p._bb) return p._bb;
+  const b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];
+  if(p.ball) for(let k=0;k<3;k++){ b[k]=p.c[k]-p.r; b[k+3]=p.c[k]+p.r; }
+  else p.faces.forEach(f=>f.pts.forEach(q=>{ for(let k=0;k<3;k++){ b[k]=Math.min(b[k],q[k]); b[k+3]=Math.max(b[k+3],q[k]); } }));
+  return p._bb=b;
+}
+// Точка, з якої дивиться камера погляду v
+function camPos(v){
+  const D=v.D||9, z1=D*Math.cos(v.pitch);
+  return [-z1*Math.sin(v.yaw), D*Math.sin(v.pitch)+(v.oy||0), z1*Math.cos(v.yaw)];
+}
+/* Модель з деталей parts у точному порядку «від дальніх до ближніх»: деталі, розділені площиною,
+   порівнюємо за тим, з якого її боку камера. Саме так не буває помилок у кімнаті з меблями. */
+function scene3d(parts, v){
+  const cam=camPos(v), n=parts.length, bb=parts.map(bbox);
+  const dist=bb.map(b=>Math.hypot((b[0]+b[3])/2-cam[0],(b[1]+b[4])/2-cam[1],(b[2]+b[5])/2-cam[2]));
+  const first=(a,b)=>{ let ab=false, ba=false;      // чи малювати a раніше за b
+    for(let k=0;k<3;k++){
+      if(a[k+3]<=b[k]+1e-6){ if(cam[k]>=b[k]) ab=true; else if(cam[k]<=a[k+3]) ba=true; }
+      else if(b[k+3]<=a[k]+1e-6){ if(cam[k]>=a[k]) ba=true; else if(cam[k]<=b[k+3]) ab=true; }
+    }
+    return ab&&!ba; };
+  const seen=new Uint8Array(n), m=mdl(), ids=[...parts.keys()].sort((a,b)=>dist[b]-dist[a]);
+  const visit=i=>{ if(seen[i]) return; seen[i]=1;
+    ids.forEach(j=>{ if(!seen[j] && first(bb[j],bb[i])) visit(j); });
+    parts[i].under=true; m.add(parts[i]); };
+  ids.forEach(visit);
+  return m;
+}
+
+/* ============ ДОПОМІЖНІ ДЕТАЛІ ============ */
+const bx=(x0,x1,y0,y1,z0,z1,c,o)=>Object.assign(box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,c), o||{});
+const cy=(r,y0,y1,x,z,c,o,n=18)=>Object.assign(prism(ngon(r,n,x,z),'y',y0,y1,c),o||{});
+const ball=(x,y,z,r,c)=>({ball:true,c:[x,y,z],r,color:c});
+// Переставити деталі: масштаб s, поворот rot (°) навколо вертикалі, зсув x, y, z
+function place(parts,{x=0,y=0,z=0,rot=0,s=1}={}){
+  const a=rot*Math.PI/180, c=Math.cos(a), q=Math.sin(a);
+  const N=p=>[p[0]*c+p[2]*q, p[1], -p[0]*q+p[2]*c];
+  const P=p=>{ const r=N(p); return [r[0]*s+x, r[1]*s+y, r[2]*s+z]; };
+  return parts.map(p=>p.ball ? {...p,_bb:null,c:P(p.c),r:p.r*s}
+    : {...p,_bb:null,center:P(p.center),faces:p.faces.map(f=>({...f,pts:f.pts.map(P),n:N(f.n),c:P(f.c),decals:[],kids:[]}))});
+}
+const FUR={
+  bed:()=>[ bx(-.5,.5,.1,.3,-1,1,W_,{mat:'wood'}), bx(-.5,.5,0,.95,-1.08,-1,W_,{mat:'wood'}), bx(-.47,.47,.3,.5,-.98,.98,'#F3F1EC'),
+    bx(-.5,.5,.5,.56,-.4,.99,'#6C7FC4',{mat:'cloth'}), bx(-.36,.36,.5,.62,-.92,-.52,'#FFFFFF'),
+    bx(-.48,-.4,0,.1,.88,.96,DARK), bx(.4,.48,0,.1,.88,.96,DARK) ],
+  shelf:()=>{ const B=['#C8473D','#3D7FC4','#E0A52C','#3F9A63','#7A3E8E'], o=[ bx(-.45,-.4,0,1.9,-.16,.16,W_,{mat:'wood'}), bx(.4,.45,0,1.9,-.16,.16,W_,{mat:'wood'}), bx(-.4,.4,0,1.9,-.18,-.16,'#9A6233',{mat:'wood'}) ];
+    [.05,.5,.95,1.4,1.86].forEach(y=>o.push(bx(-.4,.4,y,y+.04,-.16,.16,W_,{mat:'wood'})));
+    [.54,.99,1.44].forEach((y,i)=>{ for(let k=0;k<5;k++){ const x=(i===1?-.06:-.37)+k*.085; o.push(bx(x,x+.07,y,y+.24+((k*7+i*3)%4)*.03,-.1,.1,B[(k+i*2)%5])); } });
+    return o; },
+  desk:()=>[ bx(-.65,.65,.7,.76,-.3,.3,W_,{mat:'wood'}), bx(-.62,-.56,0,.7,-.27,.27,'#F0EDE6'), bx(.56,.62,0,.7,-.27,.27,'#F0EDE6'),
+    bx(-.2,.2,.76,.78,-.08,.2,'#8C94A3'), bx(-.2,.2,.78,1.04,-.1,-.08,DARK) ],
+  chair:()=>[ bx(-.21,.21,.42,.47,-.21,.21,'#E07A3F'), bx(-.21,.21,.6,.95,.18,.22,'#E07A3F'), bx(-.21,-.17,0,.42,-.21,-.17,DARK), bx(.17,.21,0,.42,-.21,-.17,DARK),
+    bx(-.21,-.17,0,.42,.18,.22,DARK), bx(.17,.21,0,.42,.18,.22,DARK), bx(-.21,-.17,.47,.6,.18,.22,DARK), bx(.17,.21,.47,.6,.18,.22,DARK) ],
+  lamp:()=>[ cy(.16,0,.04,0,0,DARK), cy(.022,.04,1.3,0,0,DARK,{},10), cy(.2,1.3,1.62,0,0,'#F8DFA8',{glow:true}) ],
+  plant:()=>[ cy(.13,0,.26,0,0,'#C9653D'), ball(0,.5,0,.21,'#3F9A53'), ball(-.12,.66,.06,.15,'#57B368'), ball(.1,.72,-.04,.17,'#3F9A53'), ball(.02,.88,.02,.12,'#57B368') ],
+  rug:()=>[ cy(.75,0,.02,0,0,'#B8536A',{mat:'rug'},36) ]
+};
+
+function gearModel(){
+  const m=mdl(), pts=[], n=10;
+  for(let i=0;i<n;i++){ const a=i*2*Math.PI/n, w=Math.PI/n;
+    [[0.82,a-w*0.95],[1.12,a-w*0.5],[1.12,a+w*0.5],[0.82,a+w*0.95]].forEach(([r,t])=>pts.push([r*Math.cos(t), r*Math.sin(t)])); }
+  const g=m.add(prism(pts,'z',-0.22,0.22,'#8E9BB0'));
+  dec(g.cap1, ngon(0.38,20).map(([u,vv])=>[u,vv,0.22]), '#6B7890');
+  dec(g.cap1, ngon(0.16,16).map(([u,vv])=>[u,vv,0.22]), '#2B3245', {flat:true});
+  dec(g.cap0, ngon(0.38,20).map(([u,vv])=>[u,vv,-0.22]), '#6B7890');
+  dec(g.cap0, ngon(0.16,16).map(([u,vv])=>[u,vv,-0.22]), '#2B3245', {flat:true});
+  return m;
+}
+function moleculeModel(){
+  const m=mdl(), k=1.15/Math.sqrt(3);
+  [[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].forEach(p=>{ const c=p.map(v=>v*k);
+    m.add({stick:true, a:[0,0,0], b:c, w:0.14, color:'#9AA3B5'});
+    m.add({ball:true, c, r:0.32, color:'#E9EDF5'}); });
+  m.add({ball:true, c:[0,0,0], r:0.48, color:'#3D5AFE'});
+  return m;
+}
+
+const W_='#B97B43', DARK='#3A3F4B';
+/* ============ КОЛЬОРИ Й СЦЕНИ TINKERCAD ============ */
+const RED='#DB352D', ORANGE='#E5862E', BLUE='#2F92D6', PURPLE='#7E3FA8', YELLOW='#EDCB3A', GREEN='#5FB34D', TEAL='#6FC0CC', PINK='#F08DB0', GREY='#B9C1CD', HOLEC='#C3C8D2';
+// Робоча площина: блакитна рамка, дрібна сітка, підпис Workplane біля переднього краю
+function plane(v,n){
+  const p=(x,z)=>project3d(v,[x,0,z]), P=a=>a.map(q=>p(...q).map(t=>t.toFixed(1)).join(',')).join(' '), k=n-.16;
+  const ln=(a,b,c,w)=>`<polyline points="${P([a,b])}" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+  let s=`<polygon points="${P([[-n,-n],[n,-n],[n,n],[-n,n]])}" fill="#CDE7F2" stroke="#A3D3E6" stroke-width="1.2"/><polygon points="${P([[-k,-k],[k,-k],[k,k],[-k,k]])}" fill="#F1F7FA"/>`;
+  for(let i=-n+.5;i<n;i+=.5){ const b=Math.abs(i)<1e-6; const c=b?'#B2D7E6':Number.isInteger(i)?'#D5E8F0':'#E6F0F5'; s+=ln([i,-k],[i,k],c,b?1.3:.8)+ln([-k,i],[k,i],c,b?1.3:.8); }
+  const o=p(-n+.3,n-.32), a=p(-n+1.3,n-.32), b=p(-n+.3,n+.68);
+  return s+`<text transform="matrix(${[a[0]-o[0],a[1]-o[1],b[0]-o[0],b[1]-o[1],o[0],o[1]].map(t=>t.toFixed(3)).join(' ')})" font-size=".62" font-weight="700" fill="#A9D3E4" font-family="Roboto">Workplane</text>`;
+}
+const view=o=>Object.assign({W:500,H:320,S:40,yaw:-.5,pitch:.5,oy:1,D:16,mode:'color',amb:.62},o);
+// Сцена: parts — деталі (упорядковуємо самі) або модель mdl; o.n — половина сторони площини (0 — без неї)
+function sceneSVG(parts,o,extra=''){
+  const v=view(o), m=Array.isArray(parts)?scene3d(parts.filter(p=>!p.hole),v):parts;
+  if(Array.isArray(parts)) parts.filter(p=>p.hole).forEach(p=>m.add({...p,under:false}));
+  return `<svg class="v3d" viewBox="0 0 ${v.W} ${v.H}">${v.n?plane(v,v.n):''}${render3d(m,v)}${extra}</svg>`;
+}
+const SM={W:200,H:150,S:34,D:16,oy:1,dy:4,n:0};
+const small=(parts,o)=>sceneSVG(parts,{...SM,...o});
+const opt=(parts,o)=>`<span class="op">${small(parts,o)}</span>`;
+const ill=(html,cls='')=>`<div class="q-ill ${cls}">${html}</div>`;
+// Фігура Roof (двосхилий дах): основа 2a × 2b, висота h
+const roof=(x,y,z,a,b,h,c=GREEN)=>prism([[x-a,y],[x+a,y],[x,y+h]],'z',z-b,z+b,c);
+
+/* ============ ЗНАЧКИ ІНТЕРФЕЙСУ (за скриншотами) ============ */
+const ic=(b,vb='0 0 32 32')=>`<svg viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${b}</svg>`, F='fill="var(--f)"';
+const ICO={
+  copy:ic(`<rect x="4" y="4" width="18" height="18" rx="2.5"/><rect x="10" y="10" width="18" height="18" rx="2.5" ${F}/>`),
+  paste:ic(`<path d="M20 5h4v8M9 5H5v23h9"/><rect x="9" y="3" width="11" height="5" rx="1.5"/><rect x="14" y="13" width="14" height="16" rx="2" ${F}/>`),
+  dup:ic(`<path d="M9 14L4 16l3 12 13-3-.500-2"/><path d="M12 9l-3 1 2 13 13-2V20"/><rect x="13" y="4" width="15" height="15" rx="2" ${F}/>`),
+  del:ic(`<path d="M5 8h22M12 8V5h8v3"/><path d="M8 8v20h16V8" ${F}/><path d="M13 13v10M19 13v10"/>`),
+  undo:ic(`<path d="M27 25c-1-7-6-9-12-9v5L4 13l11-8v5c8 0 12 6 12 15z" ${F}/>`),
+  redo:ic(`<path d="M5 25c1-7 6-9 12-9v5l11-8-11-8v5C9 10 5 16 5 25z" ${F}/>`),
+  bulb:ic(`<path d="M12 23c0-4-5-6-5-12a9 9 0 0 1 18 0c0 6-5 8-5 12z" ${F}/><path d="M13 27h6"/>`),
+  bundle:ic(`<path d="M4 9V4h5M13 4h6M23 4h5v5M28 13v6M28 23v5h-5M19 28h-6M9 28H4v-5M4 19v-6" stroke-dasharray="3 2"/><rect x="8" y="8" width="10" height="10" ${F}/><circle cx="19.5" cy="19.5" r="5.5" fill="#fff"/>`),
+  union:ic(`<path d="M4 4h16v6.500A9 9 0 1 1 10.5 20H4z" ${F}/>`),
+  intersect:ic(`<g opacity=".35"><rect x="4" y="4" width="15" height="15"/><circle cx="19.5" cy="19.5" r="8.5"/></g><path d="M11 19a8.5 8.5 0 0 1 8-8v8z" ${F}/>`),
+  ungroup:ic(`<rect x="4" y="4" width="11" height="11" ${F}/><circle cx="23" cy="23" r="6" fill="#fff"/><path d="M20 10l3-5M23 13l5-3M8 20l-2 3M12 22l-1 5"/>`),
+  align:ic(`<path d="M5 3v26"/><rect x="5" y="6" width="12" height="8" ${F}/><rect x="5" y="18" width="22" height="8" ${F}/>`),
+  mirror:ic(`<path d="M13 6v20H3z" ${F}/><path d="M19 6v20h10z" ${F}/><path d="M16 3v26"/>`),
+  cruise:ic(`<g transform="rotate(-18 16 13)"><path d="M8 19v-8a8 8 0 0 1 16 0v8h-5v-8a3 3 0 0 0-6 0v8z" fill="#fff"/><path d="M8 14.500h5V19H8zM19 14.500h5V19h-5z" ${F}/></g><path d="M3 25c3 0 4 4 9 4s7-4 17-4" stroke-dasharray=".1 3.8"/>`),
+  measure:ic(`<path d="M14 5a10 10 0 0 0 0 20h14V15A10 10 0 0 0 14 5z" ${F}/><circle cx="14" cy="15" r="4.5" fill="#fff"/><path d="M24 25v4h5"/>`),
+  wplane:ic(`<path d="M4 12l15-8 9 14-15 10z" ${F}/><path d="M9 19l15-8M14 6.700l9 14.3"/>`),
+  drop:ic(`<path d="M16 2v9M12.5 8L16 12l3.5-4"/><rect x="11" y="14" width="10" height="7" ${F}/><path d="M7 21h18l4 8H3z" ${F}/>`),
+  cube:ic(`<path d="M16 3l11 6v14l-11 6-11-6V9z" ${F}/><path d="M5 9l11 6 11-6M16 15v14"/>`),
+  hand:ic('<path d="M10 13a8 8 0 1 0 12 0M11 13V8M15 12V5M19 12V6M23 14V9"/>'),
+  home:ic(`<path d="M4 15L16 5l12 10M8 13v14h6v-8h4v8h6V13" ${F}/>`), fit:ic(`<path d="M4 10V4h6M22 4h6v6M28 22v6h-6M10 28H4v-6"/><path d="M16 10l6 6-6 6-6-6z" ${F}/>`),
+  plus:ic('<path d="M16 5v22M5 16h22" stroke-width="3"/>'), minus:ic('<path d="M5 16h22" stroke-width="3"/>'),
+  grid:ic('<path d="M5 6l22-2v24L5 26zM5 12.500h22M5 19h22M12 5.400v21M19.5 4.700v22.5" stroke-width="1.6"/>'), ruler:ic('<path d="M6 4h5v18h17v6H6zM11 9H9M11 14H9M15 22v3M20 22v3M25 22v3" stroke-width="1.6"/>'), note:ic('<path d="M5 4h22v19h-8l-3 5-3-5H5zM10 10h12M10 14h12M10 18h8" stroke-width="1.6"/>'),
+  updown:ic('<path d="M10 12l6-7 6 7zM10 20l6 7 6-7z" fill="currentColor"/>'), search:ic('<circle cx="14" cy="14" r="9"/><path d="M21 21l7 7" stroke-width="3"/>'), up:ic('<path d="M6 21l10-10 10 10" stroke-width="3"/>'), lock:ic(`<rect x="6" y="14" width="18" height="14" ${F}/><path d="M18 14V9a5 5 0 0 1 10 0v3"/>`)
+};
+const LOGO='<span class="tc-logo">'+[['T','#E8433A'],['I','#F2643D'],['N','#F29A2E'],['K','#2FA84F'],['E','#7DBB42'],['R','#F4C542'],['C','#1F6FC2'],['A','#3D9BD9'],['D','#1F6FC2']].map(([l,c])=>`<i style="background:${c}">${l}</i>`).join('')+'</span>';
+// Куб огляду
+const VC=(f='FRONT',r='RIGHT')=>`<svg class="vc" viewBox="0 0 44 44" stroke="#B9C0CB" stroke-linejoin="round"><path d="M16 4l24 5-13 8L3 11z" fill="#fff"/><path d="M3 11l24 6v22L4 32z" fill="#F1F2F5"/><path d="M27 17l13-8-1 20-12 10z" fill="#DDE0E6"/><g stroke="none" fill="#6B7585" font-family="Roboto" font-weight="700" text-anchor="middle"><text transform="matrix(.97 .23 0 1 15 27)" font-size="6.5">${f}</text><text transform="matrix(.8 -.55 0 1 33.5 26)" font-size="5">${r}</text><text transform="matrix(.97 .2 -.6 .4 22 12)" font-size="6">TOP</text></g></svg>`;
+// Куб огляду, повернутий лівою гранню до нас
+const VCL=`<svg class="vc" viewBox="0 0 44 44" stroke="#B9C0CB" stroke-linejoin="round"><path d="M28 4L4 9l13 8 24-6z" fill="#fff"/><path d="M41 11l-24 6v22l23-7z" fill="#F1F2F5"/><path d="M17 17L4 9l1 20 12 10z" fill="#DDE0E6"/><g stroke="none" fill="#6B7585" font-family="Roboto" font-weight="700" text-anchor="middle"><text transform="matrix(.97 -.23 0 1 29 27)" font-size="6.5">FRONT</text><text transform="matrix(.8 .55 0 1 10.5 26)" font-size="5">LEFT</text><text transform="matrix(.97 -.2 .6 .4 22 12)" font-size="6">TOP</text></g></svg>`;
+/* Панель Basic Shapes */
+const TH={W:60,H:62,S:12.5,oy:1.02,n:0,D:16,yaw:-.5,pitch:.42};
+const cone24=(c,r=1,h=2)=>cone(24,r,h,0,0,0,c), cyl=(r,h,c,o)=>prism(ngon(r,28),'y',0,h,c,o);
+const SHAPE={
+  Box:()=>sceneSVG([bx(-1,1,0,2,-1,1,RED)],TH), Cylinder:()=>sceneSVG([cyl(1,2,ORANGE)],TH), Sphere:()=>sceneSVG([ball(0,1,0,1,BLUE)],TH),
+  Cone:()=>sceneSVG([cone24(PURPLE)],TH), Pyramid:()=>sceneSVG([cone(4,1.35,2,0,0,0,YELLOW,{rot:Math.PI/4})],TH), Roof:()=>sceneSVG([roof(0,0,0,1,1.1,1.5)],{...TH,oy:.7})
+};
+const hol=(m)=>sceneSVG(m,TH), HOLES=[ ['Box',()=>hol([prism(rect(-1,-1,1,1),'y',0,2,HOLEC,{hole:true})])], ['Cylinder',()=>hol([cyl(1,2,HOLEC,{hole:true})])],
+  ['Sphere',()=>'<svg viewBox="0 0 60 62"><circle cx="30" cy="31" r="13" fill="#D5D9E0"/><circle cx="30" cy="31" r="13" fill="url(#tx-hole)" stroke="#A4ABB7"/></svg>'] ];
+const PEN='<svg viewBox="0 0 60 62" stroke-linejoin="round"><path d="M15 46l3-18c1-5 4-8 8-9l12-5 10 10-6 13c-2 4-5 6-9 7z" fill="#AEB8F2" stroke="#6C78C9" stroke-width="2"/><path d="M38 14l4-5 11 11-5 4z" fill="#CBD2FA" stroke="#6C78C9" stroke-width="2"/><path d="M15 46l15-16" stroke="#6C78C9" stroke-width="2"/><circle cx="32" cy="28" r="3.5" fill="#6C78C9"/></svg>';
+const TOPI='<svg viewBox="0 0 60 62"><path d="M30 5v10M30 49v9" stroke="#B25BE0" stroke-width="1.5"/><path d="M30 14c-1 11-3 15-11 17-6 1.5-9 2.5-9 5 0 4 9 5.5 16 6 1 3 2.5 5 4 7 1.5-2 3-4 4-7 7-.500 16-2 16-6 0-2.5-3-3.5-9-5-8-2-10-6-11-17z" fill="#C9EDB2" stroke="#86BF6B" stroke-width="1.3"/></svg>';
+const SCR='<svg viewBox="0 0 60 62" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M13 46c0-12 4-24 8-23s-2 18 3 19 6-24 11-23-1 20 4 21c4 1 3-14 8-18" stroke="#6E9CC4" stroke-width="8"/><path d="M13 44c0-12 4-24 8-23s-2 18 3 19 6-24 11-23-1 20 4 21c4 1 3-14 8-18" stroke="#A8CCE8" stroke-width="5"/></svg>';
+const TXT3='<svg viewBox="0 0 60 62"><g font-family="Roboto" font-weight="900" font-size="20" text-anchor="middle" transform="matrix(1 .12 -.15 1 34 34)"><text fill="#8E1B16" x="1.5" y="3">TEXT</text><text fill="#C62F28">TEXT</text></g></svg>';
+const IMG='<svg viewBox="0 0 60 62"><path d="M16 12l28 7v34l-28-9z" fill="#CFE6FB" stroke="#2B4A70" stroke-width="2"/><path d="M17 42l9-13 7 9 4-5 6 13v5z" fill="#6FC07A"/><circle cx="25" cy="23" r="3.5" fill="#F4C542"/></svg>';
+const HALF=()=>sceneSVG([prism(Array.from({length:15},(_,i)=>[Math.cos(i*Math.PI/14),Math.sin(i*Math.PI/14)*1.1]),'z',-1.1,1.1,TEAL)],{...TH,oy:.5});
+let SHP_CACHE={};
+const tileSVG=k=>SHP_CACHE[k]??=(SHAPE[k]?SHAPE[k]():HOLES.find(h=>h[0]+'H'===k)[1]());
+const shapes=pick=>{ const t=(k,n,h)=>pick&&SHAPE[k]?`<button data-k="${k}" title="${n}">${h}</button>`:`<div title="${n}">${h}</div>`;
+  return `<div class="shp">${['Box','Cylinder','Sphere'].map(k=>t(k+'H',k+' (Hole)',tileSVG(k+'H'))).join('')}${['Box','Cylinder','Sphere'].map(k=>t(k,k,tileSVG(k))).join('')}${t('','Extrude sketch',PEN)}${t('','Revolve sketch',TOPI)}${t('','Scribble',SCR)}${['Cone','Pyramid','Roof'].map(k=>t(k,k,tileSVG(k))).join('')}${t('','Text',TXT3)}${t('','Image',IMG)}${t('','Round Roof',HALF())}</div>`; };
+/* Вікно редактора: scene — SVG сцени, panel — панель фігури, on — активні кнопки ('*' — усі), hot — кнопки клацаються, pick — фігури клацаються, solo — без панелі фігур */
+function tcw({name='Мій проєкт',scene='',panel='',on='*',hot=false,pick=false,solo=false,left=false}={}){
+  const b=(k,t)=>{ const off=on!=='*'&&!on.includes(k); return hot||(!off&&on!=='*'&&k==='undo')?`<button class="ti${off?' off':''}" data-h="${k}" aria-label="${hot?'Кнопка':t}">${ICO[k]}</button>`:`<span class="ti${off?' off':''}" title="${t}">${ICO[k]}</span>`; };
+  return `<div class="tcw"><div class="tcw-top">${LOGO}<span class="tcw-name">${name}</span><span class="tcw-mode"><span class="on">${ICO.cube}3D</span><span>${ICO.hand}Sim Lab</span></span><svg class="tcw-ava" viewBox="0 0 27 27"><circle cx="13.5" cy="10.5" r="5" fill="#DDEBFB"/><circle cx="13.5" cy="26" r="9" fill="#DDEBFB"/></svg></div>
+    <div class="tcw-tools"><div class="tg">${b('copy','Copy')}${b('paste','Paste')}${b('dup','Duplicate and repeat')}${b('del','Delete')}</div><div class="tg">${b('undo','Undo')}${b('redo','Redo')}</div><span class="grow"></span>
+      <div class="tg r">${b('bulb','Show all')}</div><div class="tg">${b('bundle','Group: Bundle')}${b('union','Group: Union')}${b('ungroup','Ungroup')}</div><div class="tg">${b('align','Align')}${b('mirror','Mirror')}${b('cruise','Cruise')}${b('measure','Measure')}</div><div class="tg">${b('wplane','Workplane')}${b('drop','Drop to workplane')}</div><span class="tb">Import</span><span class="tb">Export</span></div>
+    <div class="tcw-main${solo?' solo':''}"><div class="tcw-scene">${scene}<div class="tcw-left">${left?VCL:VC()}${['home','fit','plus','minus','cube'].map(k=>`<span class="rb">${ICO[k]}</span>`).join('')}</div>${panel?'':'<div class="tcw-snap">Snap Grid <span>1.0 mm ▴</span></div>'}${panel}</div>
+      ${solo?'':`<div class="tcw-right${pick?' use':''}"><div class="tcw-ic">${ICO.grid}${ICO.ruler}${ICO.note}</div><div class="tcw-sel"><span>Basic Shapes ${ICO.updown}</span><span>${ICO.search}</span></div>${shapes(pick)}</div>`}</div></div>`;
+}
+const inspHead=t=>`<div class="in-h">${ICO.up}<span class="grow">${t}</span>${ICO.lock}${ICO.bulb}</div>`;
+
+/* ============ РУЧКИ ВИДІЛЕННЯ ============ */
+// Рамка x0..x1, 0..h, z0..z1; hit — ручки клацаються
+const handles=(x0,x1,h,z0,z1,hit)=>{ const H=k=>hit?{hit:k}:{}, cx=(x0+x1)/2, cz=(z0+z1)/2, R=Math.max(x1-x0,z1-z0)/2;
+  return [...[[x0,z0],[x1,z0],[x1,z1],[x0,z1]].map(([x,z],i)=>({p:[x,0,z],kind:'handle',hr:12,...H('corner'+i)})),
+    ...[[cx,z0],[x1,cz],[cx,z1],[x0,cz]].map(([x,z],i)=>({p:[x,0,z],kind:'side',hr:12,...H('side'+i)})),
+    {p:[cx,h,cz],kind:'handle',hr:12,...H('top')}, {p:[cx,h+.75,cz],kind:'lift',hr:12,...H('lift')},
+    {kind:'arc',c:[cx,.02,cz],e1:[1,0,0],e2:[0,0,1],r:R*1.5,a0:28,a1:58,hr:17,...H('rotZ')},
+    {kind:'arc',c:[cx,h/2,z1],e1:[1,0,0],e2:[0,1,0],r:R*1.45,a0:140,a1:168,hr:15,...H('rotA')},
+    {kind:'arc',c:[x1,h/2,cz],e1:[0,0,1],e2:[0,1,0],r:R*1.3,a0:140,a1:168,hr:15,...H('rotB')}]; };
+
+/* ============ ЗАВДАННЯ-ДІЇ ============ */
+/* Шпильки: acts — [{t:'дія', ok:['ключі']}], html — вікно, де клацають елементи [data-h] або маркери [data-hit] */
+const pins=(acts,html)=>(el,ready,solved)=>{
+  el.innerHTML=`<div class="pn">${acts.map((a,i)=>`<button data-i="${i}"><i>${i+1}</i>${a.t}</button>`).join('')}</div>${html()}`;
+  const spots=[...el.querySelectorAll('[data-h],[data-hit]')], key=s=>s.dataset.h||s.dataset.hit, btns=[...el.querySelectorAll('.pn button')];
+  const at={}; let sel=0;
+  const next=()=>{ const i=acts.findIndex((a,i)=>at[i]===undefined); sel=i<0?null:i; };
+  function paint(){
+    btns.forEach((b,i)=>{ b.classList.toggle('sel',i===sel); b.classList.toggle('done',at[i]!==undefined); });
+    el.querySelectorAll('.pn-b,.pn-s').forEach(b=>b.remove());
+    Object.entries(at).forEach(([i,k])=>{ const s=spots.find(s=>key(s)===k);
+      if(s.ownerSVGElement){ const c=s.querySelector('circle'), x=+c.getAttribute('cx'), y=+c.getAttribute('cy');
+        s.insertAdjacentHTML('beforeend',`<g class="pn-s" pointer-events="none"><circle cx="${x}" cy="${y}" r="11" fill="#E8590C" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+4.5}" text-anchor="middle" font-family="Baloo 2" font-weight="700" font-size="13" fill="#fff">${+i+1}</text></g>`); }
+      else s.insertAdjacentHTML('beforeend',`<i class="pn-b">${+i+1}</i>`); });
+    ready(sel===null||Object.keys(at).length===acts.length?acts.filter((a,i)=>a.ok.includes((at[i]||'').replace(/\d$/,''))).length:null);
+  }
+  btns.forEach((b,i)=>b.onclick=()=>{ delete at[i]; sel=i; paint(); });
+  spots.forEach(s=>s.addEventListener('click',()=>{ const k=key(s), was=Object.keys(at).find(i=>at[i]===k);
+    if(was!==undefined){ delete at[was]; sel=+was; } else if(sel!==null){ at[sel]=k; next(); } paint(); }));
+  if(solved){ acts.forEach((a,i)=>at[i]=spots.map(key).find(k=>a.ok.includes(k.replace(/\d$/,'')))); sel=null; }
+  paint();
+};
+
+/* Cylinder → шестигранний отвір: панель фігури зі справжніми параметрами */
+function hexTask(el,ready,solved){
+  const st=solved?{n:6,hole:true}:{n:20,hole:false};
+  const model=(n,hole,o)=>sceneSVG([prism(ngon(1.5,n,0,0,Math.PI/6),'y',0,2,ORANGE,{hole})],o);
+  const pic=(n,hole)=>model(n,hole,{W:150,H:96,S:21,n:0,oy:.95,yaw:-.3});
+  el.innerHTML=`<div class="b2a"><figure>${pic(20,false)}<figcaption>Зараз</figcaption></figure><span>→</span><figure class="to">${pic(6,true)}<figcaption>Має вийти</figcaption></figure></div>`+tcw({name:'Отвір',panel:`<div class="insp">${inspHead('Cylinder')}<div class="in-b"><div class="in-mat"><button data-m="0"><i style="background:${ORANGE}"></i>Solid</button><button data-m="1"><i class="striped"></i>Hole</button></div>
+      <div><div class="in-p">Properties ${ICO.up}</div><label class="in-r">Sides <b></b><input type="range" min="3" max="64" value="${st.n}" aria-label="Sides"></label></div></div></div>`,
+    scene:'<div class="sc"></div>'});
+  const sc=el.querySelector('.sc'), inp=el.querySelector('input'), val=el.querySelector('.in-r b'), mb=[...el.querySelectorAll('[data-m]')];
+  const draw=()=>{ sc.innerHTML=model(st.n,st.hole,{n:4,S:44,dx:-50,dy:14,marks:handles(-1.5,1.5,2,-1.5,1.5)}); val.textContent=st.n; inp.value=st.n; mb.forEach(b=>b.classList.toggle('on',!!+b.dataset.m===st.hole)); };
+  const upd=()=>{ draw(); ready((st.n===6)+(st.hole?1:0)); };
+  inp.oninput=()=>{ st.n=+inp.value; upd(); }; mb.forEach(b=>b.onclick=()=>{ st.hole=!!+b.dataset.m; upd(); }); draw();
+}
+
+/* Дах на будинок: рух клавішами (міліметри) */
+function keysTask(el,ready,solved){
+  const S0={x:-30,y:10,z:0}, GOAL={x:20,y:0,z:20}; let p=solved?{...GOAL}:{...S0}, shift=false, ctrl=false;
+  el.innerHTML=tcw({name:'Будиночок',scene:'<div class="sc"></div>'})+`<div class="keys"><div class="mod"><button class="key" data-m="shift">⇧ Shift</button><button class="key" data-m="ctrl">Ctrl</button></div><div class="arr"><span></span><button class="key" data-d="u" aria-label="Угору">↑</button><span></span><button class="key" data-d="l" aria-label="Ліворуч">←</button><button class="key" data-d="d" aria-label="Униз">↓</button><button class="key" data-d="r" aria-label="Праворуч">→</button></div><button class="again">↻ Спочатку</button></div>`;
+  const sc=el.querySelector('.sc');
+  const draw=()=>{ const X=p.x/10, Y=p.z/10, Z=-p.y/10, b=bx(1,3,0,2,-1,1,RED), r=roof(X,Y,Z,1,1,1.2);
+    dec(b.front,[[1.65,0,1],[2.35,0,1],[2.35,1.2,1],[1.65,1.2,1]],'#FBE3B0');
+    sc.innerHTML=sceneSVG([b,r],{n:4,S:38,oy:1.2,dy:16,marks:handles(X-1,X+1,1.2,Z-1,Z+1).filter(m=>m.kind!=='arc').map(m=>({...m,p:[m.p[0],m.p[1]+Y,m.p[2]]}))});
+    el.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m==='shift'?shift:ctrl)); };
+  const upd=()=>{ draw(); ready((p.x===GOAL.x&&p.y===GOAL.y)+(p.z===GOAL.z&&p.x!==S0.x?1:0)); };
+  el.querySelector('.mod').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.m==='shift') shift=!shift; else ctrl=!ctrl; draw(); };
+  el.querySelector('.arr').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const k=shift?10:1, d=b.dataset.d;
+    if(d==='l'||d==='r'){ if(!ctrl) p.x+=d==='r'?k:-k; } else if(ctrl) p.z+=d==='u'?k:-k; else p.y+=d==='u'?k:-k;
+    const c=(v,a,b)=>Math.max(a,Math.min(b,v)); p={x:c(p.x,-35,35),y:c(p.y,-35,35),z:c(p.z,0,40)}; upd(); };
+  el.querySelector('.again').onclick=()=>{ p={...S0}; draw(); ready(null); }; draw();
+}
+
+/* Маяк: які фігури Basic Shapes потрібні */
+const lighthouse=()=>[ bx(-1.5,1.5,0,.7,-1.5,1.5,'#8D97A6'), ...[0,1,2,3].map(i=>cy(.8,.7+i*.6,1.3+i*.6,0,0,i%2?'#F4F5F7':RED,{},28)), cy(1,3.1,3.25,0,0,'#5B6575',{},28), cy(.5,3.25,3.95,0,0,'#FFE27A',{},28), cone(28,.85,1,0,3.95,0,RED) ];
+function shapesTask(el,ready,solved){
+  const OK=['Box','Cylinder','Cone'], on=new Set(solved?OK:[]);
+  el.innerHTML=tcw({name:'Маяк',pick:true,on:[],scene:sceneSVG(lighthouse(),{n:3,S:46,oy:2.3,dy:14,H:360,D:20})});
+  const paint=()=>el.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('sel',on.has(b.dataset.k)));
+  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; on.has(k)?on.delete(k):on.add(k); paint();
+    const good=[...on].filter(k=>OK.includes(k)).length; ready(on.size?Math.max(0,good-(on.size-good)):null); }); paint();
+}
+
+/* Align: свічка в центр торта */
+function alignTask(el,ready,solved){
+  const S0={x:-1.35,z:.95,v:null}; let st=solved?{x:0,z:0,v:null}:{...S0};
+  el.innerHTML=tcw({name:'Торт',on:['undo'],left:true,scene:'<div class="sc"></div>'});
+  const sc=el.querySelector('.sc'), hist=[];
+  const draw=()=>{ const Y=({a:0,b:.6,c:1.2})[st.v]||0, y0=({a:0,b:.5,c:1})[st.v]??1, top=Y+1, inCake=y0<top;
+    const parts=[cy(2,Y,top,0,0,PINK,{},36)]; const a=inCake?top:y0; if(y0+1.2>a+.01) parts.push(cy(.22,a,y0+1.2,st.x,st.z,'#FFF1B8',{},16), ball(st.x,y0+1.35,st.z,.16,'#F08A24'));
+    // Точки Align — як у Tinkercad: на «ніжках» від ребер рамки; спереду, ліворуч і біля правого переднього ребра; уже вирівняне — сіре
+    const o={n:4,S:46,oy:1,dy:4,yaw:.42,pitch:.62}, v=view(o), q=p=>project3d(v,p).map(t=>+t.toFixed(1)), G=.55, T=2.2;
+    const ln=(a,b)=>{ const [x,y]=q(a), [X,Y]=q(b); return `<path d="M${x} ${y}L${X} ${Y}" stroke="#1F2937" stroke-width="1"/>`; };
+    const D=(hit,a,b,done)=>{ const [x,y]=q(b); return ln(a,b)+`<g data-hit="${hit}" class="mk-hit"><circle cx="${x}" cy="${y}" r="13" fill="transparent"/><ellipse cx="${x}" cy="${y}" rx="6.5" ry="5" fill="${done?'#9AA0A8':'#2B3038'}"/></g>`; };
+    const at=c=>({x:st.x,z:st.z}[c]), ix=[-1.78,0,1.78];
+    sc.innerHTML=sceneSVG(parts,o,ln([-2,0,2],[2,0,2])+ln([-2,0,-2],[-2,0,2])+ln([2,0,2],[2,T,2])
+      +[-2,0,2].map((t,i)=>D('x'+i,[t,0,2],[t,0,2+G],at('x')===ix[i])+D('z'+i,[-2,0,t],[-2-G,0,t],at('z')===ix[i])).join('')
+      +[0,T/2,T].map((t,i)=>D('v'+i,[2,t,2],[2+G,t,2],st.v==='abc'[i])).join('')); };
+  el.addEventListener('click',e=>{ const g=e.target.closest('[data-hit]');
+    if(g){ hist.push({...st}); const k=g.dataset.hit, i=+k[1]; if(k[0]==='v') st.v='abc'[i]; else st[k[0]]=[-1.78,0,1.78][i]; draw(); ready(Math.max(0,(st.x===0)+(st.z===0)-(st.v?1:0))); }
+    else if(e.target.closest('[data-h=undo]')&&hist.length){ st=hist.pop(); draw(); ready(hist.length?Math.max(0,(st.x===0)+(st.z===0)-(st.v?1:0)):null); } });
+  draw();
+}
+
+/* Стіни будинку: Height у масштабі 1 : 100 */
+function heightTask(el,ready,solved){
+  let h=solved?30:2;
+  el.innerHTML=tcw({name:'План будинку',scene:'<div class="sc"></div>',panel:`<div class="insp">${inspHead('Extrude sketch')}<div class="in-b"><div class="in-mat"><span class="on"><i style="background:${YELLOW}"></i>Solid</span><span><i class="striped"></i>Hole</span></div><div><div class="in-p">Properties ${ICO.up}</div><label class="in-r">Height <b></b><input type="range" min="1" max="60" aria-label="Height"></label></div></div></div>`});
+  const sc=el.querySelector('.sc'), inp=el.querySelector('input'), val=el.querySelector('.in-r b');
+  const draw=()=>{ const H=h/10, w=(a,b,c,d)=>bx(a,b,0,H,c,d,YELLOW), T=.22;
+    sc.innerHTML=sceneSVG([ w(-3,3,-2,-2+T), w(-3,-3+T,-2+T,2-T), w(3-T,3,-2+T,2-T), w(-3,-.2,2-T,2), w(.7,3,2-T,2), w(.5,.5+T,-2+T,.4) ],{n:4.5,S:36,dx:-84,dy:34,oy:1,H:350,D:20,pitch:.62}); val.textContent=h.toFixed(2).replace(/\.00$/,'')+' mm'; inp.value=h; };
+  inp.oninput=()=>{ h=+inp.value; draw(); ready(h===30?1:0); }; draw();
+}
+
+/* Кімната: знайти три помилки */
+const flip=(L,H)=>L.map(p=>{ const P=q=>[q[0],H-q[1],-q[2]]; return {...p,_bb:null,center:P(p.center),faces:p.faces.map(f=>({...f,pts:f.pts.map(P),n:[f.n[0],-f.n[1],-f.n[2]],c:P(f.c),decals:[],kids:[]}))}; });
+function roomTask(el,ready,solved){
+  const WALLC='#F1E9DE', OBJ=[
+    ['shelf',place(FUR.shelf(),{x:1.1,z:-1.3}),[1.1,1.1,-1.1]], ['bed',place(FUR.bed(),{x:1.46,z:.35}),[1.46,.6,.6]],
+    ['desk',place(flip(FUR.desk().slice(0,3),.76),{x:-.55,z:-1.15}),[-.55,.35,-1],1], ['lamp',place(FUR.lamp(),{x:-1.65,z:-1.2}),[-1.65,1.45,-1.2]],
+    ['plant',place(FUR.plant(),{x:1.5,z:.55,y:1.15}),[1.5,1.75,.6],1], ['chair',place(FUR.chair(),{x:-.75,z:.35,s:.42,rot:200}),[-.75,.64,.35],1], ['rug',place(FUR.rug(),{x:.15,z:.75}),[.15,.02,.95]] ];
+  const on=new Set(solved?OBJ.filter(o=>o[3]).map(o=>o[0]):[]);
+  const parts=[bx(-2.1,2.2,-.12,0,-1.7,1.6,'#C9935A'),bx(-2.1,2.2,0,2.5,-1.82,-1.7,WALLC),bx(2.2,2.32,0,2.5,-1.82,1.6,WALLC),...OBJ.flatMap(o=>o[1])];
+  el.innerHTML=tcw({name:'Моя кімната',on:[],solo:true,scene:'<div class="sc"></div>'});
+  const base=(m)=>sceneSVG(parts,{W:660,H:430,S:96,yaw:.5,pitch:.42,oy:1.05,D:13,n:0,dy:14,amb:.74,mode:'render',marks:m});
+  const v=view({W:660,H:430,S:96,yaw:.5,pitch:.42,oy:1.05,D:13,dy:14}), sc=el.querySelector('.sc'), pic=base([]);
+  const draw=()=>{ sc.innerHTML=pic.replace('</svg>',OBJ.map(o=>{ const [x,y]=project3d(v,o[2]).map(t=>t.toFixed(1)), s=on.has(o[0]);
+      return `<g data-hit="${o[0]}"><circle cx="${x}" cy="${y}" r="22" fill="#000" opacity="0"/><circle cx="${x}" cy="${y}" r="12" fill="${s?'#E8433A':'#fff'}" fill-opacity="${s?1:.85}" stroke="${s?'#fff':'#1F6FC2'}" stroke-width="2.5"/>${s?`<path d="M${x-5} ${y-5}l10 10m0-10l-10 10" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`:`<circle cx="${x}" cy="${y}" r="3.5" fill="#1F6FC2"/>`}</g>`; }).join('')+'</svg>');
+    sc.querySelectorAll('[data-hit]').forEach(g=>g.onclick=()=>{ const k=g.dataset.hit; if(on.has(k)) on.delete(k); else if(on.size<3) on.add(k); draw(); ready(on.size===3?OBJ.filter(o=>o[3]&&on.has(o[0])).length:null); }); };
+  draw();
+}
+
+/* ============ КАРТИНКИ ДЛЯ ЗАПИТАНЬ ============ */
+const P={W:140,H:112,S:27,n:0,oy:1,D:16};
+const cottage=()=>{ const b=bx(-1.1,1.1,0,1.4,-1,1,'#F4C56A'), r=roof(0,1.4,0,1.4,1.2,1.1,RED); dec(b.front,[[-.8,0,1],[-.2,0,1],[-.2,1,1],[-.8,1,1]],'#7A4A1E'); dec(b.front,[[.2,.5,1],[.8,.5,1],[.8,1,1],[.2,1,1]],'#BFE3FA',{flat:true}); return [b,r]; };
+const doggy=()=>[ [-1.2,-.75,0,.8,-.5,-.1],[-1.2,-.75,0,.8,.1,.5],[.75,1.2,0,.8,-.5,-.1],[.75,1.2,0,.8,.1,.5],[-1.2,1.2,.8,1.7,-.5,.5],[-1.2,-.95,1.7,2.4,-.12,.12],[.6,1.65,1.7,2.6,-.5,.5],[1.65,2.1,1.7,2.1,-.25,.25],[.7,1,2.6,2.9,-.5,-.2],[.7,1,2.6,2.9,.2,.5] ].map(b=>bx(...b,'#E8A04A')).concat([-.3,.16].map(z=>bx(1.65,1.68,2.28,2.44,z,z+.14,'#33394A')));
+const gearSVG=()=>sceneSVG(gearModel(),{...P,S:42,oy:0,yaw:-.45,pitch:.35,dy:0}), molSVG=()=>sceneSVG(moleculeModel(),{...P,S:36,oy:0,pitch:.3,yaw:.35,dy:0});
+
+// Етапи: шпаківня
+const bird=(mode)=>{ const c=mode==='color'?{body:'#9AA5B5',roof:'#7E8999'}:{body:'#C98A4B',roof:'#8E3B2E'}; const b=bx(-.8,.8,0,1.7,-.7,.7,c.body), r=roof(0,1.7,0,1.1,.95,.8,c.roof); if(mode!=='color'){ b.faces.forEach(f=>f.tex='wood'); r.faces.forEach(f=>f.tex='tile'); } dec(b.front,ngon(.26,16,0,1.05).map(([u,w])=>[u,w,.7]),'#3A2614',{flat:true}); return [b,r]; };
+const B5={W:150,H:104,S:32,n:0,oy:1.2,D:16};
+const stage5=[
+  '<svg viewBox="0 0 150 104" fill="none"><rect x="38" y="6" width="74" height="92" rx="5" fill="#fff" stroke="#8FA3BC" stroke-width="3"/><path d="M50 20h50M50 80h50M50 89h32" stroke="#B9C7D8" stroke-width="4" stroke-linecap="round"/><path d="M62 70V48l13-12 13 12v22z" stroke="#1F6FC2" stroke-width="2.5"/><path d="M56 48v22M54 48h4M54 70h4M62 75h26M62 73v4M88 73v4" stroke="#E8590C" stroke-width="1.8"/></svg>',
+  sceneSVG(bird('color'),B5), sceneSVG(bird('tex'),B5),
+  sceneSVG(bird('tex'),{...B5,S:27,mode:'render',floor:2.3,ground:0,shadow:true}).replace('viewBox="0 0 150 104">','viewBox="0 0 150 104"><rect width="150" height="104" rx="6" fill="#BFE0F7"/><circle cx="24" cy="22" r="10" fill="#FFD95E"/>'),
+  '<svg viewBox="0 0 150 104" fill="none"><path d="M42 6h46l22 22v70H42z" fill="#fff" stroke="#8FA3BC" stroke-width="3" stroke-linejoin="round"/><path d="M88 6v22h22" stroke="#8FA3BC" stroke-width="3" stroke-linejoin="round"/><rect x="34" y="52" width="68" height="28" rx="5" fill="#1F6FC2"/><text x="68" y="72.5" font-family="Roboto" font-weight="700" font-size="19" fill="#fff" text-anchor="middle">.STL</text></svg>'
+];
+const st5=(i,t)=>`<span class="stg">${stage5[i]}<span>${t}</span></span>`;
+
+// Координати: осі з поділками, кубик-дрон над площиною
+const coords=(function(){
+  const v=view({W:460,H:300,S:40,yaw:-.42,pitch:.42,oy:1.1,dy:20,D:18}), O=[-2.5,0,2.5], T=(x,y,z)=>project3d(v,[O[0]+x,z,O[2]-y]), L=(a,b,c,w=3,d='')=>{ const p=T(...a),q=T(...b); return `<path d="M${p[0]} ${p[1]}L${q[0]} ${q[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" ${d}/>`; };
+  const t=(p,s,c,dx=0,dy=0,f=14)=>{ const q=T(...p); return `<text x="${q[0]+dx}" y="${q[1]+dy}" fill="${c}" font-family="Roboto" font-weight="700" font-size="${f}" text-anchor="middle">${s}</text>`; };
+  const pl=[[0,0],[5,0],[5,5],[0,5]].map(([x,y])=>T(x,y,0).join(',')).join(' ');
+  let s=`<polygon points="${pl}" fill="#F1F7FA" stroke="#A3D3E6" stroke-width="2"/>`; for(let i=1;i<5;i++) s+=L([i,0,0],[i,5,0],'#CFE4EE',1)+L([0,i,0],[5,i,0],'#CFE4EE',1);
+  s+=L([0,0,0],[5.4,0,0],'#E03A33')+L([0,0,0],[0,5.4,0],'#2E9E45')+L([0,0,0],[0,0,3.4],'#2F6FD6');
+  for(let i=1;i<=5;i++) s+=t([i,0,0],i,'#E03A33',0,17)+t([0,i,0],i,'#2E9E45',-14,3); for(let i=1;i<=3;i++) s+=t([0,0,i],i,'#2F6FD6',-13,5)+L([0,0,i],[.08,0,i],'#2F6FD6',4);
+  s+=t([5.9,0,0],'X','#E03A33',0,8,18)+t([0,5.9,0],'Y','#2E9E45',0,4,18)+t([0,0,3.85],'Z','#2F6FD6',0,4,18);
+  const A=[4,2,3], d='stroke-dasharray="5 5"'; s+=L([4,0,0],[4,2,0],'#7C8AA0',2,d)+L([0,2,0],[4,2,0],'#7C8AA0',2,d)+L([4,2,0],A,'#7C8AA0',2,d);
+  const g=T(4,2,0), q=T(...A), o=T(0,0,0);
+  s+=`<circle cx="${g[0]}" cy="${g[1]}" r="4" fill="#7C8AA0"/><circle cx="${o[0]}" cy="${o[1]}" r="5" fill="#2D3E54"/><g transform="translate(${q[0]} ${q[1]})"><path d="M-20 -9h40" stroke="#2D3E54" stroke-width="3" stroke-linecap="round"/><ellipse cx="-20" cy="-13" rx="13" ry="3.5" fill="#8FB9E8"/><ellipse cx="20" cy="-13" rx="13" ry="3.5" fill="#8FB9E8"/><rect x="-12" y="-11" width="24" height="17" rx="6" fill="#E5862E" stroke="#8A4A12" stroke-width="1.5"/><circle cy="-2" r="4" fill="#2D3E54"/><circle cx="1.5" cy="-3.5" r="1.3" fill="#fff"/></g>`;
+  return `<svg viewBox="0 0 460 300" fill="none">${s}</svg>`;
+})();
+
+// Вигляд зверху
+const yard=()=>[ bx(-2,2,0,1.4,-2,-1,RED), cy(.8,0,2,1.1,.8,ORANGE,{},28), cone(4,1.2,1.6,-1,0,.8,YELLOW,{rot:Math.PI/4}) ];
+const topV=(rot=0,mir=false)=>{ const L=mir?[ bx(-2,2,0,1.4,-2,-1,RED), cy(.8,0,2,-1.1,.8,ORANGE,{},28), cone(4,1.2,1.6,1,0,.8,YELLOW,{rot:Math.PI/4}) ]:yard(); return opt(L,{yaw:rot,pitch:1.5698,D:90,S:29,oy:0,dy:0,H:150}); };
+
+// Отвір упоперек: кружечок на грані з внутрішньою стінкою
+const holeOn=(f,map)=>{ const c=ngon(.55,24); dec(f,c.map(map),'#4F0B08',{flat:true}); dec(f,clip(c,ngon(.55,24,.2,.14)).map(map),'#93201A',{flat:true}); };
+const RB=(k)=>{ const b=bx(-1,1,0,2,-1,1,RED); if(k==='r') holeOn(b.right,([u,w])=>[1,1+w,u]); if(k==='f') holeOn(b.front,([u,w])=>[u,1+w,1]); if(k==='t') holeOn(b.top,([u,w])=>[u,2,w]); return b; };
+const tube=(x0,x1,c,o)=>prism(ngon(.55,24,0,1),'x',x0,x1,c,o);
+const DR={yaw:-.6,S:33};
+const drillSrc=()=>{ const m=mdl(); const b=RB(); b.under=true; m.add(b); m.add(tube(-1.6,1.9,HOLEC,{hole:true})); return m; };
+
+// Види груп
+const BXP=rect(-1.1,-1.1,1.1,1.1), CXP=ngon(1.05,40,.75,.75), G3={...P,S:27,oy:.5,dx:-5,yaw:-.4,pitch:.75};
+const inter=()=>clip(BXP,CXP);
+const bundleSVG=()=>{ const ring=(v,pts)=>pts.map(p=>project3d(v,p).map(t=>t.toFixed(1)).join(',')).join(' '); const v=view(G3); const cyl_=prism(CXP,'y',0,1.3,ORANGE), bo=prism(BXP,'y',0,1.2,RED); const m=mdl(); bo.under=cyl_.under=true; m.add(bo); m.add(cyl_);
+  const halo=[bo,cyl_].flatMap(p=>p.faces).map(f=>`<polygon points="${ring(v,f.pts)}" fill="#2FBF3A" stroke="#2FBF3A" stroke-width="6" stroke-linejoin="round"/>`).join('');
+  return `<svg viewBox="0 0 140 112">${halo}${render3d(m,v)}</svg>`; };
+
+// Інструменти: ваза, зірка, підставка
+const vaseP=[[0,0],[.55,0],[1,.6],[1,1.1],[.45,1.75],[.65,2.3],[0,2.3]];
+
+// Профіль Revolve і варіанти тіл
+const PR={ spool:[[0,0],[1.1,0],[1.1,.35],[.42,.35],[.42,1.75],[1.1,1.75],[1.1,2.1],[0,2.1]], vase:vaseP, mush:[[0,0],[.38,0],[.38,1.15],[1.15,1.15],[.95,1.7],[.5,2],[0,2.1]], disk:[[0,0],[.42,0],[.42,.7],[1.1,.7],[1.1,1.4],[.42,1.4],[.42,2.1],[0,2.1]] };
+const body=k=>opt([revolve(PR[k],'#9CD67F')],{S:40,oy:1.05,pitch:.34});
+const revSketch=(function(){ const X=r=>150+r*60, Y=y=>168-y*58; let g=''; for(let i=0;i<=20;i++) g+=`<path d="M${i*20} 34V190M0 ${34+i*20}H400" stroke="#E3EDF4"/>`;
+  return `<svg viewBox="0 0 400 190" style="border:1px solid #CBD3E1;border-radius:8px" font-family="Roboto"><rect width="400" height="190" fill="#F8FBFD"/>${g}<rect width="400" height="32" fill="#F0F1F4"/><text x="12" y="21" font-size="14" font-weight="500" fill="#2D3E54">Revolve sketch</text><rect x="340" y="6" width="48" height="20" rx="4" fill="#1F6FC2"/><text x="364" y="20.5" font-size="12" font-weight="500" fill="#fff" text-anchor="middle">Done</text>
+  <polygon points="${PR.spool.map(([r,y])=>X(r)+','+Y(y)).join(' ')}" fill="#BFE7A8" stroke="#4C9A33" stroke-width="2.5"/>${PR.spool.map(([r,y])=>`<circle cx="${X(r)}" cy="${Y(y)}" r="4" fill="#fff" stroke="#4C9A33" stroke-width="2"/>`).join('')}
+  <path d="M150 38V186" stroke="#B25BE0" stroke-width="2" stroke-dasharray="7 5"/><path d="M128 174c0 10 44 10 44 0" stroke="#B25BE0" stroke-width="2.5" fill="none"/><path d="M172 174l-7 1 5 7z" fill="#B25BE0"/></svg>`; })();
+
+// Тіні: сонце ліворуч
+function sunny(dirs){ const v=view({W:200,H:150,S:25,yaw:-.12,pitch:.5,oy:1,D:18,dy:12,mode:'render'}), q=a=>a.map(p=>project3d(v,p).map(t=>t.toFixed(1)).join(',')).join(' ');
+  const H=cottage(), house=place(H,{x:-1.3,z:0}); const tree=[cy(.14,0,1.1,1.7,.4,'#8A5A2B'),ball(1.7,1.7,.4,.75,'#3F9A53')]; house.concat(tree).forEach(p=>p._bb=null);
+  const win=place([bx(-.8,-.2,0,1,1,1.02,'#7A4A1E'),bx(.2,.8,.5,1,1,1.02,'#BFE3FA')],{x:-1.3});
+  const sh=(L,d)=>d===null?'':L.flatMap(p=>p.ball?[ngon(p.r,20).map(([a,b])=>[p.c[0]+a+d*p.c[1],0,p.c[2]+b*.8])]:p.faces.map(f=>f.pts.map(t=>[t[0]+d*t[1],0,t[2]]))).map(a=>`<polygon points="${q(a)}"/>`).join('');
+  return `<span class="op"><svg viewBox="0 0 200 150"><rect width="200" height="150" rx="6" fill="#CDE8FA"/><rect y="62" width="200" height="88" fill="#A9D48C"/><circle cx="22" cy="24" r="13" fill="#FFD23F"/><path d="M22 4v-3M22 47v-4M2 24h-3M45 24h-4M36 10l3-3M36 38l3 3M8 38l-3 3" stroke="#FFD23F" stroke-width="3" stroke-linecap="round"/><g fill="#1D3B1B" opacity=".4">${sh(house,dirs[0])+sh(tree,dirs[1])}</g>${render3d(scene3d([...house,...win,...tree],v),v)}</svg></span>`; }
+
+// Літера Т: як поставити, щоб друкувати без підпор
+const PL={S:32,n:2,oy:1,yaw:-.5,pitch:.42,dy:8,shadow:true,ground:0}, TC='#E5862E';
+const tee=k=>opt(({ stand:[bx(-.28,.28,0,1.6,-.3,.3,TC),bx(-1.1,1.1,1.6,2.15,-.3,.3,TC)], flat:[bx(-.28,.28,0,.6,-.55,1.1,TC),bx(-1.1,1.1,0,.6,-1.1,-.55,TC)],
+  side:[bx(-1,-.45,0,2.2,-.3,.3,TC),bx(-.45,1.1,.82,1.38,-.3,.3,TC)], air:[bx(-.28,.28,1.5,2.1,-.55,1.1,TC),bx(-1.1,1.1,1.5,2.1,-1.1,-.55,TC)] })[k],PL);
+
+// Файли для Import
+const file=(n,ext,s,c)=>`<span class="fl"><svg viewBox="0 0 26 30"><path d="M3 1h13l8 8v20H3z" fill="#fff" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M16 1v8h8" fill="none" stroke="${c}" stroke-width="2"/><rect x="6" y="16" width="14" height="8" rx="1.5" fill="${c}"/></svg>${n}.${ext}<span>${s}</span></span>`;
+
+/* ============ ЗАВДАННЯ ============ */
+const mix=q=>{ if(!q.opts) return q; const o=shuffle(q.opts.map((t,i)=>({t,i}))); return {...q,opts:o.map(x=>x.t),correct:o.findIndex(x=>x.i===q.correct)}; };
+const boxSel=()=>sceneSVG([bx(-1.6,1.6,0,1.7,-1.1,1.1,BLUE)],{n:4,S:46,oy:1,dy:14,marks:handles(-1.6,1.6,1.7,-1.1,1.1,true)});
+const twoSel=()=>sceneSVG([bx(-2.2,-.4,0,1.8,-.9,.9,RED),cy(.9,0,1.8,1.4,0,ORANGE,{},28)],{n:4,S:40,oy:1,dy:14,H:250,marks:handles(-2.2,2.3,1.8,-.9,.9).filter(m=>m.kind!=='arc')});
+
+const questions=[
+  { q:'Хто замовив ці 3D-моделі? Поєднай модель із галуззю.', pairs:[
+    { pic:sceneSVG(cottage(),P), name:'Архітектура' }, { pic:gearSVG(), name:'Виробництво' }, { pic:molSVG(), name:'Наука' }, { pic:sceneSVG(doggy(),{...P,S:30,oy:1.4}), name:'Ігри' } ] },
+
+  { q:'Шпаківня: від ідеї до файлу. Розстав етапи по порядку.', order:[ st5(0,'Технічне завдання'), st5(1,'Створення 3D-об\'єкта'), st5(2,'Текстури й точка огляду'), st5(3,'Рендеринг'), st5(4,'Експорт') ] },
+
+  { q:`Дрон злетів із точки (0; 0; 0). Де він зараз?${ill(coords)}`, opts:['(4; 2; 3)','(2; 4; 3)','(4; 3; 2)','(3; 2; 4)'], correct:0, why:'Спершу X (червона), потім Y (зелена), потім Z — висота (синя).' },
+
+  { q:`На кубі огляду клацнули <b>TOP</b>. Що буде видно на екрані?${ill(sceneSVG(yard(),{W:460,H:220,S:36,n:3,oy:.7,dy:6,yaw:-.45}).replace('</svg>',`<svg x="8" y="8" width="66" height="66" viewBox="0 0 44 44">${VC().replace(/^<svg[^>]*>|<\/svg>$/g,'').replace('fill="#fff"','fill="#FFD95E" stroke="#B9C0CB"').replace('<path d="M3 11','<path stroke="#B9C0CB" d="M3 11').replace('<path d="M27 17','<path stroke="#B9C0CB" d="M27 17')}</svg></svg>`),'card3d')}`,
+    opts:[topV(), topV(0,true), opt(yard(),{yaw:0,pitch:0,D:90,S:32,oy:1,dy:6}), topV(Math.PI/2)], correct:0 },
+
+  { q:'Обидві фігури виділено. Якою кнопкою виконати кожну дію? Обери дію й клацни кнопку на панелі.', points:4, mount:pins([
+    { t:'Зробити копію, як Ctrl + D', ok:['dup'] }, { t:'Злити фігури в одну, щоб отвори вирізались', ok:['union'] }, { t:'Поставити фігури рівно: за краєм чи центром', ok:['align'] }, { t:'Прикріпити фігуру до грані іншої', ok:['cruise'] }
+  ],()=>tcw({name:'Панель інструментів',hot:true,scene:twoSel()})) },
+
+  { q:'За яку ручку тягнути? Обери дію й клацни ручку біля фігури.', points:3, mount:pins([
+    { t:'Підняти фігуру над площиною', ok:['lift'] }, { t:'Зробити її вищою, не чіпаючи ширини', ok:['top'] }, { t:'Покрутити навколо вертикальної осі', ok:['rotZ'] }
+  ],()=>tcw({name:'Ручки',on:['copy','paste','dup','del','undo'],scene:boxSel()})) },
+
+  { q:'Перетвори циліндр на шестикутний отвір. Зміни налаштування на панелі Cylinder.', points:2, mount:hexTask },
+
+  { q:'Постав дах на будиночок. Клавіші працюють, як у Tinkercad.', points:2, mount:keysTask },
+
+  { q:'З яких фігур складено маяк? Познач їх усі на панелі Basic Shapes.', points:3, mount:shapesTask },
+
+  { q:`Куб і циліндр-отвір об'єднали в групу Union. Що вийде?${ill(sceneSVG(drillSrc(),{W:460,H:210,S:40,n:3,yaw:-.6,oy:.9,dy:4}),'card3d')}`,
+    opts:[ opt([RB('r')],DR), opt([RB('f')],DR), opt([RB('t')],DR), opt([RB(),tube(-1.6,-1,GREY),tube(1,1.9,GREY)],DR) ], correct:0 },
+
+  { q:'Свічка має стояти точно в центрі торта. Увімкнено Align — клацни потрібні чорні точки.', points:2, mount:alignTask },
+
+  { q:'Куб і циліндр згрупували трьома способами. Де який вид групи?', pairs:[
+    { pic:bundleSVG(), name:'Bundle' }, { pic:sceneSVG([prism(union2(BXP.map(p=>[p[0]-.5,p[1]-.5]),CXP.map(p=>[p[0]-.5,p[1]-.5])).map(p=>[p[0]+.5,p[1]+.5]),'y',0,1.25,RED)],G3), name:'Union' }, { pic:sceneSVG([prism(inter(),'y',0,1.2,RED)],G3), name:'Intersect' } ] },
+
+  { q:'Який інструмент найшвидше створить кожну модель?', pairs:[
+    { pic:sceneSVG([revolve(vaseP,'#5BB8C9')],{...P,S:34,oy:1.1}), name:'Revolve sketch' }, { pic:sceneSVG([prism(starPts(0,0,1.5),'y',0,.5,YELLOW)],{...P,S:34,oy:.2,pitch:.8}), name:'Extrude sketch' },
+    { pic:sceneSVG([hollow(ngon(1,6),ngon(.78,6),0,2,.3,GREEN)],{...P,S:34,pitch:.6}), name:'Hole + Union' } ] },
+
+  { q:`Натиснули Done. Яка фігура з'явиться?${ill(revSketch)}`, opts:[body('spool'),body('disk'),body('vase'),body('mush')], correct:0 },
+
+  { q:'Стіни справжнього будинку — 3 м. Масштаб 1&nbsp;:&nbsp;100. Витягни план на потрібну висоту.', points:1, mount:heightTask },
+
+  { q:'Друг надіслав чотири файли з котиком. Який відкриється через Import?', opts:[ file('cat','obj','9 МБ','#2E9E45'), file('cat','png','2 МБ','#C2410C'), file('cat_big','stl','120 МБ','#1F6FC2'), file('cat','mp4','15 МБ','#7B4FC4') ], correct:0, why:'Підходять STL, OBJ і SVG до 25 МБ.' },
+
+  { q:'У кімнату вставили готові меблі й забули їх адаптувати. Познач <b>3 помилки</b>.', points:3, mount:roomTask },
+
+  { q:'Рендеринг: сонце світить ліворуч. Де тіні обчислено правильно?', opts:[ sunny([.8,.8]), sunny([-.8,-.8]), sunny([null,null]), sunny([-.8,.8]) ], correct:0 },
+
+  { q:'Літеру «Т» друкуватимуть на 3D-принтері. Як її розмістити, щоб обійтися без підпор?', opts:[tee('flat'),tee('stand'),tee('side'),tee('air')], correct:0, why:'Лежачи, кожен шар спирається на попередній.' }
+].map(mix);
+
+makeFinalQuiz('finalQuiz', questions, {
+  html:true, askName:true, perCorrect:1, bonus:0, reveal:false, retake:false,
+  title:'Роботу завершено!',
+  summary:'Натисни «Поділитися результатами» й надішли посилання вчителю.'
+});
+
+</script>
+
+</body>
+</html>
