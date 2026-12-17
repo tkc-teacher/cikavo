@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Рендеринг. Екструдування. Готові моделі та 3D-друк — Урок</title>
+<link rel="stylesheet" href="../../assets/fonts/fonts.css">
+<link rel="stylesheet" href="../../assets/lesson.css">
+<style>
+  /* Гама «сливовий вечір + тепла лампа» */
+  :root{
+    --pri:#7A3E8E; --pri-dark:#552765; --lamp:#E08A1E; --lamp-dark:#92550B;
+    --accent:var(--pri); --accent-dark:var(--pri-dark); --accent-soft:#F4EAF7;
+    --label:var(--lamp-dark);
+    --bg:#FAF6FB; --ink:#2A1B33; --ink-soft:#6A5A73; --line:#E8DCEC; --surface:#FFFFFF;
+    --note:var(--pri); --note-soft:#F4EAF7; --note-ink:var(--pri-dark);
+    --sun:var(--lamp); --sun-soft:#FDF0DC; --sun-ink:var(--lamp-dark);
+    --hud-bar:linear-gradient(90deg,var(--pri),var(--lamp));
+  }
+  .ms{font-family:'Material Symbols Outlined'; font-weight:400; font-style:normal; font-size:18px; line-height:1; display:inline-block; vertical-align:middle; white-space:nowrap; direction:ltr; font-feature-settings:'liga'; overflow:hidden; width:1em;}
+  .kbd{display:inline-block; font:700 13px 'Roboto',sans-serif; border:1.5px solid #B9C4D3; border-bottom-width:3px; border-radius:6px; padding:0 7px; background:#fff; white-space:nowrap;}
+  /* 3D-сцени (SVG) */
+  .v3d{display:block; width:100%; height:auto; user-select:none; -webkit-user-select:none; touch-action:none;}
+  .v3d.grab{cursor:grab;}
+  .stage{position:relative; background:radial-gradient(120% 90% at 50% 20%,#FFFFFF,#E7EDF7); border:1.5px solid var(--line); border-radius:var(--radius-m); overflow:hidden;}
+  .hint3d{position:absolute; left:10px; bottom:8px; font-size:12.5px; color:var(--ink-soft); background:rgba(255,255,255,.8); border-radius:999px; padding:2px 10px; pointer-events:none; transition:opacity .4s;}
+  .hint3d.gone{opacity:0;}
+  .mk-hit{cursor:pointer;}
+  .mk-hit > circle:first-child{transition:opacity .15s;}
+  .mk-hit:hover > circle:first-child{opacity:.22; fill:#2F5DA8;}
+  .mk-hit.on > circle:first-child{opacity:.4; fill:#FAB005;}
+  /* Вікно редактора Tinkercad (за скриншотами інтерфейсу, грудень 2026) */
+  .tcw{border:1px solid #CBD3E1; border-radius:10px; overflow:hidden; background:#FAFAFA; font-family:'Roboto',sans-serif; font-size:12.5px; color:#1F2937; margin:10px 0 6px; box-shadow:0 2px 10px rgba(20,40,90,.06);}
+  .tcw .ms, .gt-insp .ms{flex-shrink:0;}
+  .tcw-top{display:flex; align-items:center; gap:8px; height:40px; padding:0 8px; background:#fff; border-bottom:1px solid #E3E8F0;}
+  .tc-logo{display:grid; grid-template-columns:repeat(3,8px); gap:1px; flex-shrink:0;}
+  .tc-logo i{width:8px; height:8px; border-radius:1px; font:700 6.5px/8px 'Roboto',sans-serif; color:#fff; text-align:center; font-style:normal;}
+  .tcw-name{font-size:13.5px; padding:4px 12px; border:1px solid #DDE3EC; border-radius:999px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+  .tcw-act{margin-left:auto; display:flex; gap:6px; align-items:center; flex-shrink:0;}
+  .tcw-mode{display:flex; align-items:center; border:1px solid #DDE3EC; border-radius:999px; padding:2px; gap:2px; font-size:12px;}
+  .tcw-mode > span{display:flex; align-items:center; gap:3px; padding:2px 8px; border-radius:999px; white-space:nowrap; color:#3F4B5E;}
+  .tcw-mode .on{border:1.5px solid #1477D1; color:#1477D1;}
+  .tcw-mode .ms{font-size:16px;}
+  .tcw-ava{width:24px; height:24px; border-radius:50%; background:#2E73C9; display:flex; align-items:flex-end; justify-content:center; overflow:hidden;}
+  .tcw-ava i{width:16px; height:16px; border-radius:50%; background:#BFD6F2; margin-bottom:-8px; box-shadow:0 -9px 0 -3px #BFD6F2;}
+  .tb{border:1px solid #DDE3EC; border-radius:4px; padding:4px 9px; background:#fff; font-size:12px; white-space:nowrap; color:#1F2937;}
+  .tcw-tools{display:flex; align-items:center; gap:1px; height:36px; padding:0 6px; background:#fff; border-bottom:1px solid #E3E8F0;}
+  .tcw-tools .sep{width:1px; height:22px; background:#E3E8F0; margin:0 4px;}
+  .ti{min-width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:4px; color:#4A5568; padding:0 3px; border:0; background:none; font:inherit;}
+  .ti .ms{font-size:19px;}
+  .ti svg.ico{width:19px; height:19px;}
+  .ti.dd .ms{font-size:16px; width:auto;}
+  .ti.on{background:#DCEBFB; color:#1477D1;}
+  button.ti{cursor:pointer;} button.ti:hover{background:#EEF2F8;}
+  .tcw-tools .tb{margin-left:4px;}
+  @media (max-width:640px){ .tcw-tools{padding:0 2px;} .tcw-tools .tb, .tcw-mode .sim, .tcw-tools .opt{display:none;} .ti{min-width:24px; padding:0 1px;} }
+  .grow{flex:1;}
+  .tcw-main{display:grid; grid-template-columns:44px minmax(0,1fr) 156px;}
+  @media (max-width:640px){ .tcw-main{grid-template-columns:40px 1fr;} .tcw-right{grid-column:1/-1; border-left:0 !important; border-top:1px solid #E3E8F0;} .tcw-right .shp{grid-template-columns:repeat(6,minmax(0,1fr));} .tcw-icons{display:none !important;} }
+  .tcw-left{display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 0;}
+  .vcube{width:34px; height:34px;}
+  .rb{width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:#fff; color:#1F2937; box-shadow:0 1px 4px rgba(20,40,90,.18);}
+  .rb .ms{font-size:16px;}
+  .tcw-scene{position:relative; min-height:200px; background:#FAFAFA;}
+  .tcw-snap{position:absolute; right:8px; bottom:6px; font-size:11px; color:#3F4B5E; pointer-events:none; display:flex; gap:6px; align-items:center;}
+  .tcw-snap span{background:#fff; border:1px solid #DDE3EC; border-radius:3px; padding:1px 6px;}
+  .tcw-right{border-left:1px solid #E3E8F0; padding:6px 6px 8px; background:#fff;}
+  .tcw-icons{display:flex; justify-content:space-around; color:#2E73C9; margin:2px 0 6px;}
+  .tcw-icons .ms{font-size:22px;}
+  .tcw-selrow{display:flex; gap:4px; margin-bottom:6px;}
+  .tcw-sel{flex:1; border:1px solid #DDE3EC; border-radius:4px; padding:4px 6px; display:flex; justify-content:space-between; align-items:center; font-size:12px; white-space:nowrap;}
+  .tcw-sel .ms{font-size:16px;}
+  .tcw-srch{width:26px; border:1px solid #DDE3EC; border-radius:4px; display:flex; align-items:center; justify-content:center;}
+  .tcw-srch .ms{font-size:17px;}
+  .shp{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px;}
+  .shp > *{display:flex; align-items:center; justify-content:center; aspect-ratio:1/1; border-radius:4px; padding:2px; border:1.5px solid transparent; background:#F7F8FA; position:relative;}
+  .shp svg{width:100%; height:auto; display:block;}
+  button.shp-b{cursor:pointer;} button.shp-b:hover{background:#EEF4FC; border-color:#BFD3EE;}
+  .shp-b.sel{background:#DCEBFB; border-color:#1477D1;}
+  .shp .tip{position:absolute; bottom:calc(100% + 5px); left:50%; transform:translateX(-50%); background:#2B3442; color:#fff; font-size:11px; padding:3px 7px; border-radius:4px; white-space:nowrap; z-index:2; pointer-events:none;}
+  .shp .tip::after{content:''; position:absolute; top:100%; left:50%; margin-left:-4px; border:4px solid transparent; border-top-color:#2B3442;}
+  .shp .mark{border-color:#1477D1; background:#fff;}
+  .tcw.wrong-flash{animation:shakeX .35s ease;}
+  @keyframes shakeX{25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+  .hl{box-shadow:0 0 0 2.5px #FAB005 !important; background:#FFF6DB !important; border-radius:6px;}
+
+  /* Завдання над емуляторами */
+  .goal{font:700 16.5px 'Baloo 2',sans-serif; background:var(--sun-soft); color:var(--sun-ink); border-radius:var(--radius-m); padding:8px 14px; margin-top:6px;}
+  .goal.ok{background:#E3F5EC; color:#146B44;}
+  .fb{min-height:22px; font-size:14px; color:#B3261E; margin:6px 0 0;}
+  .fb.tip{color:var(--ink-soft);}
+  .fb.good{color:#146B44;}
+  .pill{font:700 14.5px 'Baloo 2',sans-serif; border:1.5px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:4px 16px; cursor:pointer; display:inline-flex; gap:6px; align-items:center;}
+  .pill:hover{border-color:var(--pri);}
+  .pill.go{background:var(--pri); border-color:var(--pri); color:#fff;}
+  .pill.on{background:var(--accent-soft); border-color:var(--pri); color:var(--pri-dark);}
+  .tb.hl, button.tb:hover{border-color:#1477D1; color:#1477D1;} button.tb{cursor:pointer; font-family:inherit;}
+
+  /* Крок 1: план → стіни */
+  .ex{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.35fr); gap:14px; align-items:center; margin-top:10px;}
+  @media (max-width:700px){ .ex{grid-template-columns:minmax(0,1fr);} }
+  .ex-plan{border:1px solid #CBD3E1; border-radius:10px; background:#F3F7FC; overflow:hidden;}
+  .ex-plan svg{display:block; width:100%; height:auto;}
+  .ex-h{display:flex; gap:10px; align-items:center; margin-top:10px; font:500 13.5px 'Roboto',sans-serif; background:#fff; border:1px solid #CBD3E1; border-radius:8px; padding:6px 10px;}
+  .ex-h input{flex:1; min-width:60px; accent-color:#1477D1;}
+  .ex-h b{min-width:54px; text-align:right;}
+
+  /* Крок 2: де брати моделі, імпорт */
+  .src{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:12px 0;}
+  @media (max-width:700px){ .src{grid-template-columns:1fr;} }
+  .src > div{background:var(--surface); border:1.5px solid var(--line); border-radius:var(--radius-m); padding:12px 14px; font-size:15px;}
+  .src svg{display:block; width:100%; height:96px; margin-bottom:8px;}
+  .src b{display:block; font:700 17px 'Baloo 2',sans-serif; color:var(--pri-dark);}
+  .im-scene{position:relative;}
+  .dlg{position:absolute; inset:0; background:rgba(30,40,60,.28); display:none; align-items:center; justify-content:center; padding:8px;}
+  .dlg.show{display:flex;}
+  .dlg-in{background:#fff; border-radius:10px; box-shadow:0 10px 30px rgba(20,30,60,.3); padding:12px 14px; width:100%; max-width:330px; font:400 13px 'Roboto',sans-serif; color:#1F2937;}
+  .dlg-in h4{font:500 15px 'Roboto',sans-serif; margin:0 0 8px;}
+  .file{display:flex; align-items:center; gap:8px; width:100%; text-align:left; border:1px solid #DDE3EC; background:#fff; border-radius:6px; padding:7px 9px; margin-top:5px; cursor:pointer; font:inherit; color:inherit;}
+  .file:hover{border-color:#1477D1; background:#F2F8FE;}
+  .file i{margin-left:auto; font-style:normal; color:#6B7688; white-space:nowrap;}
+  .file .ms{color:#2E73C9;}
+  .file.wrong-flash, .sc.wrong-flash, .dlg-ok.wrong-flash{animation:shakeX .35s ease; border-color:#E5484D; background:#FDECEC; color:#B3261E;}
+  .scs{display:flex; gap:6px; margin:4px 0 8px;}
+  .sc{flex:1; border:1px solid #DDE3EC; background:#fff; border-radius:6px; padding:6px; cursor:pointer; font:500 13px 'Roboto',sans-serif; color:#1F2937;}
+  .sc.on{border-color:#1477D1; background:#DCEBFB; color:#1477D1;}
+  .dims{display:grid; grid-template-columns:1fr auto; gap:2px 10px; margin-bottom:10px;}
+  .dims b{font-weight:500; text-align:right;}
+  .dlg-ok{font:500 13px 'Roboto',sans-serif; background:#1477D1; color:#fff; border:1px solid #1477D1; border-radius:5px; padding:7px 18px; cursor:pointer;}
+
+  /* Крок 3: інструменти адаптації */
+  .tools{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:10px;}
+  @media (max-width:560px){ .tools{grid-template-columns:1fr 1fr;} }
+  .tool{display:flex; align-items:center; gap:10px; text-align:left; border:1.5px solid var(--line); border-radius:var(--radius-s); background:#fff; padding:8px 10px; cursor:pointer; color:var(--ink); font:700 14.5px/1.2 'Nunito Sans',sans-serif;}
+  .tool .ms{font-size:24px; color:var(--pri); flex-shrink:0;}
+  .tool small{display:block; font-weight:500; font-size:12.5px; color:var(--ink-soft);}
+  .tool:hover{border-color:var(--pri);}
+  .tool.good{border-color:#1F9D63; background:#E3F5EC;}
+  .tool.wrong-flash{border-color:#E5484D; background:#FDECEC; animation:shakeX .35s ease;}
+
+  /* Крок 4: рендер */
+  .rn{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px;}
+  @media (max-width:700px){ .rn{grid-template-columns:1fr;} }
+  .rn-box{position:relative; border:1.5px solid var(--line); border-radius:var(--radius-m); overflow:hidden; background:#EEF1F7;}
+  .rn-box canvas{display:block; width:100%; height:auto;}
+  .rn-tag{position:absolute; left:8px; top:8px; font:700 13px 'Baloo 2',sans-serif; background:rgba(255,255,255,.88); color:var(--ink); border-radius:999px; padding:1px 11px; pointer-events:none; z-index:1;}
+  .rn-ctl{display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; margin-top:12px;}
+  .seg{display:inline-flex; align-items:center; gap:8px; font:700 14.5px 'Baloo 2',sans-serif;}
+  .seg > span{color:var(--ink-soft);}
+  .seg div{display:inline-flex; border:1.5px solid var(--line); border-radius:999px; overflow:hidden; background:#fff;}
+  .seg button{border:0; background:none; font:inherit; color:var(--ink); padding:4px 13px; cursor:pointer;}
+  .seg button.on{background:var(--pri); color:#fff;}
+  .rn-go.wrong-flash{animation:shakeX .35s ease;}
+  .rn-go:disabled{opacity:.55; cursor:default;}
+
+  /* Крок 5: режими */
+  .tabs{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 10px;}
+  .md-txt{font-size:15.5px; margin:10px 0 0; min-height:48px;}
+  .md-ctl{display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; min-height:38px; margin-top:10px; font:600 14.5px 'Baloo 2',sans-serif;}
+  .md-ctl label{display:flex; align-items:center; gap:8px;} .md-ctl input{accent-color:var(--pri); width:130px;}
+  .md-ctl b{min-width:34px;}
+  .md-ctl:empty{display:none;}
+  .cir{display:block; width:100%; height:auto;} .cir .btn{cursor:pointer;}
+
+  /* Крок 6: друк */
+  .pr{display:grid; grid-template-columns:1.1fr 1fr; gap:16px; align-items:center; margin:12px 0;}
+  @media (max-width:700px){ .pr{grid-template-columns:1fr;} }
+  .path{list-style:none; margin:0; padding:0; counter-reset:p;}
+  .path li{counter-increment:p; position:relative; padding:0 0 12px 40px; font-size:15.5px;}
+  .path li::before{content:counter(p); position:absolute; left:0; top:0; width:27px; height:27px; border-radius:50%; background:var(--pri); color:#fff; font:700 15px/27px 'Baloo 2',sans-serif; text-align:center;}
+  .path li:not(:last-child)::after{content:''; position:absolute; left:13px; top:29px; bottom:2px; border-left:2px dashed var(--line);}
+  /* Слайсер: до → після → один шар */
+  .slc{display:grid; grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) minmax(0,1fr); gap:10px; margin:0 0 26px;}
+  .slc figure{margin:0; min-width:0;}
+  .slc .stage svg{display:block; width:100%; height:auto;}
+  .slc-ar{color:var(--pri); font-size:28px; margin-left:-1px; align-self:start; padding-top:90px;}
+  .slc figcaption{font-size:15px; line-height:1.5; margin-top:8px;}
+  .slc figcaption b{display:block; font-family:'Baloo 2',sans-serif; font-size:17px;}
+  .slc .fl{display:table; font:500 13px 'JetBrains Mono',monospace; background:var(--surface); border:1px solid var(--line); border-radius:6px; padding:1px 7px; margin:2px 0 5px;}
+  .slc figcaption i{font-style:normal; font-weight:700; white-space:nowrap;}
+  .slc figcaption i::before{content:''; display:inline-block; width:11px; height:11px; border-radius:3px; background:var(--c); margin-right:4px;}
+  @media (max-width:640px){ .slc{grid-template-columns:minmax(0,1fr);} .slc-ar{transform:rotate(90deg); justify-self:center; padding:0; margin:0;} }
+  .pr-ctl{display:flex; align-items:center; gap:10px; margin-top:8px; font:700 14.5px 'Baloo 2',sans-serif;}
+  .pr-ctl input{flex:1; min-width:60px; accent-color:var(--pri);}
+  #pcList{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; margin-top:12px;}
+  #pcList .classify-card{margin:0; padding:10px 12px 12px; grid-column:span 2;}
+  #pcList .classify-card:nth-child(n+4){grid-column:span 3;}
+  #pcList .classify-card svg{display:block; width:100%; max-width:220px; margin:0 auto 4px; height:auto;}
+  #pcList .q{text-align:center; margin-bottom:8px !important;}
+  #pcList .choice-row{justify-content:center; gap:6px;} #pcList .choice-btn{padding:6px 11px;} #pcList .choice-feedback{text-align:center;}
+  @media (max-width:700px){ #pcList .classify-card{grid-column:1/-1 !important;} }
+  /* Повторення: значки інструментів */
+  #rcPool .match-chip{display:flex; align-items:center; gap:6px; padding:8px 10px 8px 8px; border-radius:14px;}
+  #rcPool{gap:6px;}
+  #rcList .desc-slot.filled{display:inline-flex; align-items:center; justify-content:center; gap:7px;}
+  .rc-ico{width:28px; height:28px; flex:none;}
+  .rc-hole{clip-path:circle(42%);}
+  #rcList .rc-ico{width:26px; height:26px;}
+</style>
+</head>
+<body data-lesson="lesson9-3d-rendering" data-hud="9 клас · Рендеринг і 3D-друк">
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-eyebrow">Інформатика · Тривимірне моделювання</div>
+      <h1>Рендеринг. Екструдування форми об'єкта. Готові моделі</h1>
+      <p>Сьогодні облаштуєш цілу кімнату: витягнеш стіни, вставиш готові меблі й зробиш «фото». А ще побачиш, як модель стає справжньою річчю.</p>
+      <button class="btn-primary" onclick="document.getElementById('recap').scrollIntoView()">Почати</button>
+    </div>
+    <!-- Маскот: 3D-принтер друкує будиночок -->
+    <svg class="mascot" viewBox="0 0 140 140" fill="none">
+      <circle cx="70" cy="70" r="62" fill="#F4EAF7"/>
+      <rect x="28" y="24" width="84" height="92" rx="10" fill="#7A3E8E"/>
+      <rect x="37" y="33" width="66" height="56" rx="5" fill="#2A1B33"/>
+      <path d="M40 43h60" stroke="#B9A3C2" stroke-width="4" stroke-linecap="round"/>
+      <rect x="61" y="37" width="18" height="13" rx="3" fill="#E9DDEE"/>
+      <path d="M65 50h10l-3 7h-4z" fill="#E08A1E"/>
+      <path d="M54 84V70h32v14z" fill="#FFC93C"/>
+      <path d="M54 70h32M54 75h32M54 80h32" stroke="#E08A1E" stroke-width="1.2"/>
+      <path d="M52 69l7-6h22l7 6z" fill="#F2643D"/>
+      <rect x="45" y="84" width="50" height="4" rx="2" fill="#B9A3C2"/>
+      <circle cx="58" cy="100" r="4.4" fill="#fff"/><circle cx="82" cy="100" r="4.4" fill="#fff"/>
+      <circle cx="59" cy="100" r="2" fill="#2A1B33"/><circle cx="83" cy="100" r="2" fill="#2A1B33"/>
+      <path d="M64 105q6 5 12 0" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="103" cy="102" r="3" fill="#7CE0A3"/>
+      <path d="M38 116v6M102 116v6" stroke="#552765" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+  </div>
+</section>
+
+<div class="container">
+
+  <section class="block" id="recap">
+    <div class="step-label">Повторення · Витягування й групи</div>
+    <h2>Який інструмент допоможе?</h2>
+    <div class="exercise">
+      <div class="match-pool" id="rcPool"></div>
+      <div id="rcList"></div>
+      <div class="progress-line" id="rcProgress"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 1 · Екструдування</div>
+    <h2>З плану — в кімнату</h2>
+    <p><b>Екструдування</b> — плаский контур отримує висоту й стає об'ємним. Так архітектор перетворює план квартири на 3D-модель: обводить стіни й витягує їх угору.</p>
+    <p>Справжня кімната на робочу площину не вміститься, тому будуємо в <b>масштабі 1&nbsp;:&nbsp;100</b>: 1&nbsp;м&nbsp;→&nbsp;10&nbsp;мм.</p>
+    <div class="exercise" id="exTask">
+      <div class="goal" id="exQ"></div>
+      <div class="ex">
+        <div class="ex-plan" id="exPlan"></div>
+        <div>
+          <div class="stage" id="exStage"></div>
+          <div class="ex-h"><span>Height</span><input type="range" id="exH" min="0" max="30" step="1" value="0" aria-label="Висота"><b id="exHv">0 mm</b><button class="dlg-ok" id="exOk">Готово</button></div>
+        </div>
+      </div>
+      <div class="fb" id="exFb"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 2 · Готові моделі</div>
+    <h2>Не все треба робити самому</h2>
+    <p>Меблі, дерева, машини вже хтось змоделював. Де їх узяти:</p>
+    <div class="src">
+      <div><svg viewBox="0 0 200 96" fill="none"><rect x="30" y="6" width="140" height="84" rx="8" fill="#fff" stroke="#CBD3E1"/><rect x="38" y="13" width="96" height="18" rx="4" fill="#fff" stroke="#CBD3E1"/><text x="45" y="26" font-family="Roboto" font-size="10.5" fill="#1F2937">Basic Shapes</text><path d="M122 20l4-4 4 4M122 24l4 4 4-4" stroke="#1F2937" stroke-width="1.5"/><rect x="140" y="13" width="22" height="18" rx="4" fill="#FFF6DB" stroke="#FAB005" stroke-width="2"/><circle cx="150" cy="21" r="4" stroke="#1F2937" stroke-width="1.6"/><path d="M153 24l4 4" stroke="#1F2937" stroke-width="1.8"/><path d="M48 78V58h22v20M48 66h22" stroke="#C98A4B" stroke-width="5" stroke-linejoin="round"/><path d="M90 78l10-34 10 34z" fill="#2FA84F"/><rect x="97" y="76" width="6" height="8" fill="#8A5216"/><rect x="127" y="60" width="32" height="13" rx="4" fill="#E8433A"/><path d="M132 60l4-9h14l4 9z" fill="#E8433A"/><circle cx="135" cy="75" r="5" fill="#2A1B33"/><circle cx="151" cy="75" r="5" fill="#2A1B33"/></svg>
+        <b>Бібліотека Tinkercad</b>Список над фігурами й пошук 🔍 поруч. Слова — англійською: chair, tree, car.</div>
+      <div><svg viewBox="0 0 200 96" fill="none"><rect x="20" y="8" width="72" height="78" rx="8" fill="#fff" stroke="#CBD3E1"/><rect x="26" y="14" width="60" height="44" rx="4" fill="#DCEBFB"/><path d="M42 50V34l14-9 14 9v16z" fill="#F29A2E"/><rect x="31" y="66" width="50" height="13" rx="6.5" fill="#1477D1"/><text x="56" y="75.5" font-family="Roboto" font-size="7.6" fill="#fff" text-anchor="middle">Copy &amp; Tinker</text><path d="M100 47h20M114 40l8 7-8 7" stroke="#7A3E8E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="130" y="20" width="54" height="54" rx="8" fill="#fff" stroke="#2FA84F" stroke-width="2"/><path d="M143 61V47l14-9 14 9v14z" fill="#7A3E8E"/><text x="157" y="88" font-family="Roboto" font-size="9" fill="#2A1B33" text-anchor="middle">твоя копія</text></svg>
+        <b>Галерея Tinkercad</b>Чужий відкритий проєкт можна скопіювати собі й переробити.</div>
+      <div><svg viewBox="0 0 200 96" fill="none"><rect x="20" y="12" width="82" height="62" rx="7" fill="#fff" stroke="#CBD3E1"/><path d="M20 25h82" stroke="#CBD3E1"/><circle cx="27" cy="18.5" r="2" fill="#E8433A"/><circle cx="34" cy="18.5" r="2" fill="#F4C542"/><circle cx="41" cy="18.5" r="2" fill="#2FA84F"/><path d="M61 33v22M52 47l9 9 9-9M48 65h26" stroke="#1477D1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M110 46h14M119 40l7 6-7 6" stroke="#7A3E8E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M136 16h28l14 14v50h-42z" fill="#F4EAF7" stroke="#7A3E8E" stroke-width="2" stroke-linejoin="round"/><path d="M164 16v14h14" stroke="#7A3E8E" stroke-width="2"/><text x="157" y="60" font-family="Roboto" font-weight="700" font-size="14" fill="#7A3E8E" text-anchor="middle">.STL</text></svg>
+        <b>Сайти з моделями</b>Printables, Thingiverse: завантаж файл і додай кнопкою Import.</div>
+    </div>
+    <ul>
+      <li>Tinkercad приймає файли <b>.STL</b>, <b>.OBJ</b> і <b>.SVG</b> розміром до <b>25 МБ</b>;</li>
+      <li>у моделі є автор — перевір ліцензію й підпиши його.</li>
+    </ul>
+    <div class="exercise" id="imTask">
+      <div class="goal" id="imQ"></div>
+      <div class="tcw" id="imWin"></div>
+      <div class="fb" id="imFb"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 3 · Адаптація</div>
+    <h2>Підженемо меблі під кімнату</h2>
+    <p>Готова модель рідко стає на місце ідеально. <b>Адаптувати</b> — змінити її розмір, положення, колір чи форму під свій проєкт.</p>
+    <div class="exercise" id="adTask">
+      <div class="goal" id="adQ"></div>
+      <div class="stage" id="adStage" style="margin-top:10px"></div>
+      <div class="tools" id="adTools"></div>
+      <div class="fb" id="adFb"></div>
+      <div class="progress-line" id="adProgress"></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 4 · Рендеринг</div>
+    <h2>Сфотографуй свою кімнату</h2>
+    <p><b>Рендеринг</b> — програма обчислює, куди потрапляє світло, і перетворює 3D-модель на реалістичне зображення. Що на нього впливає:</p>
+    <ul>
+      <li><b>матеріали</b> — дерево, тканина, метал;</li>
+      <li><b>світло й тіні</b> — сонце, лампа;</li>
+      <li><b>ракурс</b> — звідки «дивиться» камера.</li>
+    </ul>
+    <p class="soft">Рендер праворуч справжній: для кожної точки браузер пускає промені світла. Ракурс обирай сам — тягни модель.</p>
+    <div class="exercise" id="rnTask">
+      <div class="goal" id="rnQ"></div>
+      <div class="rn">
+        <div class="rn-box" id="rnStage"><span class="rn-tag">Модель</span><span class="hint3d">↻ Тягни, щоб обрати ракурс</span></div>
+        <div class="rn-box"><span class="rn-tag" id="rnTag">Рендер</span><canvas id="rnCanvas" width="480" height="340"></canvas></div>
+      </div>
+      <div class="rn-ctl" id="rnCtl">
+        <div class="seg"><span>Матеріали</span><div data-k="mat"><button data-v="0" class="on">Ні</button><button data-v="1">Так</button></div></div>
+        <div class="seg"><span>Тіні</span><div data-k="shadow"><button data-v="0" class="on">Ні</button><button data-v="1">Так</button></div></div>
+        <div class="seg"><span>Світло</span><div data-k="light"><button data-v="day" class="on">День</button><button data-v="eve">Вечір</button></div></div>
+        <button class="pill go rn-go" id="rnGo">▶ Рендерити</button>
+      </div>
+      <div class="fb" id="rnFb"></div>
+    </div>
+    <div class="note">У Tinkercad кнопки рендерингу немає: там роблять просту картинку моделі. Для фотореалізму модель експортують у Blender чи Fusion, а в SketchUp ставлять плагіни V-Ray або Enscape.</div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 5 · Можливості Tinkercad</div>
+    <h2>Що ще вміє Tinkercad</h2>
+    <p>Одна й та сама модель може стати кубиками, конструктором чи учасником досліду. Натискай вкладки.</p>
+    <div class="tabs" id="mdTabs"></div>
+    <div class="stage" id="mdStage"></div>
+    <div class="md-ctl" id="mdCtl"></div>
+    <p class="md-txt" id="mdTxt"></p>
+    <h3>Що допоможе?</h3>
+    <div id="mdList"></div>
+  </section>
+
+  <section class="block">
+    <div class="step-label">Крок 6 · 3D-друк</div>
+    <h2>Від моделі до справжньої речі</h2>
+    <p>3D-принтер плавить пластикову нитку й кладе її <b>шар за шаром</b>, знизу вгору.</p>
+    <div class="pr">
+      <div>
+        <div class="stage" id="prStage"></div>
+        <div class="pr-ctl"><button class="pill go" id="prGo">▶ Друкувати</button><input type="range" id="prR" min="0" max="150" value="0" aria-label="Шар"><span id="prN">0 з 150</span></div>
+      </div>
+      <ol class="path">
+        <li><b>Модель</b> — готова, згрупована, стоїть на площині.</li>
+        <li><b>Export → .STL</b> — файл для друку.</li>
+        <li><b>Слайсер</b> — програма, що ріже модель на шари й складає команди для принтера.</li>
+        <li><b>Друк</b> — від кількох хвилин до багатьох годин.</li>
+      </ol>
+    </div>
+    <p>Друкувати в повітрі принтер не вміє: кожен шар має на щось спиратися. Під навислі частини слайсер додає <b>підпори</b> — їх потім відламують.</p>
+    <h3>Що робить слайсер</h3>
+    <div class="slc">
+      <figure><div class="stage" id="slA"></div><figcaption><b>До</b><span class="fl">песик.stl</span>Суцільна модель.</figcaption></figure>
+      <span class="ms slc-ar" aria-hidden="true">arrow_forward</span>
+      <figure><div class="stage" id="slB"></div><figcaption><b>Після</b><span class="fl">песик.gcode</span>Порізана на <i style="--c:#F0A23C">шари</i>, додано <i style="--c:#4FB3A5">підпори</i>.</figcaption></figure>
+      <figure><div class="stage" id="slC"></div><figcaption><b>Усередині</b>Є <i style="--c:#F0A23C">стінки</i> й <i style="--c:#C8473D">сітка</i> замість суцільного пластику: друк швидший, а річ легша.</figcaption></figure>
+    </div>
+    <h3>Що робимо перед друком?</h3>
+    <div id="pcList"></div>
+  </section>
+
+  <section class="block" id="finalQuizSection">
+    <div class="step-label">Підсумок</div>
+    <h2>Коротка перевірка</h2>
+    <div id="finalQuiz"></div>
+  </section>
+
+</div>
+
+<footer><span class="page-name">Урок · «Рендеринг. Екструдування форми об'єкта. Завантаження готових моделей, вставка в проєкт і адаптація» · 9 клас</span></footer>
+
+<script src="../../assets/lesson.js"></script>
+<script src="../../assets/mini3d.js"></script>
+<script>
+/* ============ СПІЛЬНЕ ============ */
+const ms=n=>`<span class="ms">${n}</span>`;
+const LOGO='<div class="tc-logo">'+[['T','#E8433A'],['I','#F2643D'],['N','#2FA84F'],['K','#1477D1'],['E','#F2643D'],['R','#E8433A'],['C','#2FA84F'],['A','#1477D1'],['D','#F4A11D']].map(([l,c])=>`<i style="background:${c}">${l}</i>`).join('')+'</div>';
+const svgOf=(m,o)=>`<svg viewBox="0 0 ${o.W} ${o.H}">${render3d(m, Object.assign({yaw:0.6,pitch:0.42,mode:'render',oy:1},o))}</svg>`;
+const one=f=>()=>{ const m=mdl(); f(m); return m; };
+const cyl=(r,y0,y1,c,x=0,z=0,o)=>prism(ngon(r,28,x,z),'y',y0,y1,c,o);
+const WOOD='#C98A4B', BLUE='#3D7FE0', ORANGE='#F29A2E', HOLEC='#C3C8D2';
+const SHAPES={
+  Box:     one(m=>m.add(box(0,1,0,2,2,2,'#E8433A'))),
+  Cylinder:one(m=>m.add(cyl(1,0,2,ORANGE))),
+  Sphere:  one(m=>m.add({ball:true,c:[0,1,0],r:1.05,color:BLUE})),
+  Cone:    one(m=>m.add(cone(24,1,2,0,0,0,'#8E5BD9')))
+};
+const thumb=k=>svgOf(SHAPES[k](),{W:60,H:56,S:12,oy:1.1});
+const holeThumb=k=>{ const m=mdl(), H={hole:true};
+  if(k==='Box') m.add(prism(rect(-1,-1,1,1),'y',0,2,HOLEC,H));
+  else if(k==='Cylinder') m.add(prism(ngon(1,28),'y',0,2,HOLEC,H));
+  else return '<svg viewBox="0 0 60 56"><defs><radialGradient id="hs-g" cx=".35" cy=".3"><stop offset="0" stop-color="#EEF0F3"/><stop offset="1" stop-color="#B5BCC7"/></radialGradient></defs><circle cx="30" cy="28" r="13" fill="url(#hs-g)"/><circle cx="30" cy="28" r="13" fill="url(#tx-hole)" stroke="#8C95A4"/></svg>';
+  return svgOf(m,{W:60,H:56,S:12,oy:1.1}); };
+// Інші фігури панелі Basic Shapes — значки, як на панелі (не клацаються)
+const ICON={
+  'Extrude sketch':'<svg viewBox="0 0 60 56"><path d="M17 44l4-14 14-14 9 9-14 14z" fill="#B9C2F0" stroke="#5B66B8" stroke-width="2" stroke-linejoin="round"/><path d="M17 44l11-11" stroke="#5B66B8" stroke-width="2"/><circle cx="29.5" cy="31.5" r="3" fill="#5B66B8"/><path d="M35 16l5-5 9 9-5 5" fill="#D4DAF7" stroke="#5B66B8" stroke-width="2" stroke-linejoin="round"/></svg>',
+  'Revolve sketch':'<svg viewBox="0 0 60 56"><path d="M30 4v48" stroke="#A884E0" stroke-width="1.4" stroke-dasharray="3 2"/><path d="M30 12c-2 8-3 13-9 17-6 2-10 4-10 7 0 3 8 5 19 5s19-2 19-5c0-3-4-5-10-7-6-4-7-9-9-17z" fill="#B6E3A8" stroke="#6BAE5A" stroke-width="1.5"/><path d="M27 41c1 4 2 7 3 9 1-2 2-5 3-9" fill="#B6E3A8" stroke="#6BAE5A" stroke-width="1.5"/></svg>',
+  'Scribble':'<svg viewBox="0 0 60 56"><path d="M12 40c2-12 6-22 10-18s0 16 6 16 4-22 10-22 2 20 8 18c3-1 3-8 5-12" fill="none" stroke="#7FA6D6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 40c2-12 6-22 10-18s0 16 6 16 4-22 10-22 2 20 8 18c3-1 3-8 5-12" fill="none" stroke="#B9D1EE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'Pyramid':'<svg viewBox="0 0 60 56"><path d="M30 8L14 42l14 6z" fill="#F4C542" stroke="#B88E10" stroke-width="1.2" stroke-linejoin="round"/><path d="M30 8l16 32-18 8z" fill="#E0AE22" stroke="#B88E10" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  'Roof':'<svg viewBox="0 0 60 56"><path d="M24 14l26 10-14 16L10 30z" fill="#5BB04E" stroke="#2F7A27" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 30l26 10 0 4-26-10z" fill="#2F7A27"/><path d="M36 40l14-16v4L36 44z" fill="#3E8E35"/></svg>'
+};
+const iconTile=(k,o={})=>`<div class="${o.mark?'mark':''}" title="${k}">${ICON[k]}${o.tip?`<span class="tip">${k}</span>`:''}</div>`;
+/* Фрагмент панелі Basic Shapes: де лежать фігури Sketch (o.tip — підказка над фігурою) */
+const shapesPanel=(o={})=>`<div class="shp">${['Box','Cylinder','Sphere'].map(k=>`<div title="${k}">${thumb(k)}</div>`).join('')}${['Extrude sketch','Revolve sketch','Scribble'].map(k=>iconTile(k,{mark:o.mark===k,tip:o.tip===k})).join('')}<div title="Cone">${thumb('Cone')}</div>${iconTile('Pyramid')}${iconTile('Roof')}</div>`;
+const MAGNET='<svg class="ico" viewBox="0 0 24 24" fill="none"><path d="M6 13V7a6 6 0 0 1 12 0v6h-3.6V7a2.4 2.4 0 0 0-4.8 0v6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 10h3.6M14.4 10H18" stroke="currentColor" stroke-width="1.6"/><path d="M5 17.5h.01M8.5 19.5h.01M12 20.2h.01M15.5 19.5h.01M19 17.5h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const GROUP_ICO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4"/><rect x="6" y="6" width="8" height="8" rx="1"/><circle cx="15" cy="15" r="4.2"/></svg>';
+const UNGROUP_ICO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="16.5" cy="16.5" r="4.2"/><path d="M15 4l1.5 2M19.5 7.5l-2 .5M5 15l2 1.5M8 20l.5-2"/></svg>';
+const VCUBE=`<svg class="vcube" viewBox="0 0 40 40"><path d="M20 4l15 8-15 8-15-8z" fill="#F4F6F9" stroke="#AAB4C3"/><path d="M5 12l15 8v16L5 28z" fill="#E6EAF0" stroke="#AAB4C3"/><path d="M20 20l15-8v16l-15 8z" fill="#D8DEE7" stroke="#AAB4C3"/><text x="20" y="14" font-size="5" text-anchor="middle" fill="#5B6578" font-family="Roboto">TOP</text><text x="12" y="27" font-size="4.2" text-anchor="middle" fill="#5B6578" font-family="Roboto" transform="rotate(27 12 27)">FRONT</text><text x="28" y="27" font-size="4.2" text-anchor="middle" fill="#5B6578" font-family="Roboto" transform="rotate(-27 28 27)">RIGHT</text></svg>`;
+/* Вікно редактора (як на скриншотах Tinkercad); o.acts — кнопки клацаються (data-act); o.pick — Box, Cylinder, Sphere, Cone на панелі клацаються; o.cruise — кнопка Cruise клацається */
+function tcwin(el, o={}){
+  const b=(a,ico,t,cls='')=>{ const icon=ico.startsWith('<')?ico:ms(ico), on=o.acts&&(a!=='cruise'||o.cruise);
+    return on?`<button class="ti ${cls}" data-act="${a}" title="${t}"${a==='cruise'?` id="${el.id}Cruise"`:''}>${icon}</button>`:`<span class="ti ${cls}" title="${t}">${icon}</span>`; };
+  const tile=k=>o.pick?`<button class="shp-b" data-act="shape:${k}" title="${k}">${thumb(k)}</button>`:`<div title="${k}">${thumb(k)}</div>`;
+  const shapes=['Box','Cylinder','Sphere'].map(k=>`<div title="${k} (Hole)">${holeThumb(k)}</div>`).join('')
+    +['Box','Cylinder','Sphere'].map(tile).join('')
+    +['Extrude sketch','Revolve sketch','Scribble'].map(k=>iconTile(k)).join('')
+    +tile('Cone')+iconTile('Pyramid')+iconTile('Roof');
+  el.innerHTML=`<div class="tcw-top">${LOGO}<span class="tcw-name">${o.name||'Мій проєкт'}</span>
+      <div class="tcw-act"><div class="tcw-mode"><span class="on">${ms('deployed_code')}3D</span><span class="sim">Sim Lab ${ms('expand_more')}</span></div>${ms('person_add')}<span class="tcw-ava"><i></i></span></div></div>
+    <div class="tcw-tools">${b('copy','content_copy','Copy (Ctrl + C)')}${b('paste','content_paste','Paste (Ctrl + V)')}${b('dup','library_add','Duplicate (Ctrl + D)')}${b('delete','delete','Delete')}<span class="sep"></span>${b('undo','undo','Undo (Ctrl + Z)')}${b('redo','redo','Redo (Ctrl + Y)','opt')}
+      <span class="grow"></span>${b('show','lightbulb','Show all','opt')}<span class="ti dd opt">${ms('arrow_drop_down')}</span><span class="sep opt"></span>${b('group',GROUP_ICO,'Group (Ctrl + G)')}${b('ungroup',UNGROUP_ICO,'Ungroup (Ctrl + Shift + G)')}${b('align','align_horizontal_left','Align (L)')}${b('mirror','flip','Mirror (M)')}${b('cruise',MAGNET,'Cruise (C)')}
+      ${o.acts?'<button class="tb" data-act="import">Import</button><button class="tb" data-act="export">Export</button>':'<span class="tb">Import</span><span class="tb">Export</span>'}<span class="tb">Send To</span></div>
+    <div class="tcw-main">
+      <div class="tcw-left">${VCUBE}<span class="rb">${ms('home')}</span><span class="rb">${ms('center_focus_weak')}</span><span class="rb">${ms('add')}</span><span class="rb">${ms('remove')}</span><span class="rb">${ms('deployed_code')}</span></div>
+      <div class="tcw-scene"><span class="tcw-snap"><span>Settings</span>Snap Grid <span>1.0 mm ▴</span></span></div>
+      <div class="tcw-right"><div class="tcw-icons">${ms('grid_on')}${ms('square_foot')}${ms('chat')}</div>
+        <div class="tcw-selrow"><div class="tcw-sel">Basic Shapes ${ms('unfold_more')}</div><span class="tcw-srch">${ms('search')}</span></div>
+        <div class="shp">${shapes}</div></div>
+    </div>`;
+  return el.querySelector('.tcw-scene');
+}
+const flash=(el,cls='wrong-flash')=>{ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(()=>el.classList.remove(cls),600); };
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function tween(ms_, step, done){ const t0=performance.now();
+  const f=()=>{ const k=Math.max(0,Math.min(1,(performance.now()-t0)/ms_)); step(ease(k)); if(k<1) requestAnimationFrame(f); else done&&done(); };
+  requestAnimationFrame(f); }
+/* ============ ПОРЯДОК МАЛЮВАННЯ ============ */
+// Межі деталі [x0,y0,z0,x1,y1,z1]
+function bbox(p){
+  if(p._bb) return p._bb;
+  const b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];
+  if(p.ball) for(let k=0;k<3;k++){ b[k]=p.c[k]-p.r; b[k+3]=p.c[k]+p.r; }
+  else p.faces.forEach(f=>f.pts.forEach(q=>{ for(let k=0;k<3;k++){ b[k]=Math.min(b[k],q[k]); b[k+3]=Math.max(b[k+3],q[k]); } }));
+  return p._bb=b;
+}
+// Точка, з якої дивиться камера погляду v
+function camPos(v){
+  const D=v.D||9, z1=D*Math.cos(v.pitch);
+  return [-z1*Math.sin(v.yaw), D*Math.sin(v.pitch)+(v.oy||0), z1*Math.cos(v.yaw)];
+}
+/* Модель з деталей parts у точному порядку «від дальніх до ближніх»: деталі, розділені площиною,
+   порівнюємо за тим, з якого її боку камера. Саме так не буває помилок у кімнаті з меблями. */
+function scene3d(parts, v){
+  const cam=camPos(v), n=parts.length, bb=parts.map(bbox);
+  const dist=bb.map(b=>Math.hypot((b[0]+b[3])/2-cam[0],(b[1]+b[4])/2-cam[1],(b[2]+b[5])/2-cam[2]));
+  const first=(a,b)=>{ let ab=false, ba=false;      // чи малювати a раніше за b
+    for(let k=0;k<3;k++){
+      if(a[k+3]<=b[k]+1e-6){ if(cam[k]>=b[k]) ab=true; else if(cam[k]<=a[k+3]) ba=true; }
+      else if(b[k+3]<=a[k]+1e-6){ if(cam[k]>=a[k]) ba=true; else if(cam[k]<=b[k+3]) ab=true; }
+    }
+    return ab&&!ba; };
+  const seen=new Uint8Array(n), m=mdl(), ids=[...parts.keys()].sort((a,b)=>dist[b]-dist[a]);
+  const visit=i=>{ if(seen[i]) return; seen[i]=1;
+    ids.forEach(j=>{ if(!seen[j] && first(bb[j],bb[i])) visit(j); });
+    parts[i].under=true; m.add(parts[i]); };
+  ids.forEach(visit);
+  return m;
+}
+const pic=(parts,o)=>{ const v=Object.assign({yaw:.5,pitch:.4,oy:1,D:14,mode:'render'},o); return `<svg viewBox="0 0 ${v.W} ${v.H}">${render3d(scene3d(parts,v),v)}</svg>`; };
+// Переглядач, що сам упорядковує деталі; lim — межі повороту (щоб стіни не затуляли кімнату)
+function stage3d(host, parts, o, lim){
+  const api=viewer(host, mdl(), o), v=api.v;
+  const raw=api.draw;
+  api.draw=()=>{ if(lim) v.yaw=Math.max(lim[0],Math.min(lim[1],v.yaw)); api.model=scene3d(parts(),v); raw(); };
+  api.draw(); return api;
+}
+
+/* ============ КІМНАТА Й МЕБЛІ (1 одиниця = 1 м = 10 мм у масштабі 1 : 100) ============ */
+const bx=(x0,x1,y0,y1,z0,z1,c,o)=>Object.assign(box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,c), o||{});
+const cy=(r,y0,y1,x,z,c,o,n=18)=>Object.assign(prism(ngon(r,n,x,z),'y',y0,y1,c),o||{});
+const ball=(x,y,z,r,c)=>({ball:true,c:[x,y,z],r,color:c});
+const WALL='#EFE6DA', FLOOR='#C9935A', W_='#B97B43', DARK='#3A3F4B';
+// Переставити деталі: масштаб s, поворот rot (°) навколо вертикалі, зсув x, y, z
+function place(parts,{x=0,y=0,z=0,rot=0,s=1}={}){
+  const a=rot*Math.PI/180, c=Math.cos(a), q=Math.sin(a);
+  const N=p=>[p[0]*c+p[2]*q, p[1], -p[0]*q+p[2]*c];
+  const P=p=>{ const r=N(p); return [r[0]*s+x, r[1]*s+y, r[2]*s+z]; };
+  return parts.map(p=>p.ball ? {...p,_bb:null,c:P(p.c),r:p.r*s}
+    : {...p,_bb:null,center:P(p.center),faces:p.faces.map(f=>({...f,pts:f.pts.map(P),n:N(f.n),c:P(f.c),decals:[],kids:[]}))});
+}
+const FUR={
+  bed:()=>[ bx(-.5,.5,.1,.3,-1,1,W_,{mat:'wood'}), bx(-.5,.5,0,.95,-1.08,-1,W_,{mat:'wood'}), bx(-.47,.47,.3,.5,-.98,.98,'#F3F1EC'),
+    bx(-.5,.5,.5,.56,-.4,.99,'#6C7FC4',{mat:'cloth'}), bx(-.36,.36,.5,.62,-.92,-.52,'#FFFFFF'),
+    bx(-.48,-.4,0,.1,.88,.96,DARK), bx(.4,.48,0,.1,.88,.96,DARK) ],
+  shelf:()=>{ const B=['#C8473D','#3D7FC4','#E0A52C','#3F9A63','#7A3E8E'], o=[ bx(-.45,-.4,0,1.9,-.16,.16,W_,{mat:'wood'}), bx(.4,.45,0,1.9,-.16,.16,W_,{mat:'wood'}), bx(-.4,.4,0,1.9,-.18,-.16,'#9A6233',{mat:'wood'}) ];
+    [.05,.5,.95,1.4,1.86].forEach(y=>o.push(bx(-.4,.4,y,y+.04,-.16,.16,W_,{mat:'wood'})));
+    [.54,.99,1.44].forEach((y,i)=>{ for(let k=0;k<5;k++){ const x=(i===1?-.06:-.37)+k*.085; o.push(bx(x,x+.07,y,y+.24+((k*7+i*3)%4)*.03,-.1,.1,B[(k+i*2)%5])); } });
+    return o; },
+  desk:()=>[ bx(-.65,.65,.7,.76,-.3,.3,W_,{mat:'wood'}), bx(-.62,-.56,0,.7,-.27,.27,'#F0EDE6'), bx(.56,.62,0,.7,-.27,.27,'#F0EDE6'),
+    bx(-.2,.2,.76,.78,-.08,.2,'#8C94A3'), bx(-.2,.2,.78,1.04,-.1,-.08,DARK) ],
+  chair:()=>[ bx(-.21,.21,.42,.47,-.21,.21,'#E07A3F'), bx(-.21,.21,.6,.95,.18,.22,'#E07A3F'), bx(-.21,-.17,0,.42,-.21,-.17,DARK), bx(.17,.21,0,.42,-.21,-.17,DARK),
+    bx(-.21,-.17,0,.42,.18,.22,DARK), bx(.17,.21,0,.42,.18,.22,DARK), bx(-.21,-.17,.47,.6,.18,.22,DARK), bx(.17,.21,.47,.6,.18,.22,DARK) ],
+  lamp:()=>[ cy(.16,0,.04,0,0,DARK), cy(.022,.04,1.3,0,0,DARK,{},10), cy(.2,1.3,1.62,0,0,'#F8DFA8',{glow:true}) ],
+  plant:()=>[ cy(.13,0,.26,0,0,'#C9653D'), ball(0,.5,0,.21,'#3F9A53'), ball(-.12,.66,.06,.15,'#57B368'), ball(.1,.72,-.04,.17,'#3F9A53'), ball(.02,.88,.02,.12,'#57B368') ],
+  rug:()=>[ cy(.75,0,.02,0,0,'#B8536A',{mat:'rug'},36) ]
+};
+const HOME={ shelf:{x:1,z:-1.3}, bed:{x:1.46,z:.42}, desk:{x:-.6,z:-1.17}, chair:{x:-.6,z:-.5}, lamp:{x:-1.65,z:-1.15}, plant:{x:.3,z:-1.25}, rug:{x:-.35,z:.65} };
+const floorP=()=>bx(-2,2.12,-.12,0,-1.62,1.5,FLOOR,{mat:'floor'});
+// Стіни; win — з вікном (отвором)
+const wallsP=(h=2.5,win=true)=>[ bx(2,2.12,0,h,-1.5,1.5,WALL) ].concat(win ? [ bx(-2,-1.2,0,h,-1.62,-1.5,WALL), bx(0,2.12,0,h,-1.62,-1.5,WALL), bx(-1.2,0,0,1,-1.62,-1.5,WALL), bx(-1.2,0,2,h,-1.62,-1.5,WALL),
+  bx(-.62,-.58,1,2,-1.58,-1.54,'#FFFFFF'), bx(-1.2,-.62,1.48,1.52,-1.58,-1.54,'#FFFFFF'), bx(-.58,0,1.48,1.52,-1.58,-1.54,'#FFFFFF') ] : [ bx(-2,2.12,0,h,-1.62,-1.5,WALL) ]);
+const ROOM={W:480,H:340,S:72,yaw:.52,pitch:.42,oy:.95,dy:2,D:13,mode:'render',amb:.74,minP:.12,maxP:1.45};
+const LIM=[.06,1.3];
+
+/* ============ ПОВТОРЕННЯ ============ */
+// Значки — як у вікні Tinkercad: панель Basic Shapes, Hole і Group type на панелі фігури, верхня панель
+const RC=(function(){
+  const svg=(body,vb='0 0 32 32')=>`<svg class="rc-ico" viewBox="${vb}" fill="none" stroke="#2B4A70" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${body}</svg>`;
+  return {
+    extrude:svg('<path d="M5 28l2-13c.3-2 1.6-3.400 3.500-4.200L19 7l6 6-3.800 8.500c-.8 1.900-2.200 3.200-4.200 3.500z" fill="#C3CBF7" stroke="#5B66B8"/><path d="M19 7l3-3.500 6.500 6.500L25 13z" fill="#DDE2FB" stroke="#5B66B8"/><path d="M5 28l8.500-9" stroke="#5B66B8"/><circle cx="15" cy="17.300" r="2.300" fill="#5B66B8" stroke="none"/>'),
+    revolve:svg('<path d="M16 1v4M16 27v4" stroke="#A35BE0" stroke-width="1.500"/><path d="M16 5c-1 6-2 8.500-6 10-4 1.300-7 2-7 3.800C3 21 9 22 13.500 22.300c.8 1.700 1.700 3.200 2.500 4.700.8-1.500 1.700-3 2.500-4.700C23 22 29 21 29 18.800c0-1.800-3-2.500-7-3.800-4-1.500-5-4-6-10z" fill="#CDEFB8" stroke="#6BAE5A" stroke-width="1.500"/>'),
+    hole:svg('<path d="M0 0h32v32H0z" fill="#D0D0D0" stroke="none"/><path d="M-4 20L20-4M-1 33L33-1M12 36L36 12" stroke="#A6A6A6" stroke-width="5" stroke-linecap="butt"/>').replace('rc-ico"','rc-ico rc-hole"'),
+    union:svg('<rect x="4" y="4" width="16" height="16" rx="1" fill="#BFDDFB"/><circle cx="20" cy="20" r="8.500" fill="#BFDDFB"/><path d="M19.100 4.900v14.200H11.600" stroke="#8DB8E6" stroke-width="1.200"/>'),
+    cruise:svg('<g transform="rotate(-18 16 13)"><path d="M8 19v-8a8 8 0 0 1 16 0v8h-5v-8a3 3 0 0 0-6 0v8z" fill="#fff"/><path d="M8 14.500h5V19H8zM19 14.500h5V19h-5z" fill="#BFDDFB"/></g><path d="M3 25c3 0 4 4 9 4s7-4 17-4" stroke-dasharray=".1 3.600" stroke-width="2.200"/>'),
+    align:svg('<path d="M5 3v26"/><rect x="5" y="6" width="13" height="8" fill="#BFDDFB"/><rect x="5" y="18" width="22" height="8" fill="#BFDDFB"/>')
+  };
+})();
+makeMatching('rcPool','rcList',[
+  { name:'Extrude sketch', icon:RC.extrude, desc:'намальований контур отримує висоту' },
+  { name:'Revolve sketch', icon:RC.revolve, desc:'профіль обкручується навколо осі: ваза, кегля' },
+  { name:'Hole + Union', icon:RC.hole+RC.union, desc:'одна фігура вирізає частину іншої' },
+  { name:'Cruise', icon:RC.cruise, desc:'фігура сама стає на поверхню іншої' },
+  { name:'Align', icon:RC.align, desc:'ставить фігури рівно: за краєм чи центром' }
+],'rcProgress');
+
+/* ============ КРОК 1: ЕКСТРУДУВАННЯ ============ */
+(function(){
+  const T=[
+    { name:'Стіни', real:'2 м 50 см', h:25, fb:'✓ 2,5 м → 25 мм.' },
+    { name:'Шафа', real:'1 м 90 см', h:19, fb:'✓ 1,9 м → 19 мм.' },
+    { name:'Ліжко', real:'50 см', h:5, fb:'✓ Пів метра → 5 мм.' }
+  ];
+  const $=id=>document.getElementById(id), inp=$('exH'), hv=$('exHv'), q=$('exQ'), fb=$('exFb'), plan=$('exPlan');
+  let i=0, h=0, win=false; const ready=[0,0,0];
+  const hit=trackTask($('exTask'),T.length,T.length+2);
+  const view=stage3d($('exStage'), ()=>{
+    const o=[floorP()], H=k=>(k===i?h:ready[k])/10;
+    if(H(0)) o.push(...wallsP(H(0),win));
+    if(H(1)) o.push(bx(.55,1.45,0,H(1),-1.46,-1.12,W_,{mat:'wood'}));
+    if(H(2)) o.push(bx(.96,1.96,0,H(2),-.66,1.42,'#6C7FC4'));
+    return o; }, ROOM, LIM);
+  function drawPlan(){
+    const X=x=>20+(x+2)*60, Z=z=>18+(z+1.62)*60, st=k=>k===i?'fill="#FFE08A" stroke="#E08A1E" stroke-width="2.5"':k<i?'fill="#BFE5CF" stroke="#1F9D63" stroke-width="1.6"':'fill="#fff" stroke="#8A97AD" stroke-width="1.6"';
+    const r=(x0,x1,z0,z1,k,t)=>`<rect x="${X(x0)}" y="${Z(z0)}" width="${(x1-x0)*60}" height="${(z1-z0)*60}" ${st(k)}/><text x="${X((x0+x1)/2)}" y="${Z((z0+z1)/2)+5}" text-anchor="middle" font-family="Baloo 2,Nunito Sans" font-weight="700" font-size="14" fill="#2A1B33">${t}</text>`;
+    let g=''; for(let a=0;a<=290;a+=12) g+=`<path d="M${a} 0V225M0 ${a}H290" stroke="#DDE6F2" stroke-width=".8"/>`;
+    plan.innerHTML=`<svg viewBox="0 0 288 224">${g}<rect x="${X(-2)}" y="${Z(-1.5)}" width="240" height="180" fill="#fff" opacity=".7"/>
+      <path d="M${X(-2)} ${Z(-1.62)}H${X(2.12)}V${Z(1.5)}H${X(2)}V${Z(-1.5)}H${X(-2)}Z" ${st(0)} stroke-linejoin="round"/>
+      <text x="${X(-.9)}" y="${Z(-1.5)+20}" text-anchor="middle" font-family="Baloo 2,Nunito Sans" font-weight="700" font-size="14" fill="#2A1B33">Стіни</text>
+      ${r(.55,1.45,-1.46,-1.12,1,'Шафа')}${r(.96,1.96,-.66,1.42,2,'Ліжко')}</svg>`;
+  }
+  function ask(){ drawPlan(); h=0; inp.value=0; hv.textContent='0 mm';
+    if(i<T.length) q.textContent=`${i+1} з ${T.length}. ${T[i].name}: справжня висота — ${T[i].real}. Витягни контур у масштабі.`; }
+  inp.oninput=()=>{ if(i>=T.length) return; h=+inp.value; hv.textContent=h+' mm'; view.draw(); };
+  $('exOk').onclick=()=>{
+    if(i>=T.length) return;
+    if(!h){ fb.className='fb tip'; fb.textContent='Потягни повзунок Height.'; return; }
+    if(h!==T[i].h){ flash($('exStage')); fb.className='fb'; fb.textContent=`${h} мм — це ${(h/10).toLocaleString('uk')} м насправді. ${h<T[i].h?'Потрібно вище.':'Потрібно нижче.'}`; return; }
+    ready[i]=h; addNeurons(1); hit(); fb.className='fb good'; fb.textContent=T[i].fb; i++;
+    if(i===T.length){ win=true; addNeurons(2); inp.disabled=true; $('exOk').disabled=true; q.className='goal ok'; q.textContent='✓ Кімната готова! А вікно в стіні вирізала фігура Hole.'; drawPlan(); }
+    else ask();
+    view.draw();
+  };
+  ask();
+})();
+
+/* ============ КРОК 2: ІМПОРТ ============ */
+(function(){
+  const win=document.getElementById('imWin'), q=document.getElementById('imQ'), fb=document.getElementById('imFb');
+  const sc=tcwin(win,{name:'Моя кімната',acts:true}); sc.classList.add('im-scene');
+  let stage=0, drop=null, scale=100;
+  const view=stage3d(sc, ()=>[floorP(),...wallsP()].concat(drop===null?[]:place(FUR.chair(),{x:-.2,y:drop,z:.3})), {...ROOM,H:310,S:64}, LIM);
+  const d=document.createElement('div'); d.className='dlg'; sc.appendChild(d);
+  const hit=trackTask(document.getElementById('imTask'),3,5);
+  const GOALS=['1 з 3. Додай у кімнату готовий стілець: натисни Import.','2 з 3. Обери файл, який Tinkercad зможе відкрити.','3 з 3. Стілець у файлі — справжнього розміру. Кімната — 1 : 100. Який Scale обрати?'];
+  const FILES=[
+    { n:'chair-photo.jpg', s:'1 МБ', i:'image', why:'Це фото стільця, а не модель.' },
+    { n:'chair.skp', s:'4 МБ', i:'draft', why:'.SKP — файл SketchUp, Tinkercad його не відкриє.' },
+    { n:'chair-ultra.stl', s:'84 МБ', i:'deployed_code', why:'Формат підходить, але файл важчий за 25 МБ.' },
+    { n:'chair.stl', s:'2 МБ', i:'deployed_code', ok:true }
+  ];
+  const ask=()=>{ q.textContent=GOALS[stage]; };
+  const ok=t=>{ addNeurons(1); hit(); fb.className='fb good'; fb.textContent=t; stage++; if(stage<3) ask(); };
+  const bad=(el,t)=>{ flash(el); fb.className='fb'; fb.textContent=t; };
+  function files(){
+    d.innerHTML=`<div class="dlg-in"><h4>Import 3D or 2D shapes</h4>${shuffle(FILES.slice()).map(f=>`<button class="file" data-n="${f.n}">${ms(f.i)}${f.n}<i>${f.s}</i></button>`).join('')}</div>`;
+    d.classList.add('show');
+    d.querySelectorAll('.file').forEach(b=>b.onclick=()=>{ const f=FILES.find(x=>x.n===b.dataset.n); if(!f.ok) return bad(b,f.why); ok('✓ STL і лише 2 МБ — підходить.'); size(); });
+  }
+  function size(){
+    const dims=()=>[450,450,950].map(v=>(v*scale/100).toLocaleString('uk')+' mm');
+    d.innerHTML=`<div class="dlg-in"><h4>chair.stl</h4><div>Scale</div><div class="scs">${[100,10,1].map(s=>`<button class="sc${s===100?' on':''}" data-s="${s}">${s} %</button>`).join('')}</div><div class="dims"></div><button class="dlg-ok">Import</button></div>`;
+    const show=()=>{ const v=dims(); d.querySelector('.dims').innerHTML=`<span>Ширина</span><b>${v[0]}</b><span>Глибина</span><b>${v[1]}</b><span>Висота</span><b>${v[2]}</b>`; };
+    show();
+    d.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{ scale=+b.dataset.s; d.querySelectorAll('.sc').forEach(x=>x.classList.toggle('on',x===b)); show(); });
+    const go=d.querySelector('.dlg-ok');
+    go.onclick=()=>{
+      if(scale!==1) return bad(go, scale===100?'Стілець висотою 950 мм — а стіни лише 25 мм!':'95 мм — майже вчетверо вищий за стіни (25 мм).');
+      d.classList.remove('show'); ok('✓ 950 мм → 9,5 мм.'); addNeurons(2);
+      tween(700,e=>{ drop=1.6*(1-e); view.draw(); },()=>{ drop=0; view.draw(); });
+      q.className='goal ok'; q.textContent='✓ Стілець у кімнаті!';
+    };
+  }
+  win.addEventListener('click',e=>{ const b=e.target.closest('[data-act]'); if(!b||stage>0) return;
+    if(b.dataset.act==='import'){ ok('✓ Відкрилося вікно імпорту.'); files(); }
+    else bad(b, b.dataset.act==='export'?'Export — навпаки, зберігає модель у файл.':'Потрібна кнопка Import — угорі праворуч.'); });
+  ask();
+})();
+
+/* ============ КРОК 3: АДАПТАЦІЯ ============ */
+(function(){
+  const TOOLS=[
+    ['move','open_with','Посунути','перетягнути чи стрілками'], ['scale','open_in_full','Змінити розмір','Shift + кутова ручка'], ['rotate','rotate_right','Повернути','вигнута стрілка'],
+    ['drop','vertical_align_bottom','Поставити на площину','клавіша D'], ['color','palette','Перефарбувати','Solid'], ['cut','content_cut','Відрізати зайве','Hole + Group']
+  ];
+  const GRAY='#B4B8C2';
+  const A=[
+    { id:'shelf', q:'Шафа затуляє вікно.', tool:'move', from:{x:-.6}, ok:'Шафа — біля стіни.' },
+    { id:'bed', q:'Ліжко — на пів кімнати.', tool:'scale', from:{x:1.05,z:.5,s:1.5}, ok:'Тепер ліжко звичайного розміру.' },
+    { id:'desk', q:'Стіл завантажився разом із рожевою підставкою.', tool:'cut', plate:true, ok:'Отвір «з\'їв» підставку.' },
+    { id:'chair', q:'За столом не посидиш: спинка заважає.', tool:'rotate', from:{rot:180}, ok:'Стілець — обличчям до столу.' },
+    { id:'lamp', q:'Лампа зависла в повітрі.', tool:'drop', from:{y:.8}, ok:'Лампа стоїть на підлозі.' },
+    { id:'plant', q:'Вазон увесь сірий: файл .STL не зберігає кольорів.', tool:'color', gray:true, ok:'Живий вазон!' }
+  ];
+  const $=id=>document.getElementById(id), q=$('adQ'), fb=$('adFb'), prog=$('adProgress'), tools=$('adTools');
+  const st={}; let i=0, busy=false, plate=0, gray=false;
+  const hit=trackTask($('adTask'),A.length,A.length+2);
+  const parts=()=>{ const o=[floorP(),...wallsP(),...place(FUR.rug(),HOME.rug)];
+    for(const id in st){ let f=FUR[id](); if(id==='plant'&&gray) f=f.map(p=>p.ball?{...p,color:GRAY}:{...p,faces:p.faces.map(x=>({...x,color:GRAY}))});
+      if(id==='desk'&&plate){ const pl=bx(-.85,.85,0,.22,-.32,.75,'#F06BA8'); if(plate===2) pl.hole=true; o.push(...place([pl],st[id])); f=f.map(p=>p); }
+      o.push(...place(f,st[id])); }
+    return o; };
+  const view=stage3d($('adStage'), parts, {...ROOM,W:640,H:390,S:84}, LIM);
+  tools.innerHTML=TOOLS.map(([k,ic,t,s])=>`<button class="tool" data-k="${k}">${ms(ic)}<span>${t}<small>${s}</small></span></button>`).join('');
+  function load(){
+    prog.textContent=`Готово: ${i} з ${A.length}`;
+    if(i===A.length){ q.className='goal ok'; q.textContent='✓ Усе на своїх місцях. Час фотографувати!'; return; }
+    const a=A[i]; q.textContent=`${i+1} з ${A.length}. ${a.q} Що зробити?`;
+    st[a.id]={...HOME[a.id],...(a.from||{})}; plate=a.plate?1:0; gray=!!a.gray; view.draw();
+  }
+  const WHY={move:'Від пересування це не зникне.',scale:'Розмір тут ні до чого.',rotate:'Поворот не допоможе.',drop:'Ця модель уже стоїть на площині.',color:'Колір тут не заважає.',cut:'Тут нічого відрізати.'};
+  tools.onclick=e=>{
+    const b=e.target.closest('.tool'); if(!b||busy||i>=A.length) return;
+    const a=A[i], s=st[a.id];
+    if(b.dataset.k!==a.tool){ flash(b); fb.className='fb'; fb.textContent=WHY[b.dataset.k]; return; }
+    busy=true; b.classList.add('good'); fb.className='fb good'; fb.textContent='✓ '+a.ok; addNeurons(1); hit();
+    const from={x:0,y:0,z:0,rot:0,s:1,...s}, to={x:0,y:0,z:0,rot:0,s:1,...HOME[a.id]};
+    if(a.plate) plate=2;
+    tween(a.gray?300:a.plate?900:800, t=>{ for(const k in to) s[k]=from[k]+(to[k]-from[k])*t; if(a.gray&&t>.5) gray=false; view.draw(); },
+      ()=>{ plate=0; gray=false; view.draw(); setTimeout(()=>{ b.classList.remove('good'); busy=false; i++; if(i===A.length) addNeurons(2); load(); fb.textContent=''; },1300); });
+  };
+  load();
+})();
+
+/* ============ КРОК 4: РЕНДЕР — трасування променів ============ */
+const fullRoom=()=>{ const o=[floorP(),...wallsP()]; for(const id in HOME) o.push(...place(FUR[id](),HOME[id])); return o; };
+const RT=(function(){
+  const lin=h=>hexRgb(h).map(v=>Math.pow(v/255,2.2));
+  // Опуклі деталі → набір площин; кулі → центр і радіус
+  function build(parts){
+    return parts.map(p=>{ const bb=bbox(p);
+      if(p.ball) return {ball:true,c:p.c,r2:p.r*p.r,bb,col:lin(p.color)};
+      const pl=[]; p.faces.forEach(f=>pl.push(f.n[0],f.n[1],f.n[2],dot(f.n,f.pts[0])));
+      return {pl,bb,col:lin(p.faces[0].color),mat:p.mat,glow:p.glow}; });
+  }
+  const H={t:0,p:null,nx:0,ny:0,nz:0};
+  // Найближче перетинання; any — досить будь-якого (для тіней)
+  function trace(S,ox,oy,oz,dx,dy,dz,max,any){
+    const ix=1/(dx||1e-9), iy=1/(dy||1e-9), iz=1/(dz||1e-9); let best=max; H.p=null;
+    for(let i=0;i<S.length;i++){ const s=S[i], b=s.bb;
+      if(any&&s.glow) continue;
+      let a=(b[0]-ox)*ix, c=(b[3]-ox)*ix, t0=a<c?a:c, t1=a<c?c:a;
+      a=(b[1]-oy)*iy; c=(b[4]-oy)*iy; if(a<c){ if(a>t0)t0=a; if(c<t1)t1=c; } else { if(c>t0)t0=c; if(a<t1)t1=a; }
+      a=(b[2]-oz)*iz; c=(b[5]-oz)*iz; if(a<c){ if(a>t0)t0=a; if(c<t1)t1=c; } else { if(c>t0)t0=c; if(a<t1)t1=a; }
+      if(t1<t0||t1<1e-4||t0>best) continue;
+      if(s.ball){ const x=ox-s.c[0],y=oy-s.c[1],z=oz-s.c[2], B=x*dx+y*dy+z*dz, q=B*B-(x*x+y*y+z*z-s.r2); if(q<0) continue;
+        const t=-B-Math.sqrt(q); if(t<1e-4||t>=best) continue; if(any) return true;
+        best=t; H.p=s; const r=Math.sqrt(s.r2); H.nx=(x+dx*t)/r; H.ny=(y+dy*t)/r; H.nz=(z+dz*t)/r; continue; }
+      const P=s.pl; let en=-1e9, ex=1e9, k=-1, miss=false;
+      for(let j=0;j<P.length;j+=4){ const dn=P[j]*dx+P[j+1]*dy+P[j+2]*dz, ds=P[j+3]-(P[j]*ox+P[j+1]*oy+P[j+2]*oz);
+        if(dn<-1e-9){ const t=ds/dn; if(t>en){en=t;k=j;} } else if(dn>1e-9){ const t=ds/dn; if(t<ex) ex=t; } else if(ds<0){ miss=true; break; }
+        if(en>ex){ miss=true; break; } }
+      if(miss||en<1e-4||en>=best) continue; if(any) return true;
+      best=en; H.p=s; H.nx=P[k]; H.ny=P[k+1]; H.nz=P[k+2];
+    }
+    H.t=best; return !!H.p;
+  }
+  const noise=(x,y)=>{ const s=Math.sin(x*127.1+y*311.7)*43758.5453; return s-Math.floor(s); };
+  function albedo(p,x,y,z,o){
+    if(!o.mat) return [.7,.7,.7];
+    const c=p.col; let k=1;
+    if(p.mat==='floor'){ const b=Math.floor((z+5)/.28), xx=x+noise(b,3)*4, sg=Math.floor(xx/1.3), e=((z+5)/.28)%1; k=.72+.4*noise(b,sg)+.1*Math.sin(z*90+Math.sin(x*3+b)*3); if(e<.035||((xx/1.3)%1+1)%1<.012) k*=.45; }
+    else if(p.mat==='wood') k=.88+.12*Math.sin((x+z)*26+Math.sin(y*9+x*4)*2.2)+.08*noise(Math.floor(y*40),Math.floor((x+z)*6));
+    else if(p.mat==='rug'){ const r=Math.hypot(x-HOME.rug.x,z-HOME.rug.z); if((r>.5&&r<.58)||(r>.2&&r<.26)) return [.85,.72,.52]; k=.85+.3*noise(Math.floor(x*70),Math.floor(z*70)); }
+    else if(p.mat==='cloth'){ if(((z*4)%1+1)%1<.12) return [.8,.8,.86]; k=.92+.16*noise(Math.floor(x*60),Math.floor(z*60)); }
+    return [c[0]*k,c[1]*k,c[2]*k];
+  }
+  const SUN=unit([.34,.6,-1]), LAMP=[HOME.lamp.x,1.46,HOME.lamp.z];
+  const L={ day:{sky:[.86,.88,.95],bg0:[.16,.36,.8],bg1:[.36,.58,.92],bounce:.3,sun:[5,4,2.6]}, eve:{sky:[.05,.065,.15],bg0:[.012,.018,.06],bg1:[.06,.05,.13],bounce:.28,lamp:[3.2,1.75,.75]} };
+  function bg(o,dy){ const l=L[o.light], t=Math.max(0,Math.min(1,dy*1.2+.75)); return l.bg1.map((v,i)=>v+(l.bg0[i]-v)*t); }
+  function shade(S,ox,oy,oz,dx,dy,dz,o,depth,rnd){
+    if(!trace(S,ox,oy,oz,dx,dy,dz,1e9,false)) return bg(o,dy);
+    const p=H.p,t=H.t; let nx=H.nx,ny=H.ny,nz=H.nz; const x=ox+dx*t,y=oy+dy*t,z=oz+dz*t;
+    const l=L[o.light], a=albedo(p,x,y,z,o), out=[0,0,0];
+    if(p.glow&&o.light==='eve') return [1.5,.95,.42];
+    const px=x+nx*1e-3,py=y+ny*1e-3,pz=z+nz*1e-3;
+    // Розсіяне світло неба: скільки випадкових променів вийшло назовні
+    let open=1;
+    if(o.shadow){ const N=depth?1:8; open=0;
+      for(let k=0;k<N;k++){ const u=(k+rnd())/N, w=rnd()*6.2832, sz=Math.sqrt(1-u), sr=Math.sqrt(u);
+        let vx=Math.cos(w)*sr,vy=Math.sin(w)*sr,vz=sz;
+        const sg=nz>=0?1:-1, A=-1/(sg+nz), B=nx*ny*A;
+        const X=(1+sg*nx*nx*A)*vx+B*vy+nx*vz, Y=sg*B*vx+(sg+ny*ny*A)*vy+ny*vz, Z=-sg*nx*vx-ny*vy+nz*vz;
+        if(!trace(S,px,py,pz,X,Y,Z,4,true)) open++; }
+      open/=N; }
+    const amb=(o.shadow?1:.75);
+    for(let i=0;i<3;i++) out[i]=a[i]*l.sky[i]*(open+(1-open)*l.bounce)*amb*(.8+.2*ny);
+    if(l.sun){ const sx=SUN[0]+(rnd()-.5)*.03,sy=SUN[1]+(rnd()-.5)*.03,sz=SUN[2]+(rnd()-.5)*.03, d=nx*SUN[0]+ny*SUN[1]+nz*SUN[2];
+      if(o.shadow){ if(d>0&&!trace(S,px,py,pz,sx,sy,sz,20,true)) for(let i=0;i<3;i++) out[i]+=a[i]*l.sun[i]*d; }
+      else for(let i=0;i<3;i++) out[i]+=a[i]*.45*(ny*.5+.5); }
+    if(l.lamp){ let vx=LAMP[0]+(rnd()-.5)*.22-px,vy=LAMP[1]+(rnd()-.5)*.22-py,vz=LAMP[2]+(rnd()-.5)*.22-pz; const r=Math.hypot(vx,vy,vz); vx/=r;vy/=r;vz/=r;
+      const d=nx*vx+ny*vy+nz*vz; if(d>0&&!(o.shadow&&trace(S,px,py,pz,vx,vy,vz,r,true))) for(let i=0;i<3;i++) out[i]+=a[i]*l.lamp[i]*d/(r*r*.55+.7);
+      for(let i=0;i<3;i++) out[i]+=a[i]*l.lamp[i]*.035; }
+    // Лакована підлога трохи віддзеркалює
+    if(o.mat&&p.mat==='floor'&&ny>.9&&!depth){ const f=.05+.4*Math.pow(1+dy,4), r=shade(S,px,py,pz,dx,-dy,dz,o,1,rnd); for(let i=0;i<3;i++) out[i]=out[i]*(1-f)+r[i]*f; }
+    return out;
+  }
+  const tone8=v=>{ v*=1.05; v=(v*(2.51*v+.03))/(v*(2.43*v+.59)+.14); return Math.max(0,Math.min(255,Math.pow(Math.min(1,Math.max(0,v)),1/2.2)*255)); };
+  // Малює плитками від центра; done — коли готово. Повертає функцію скасування
+  function render(cv, parts, v, o, onProg, done){
+    const S=build(parts), W=cv.width, HH=cv.height, k=v.W/W, ctx=cv.getContext('2d'), T=34, tiles=[];
+    const cw=Math.cos(v.yaw),sw=Math.sin(v.yaw),cp=Math.cos(v.pitch),sp=Math.sin(v.pitch),D=v.D, cam=camPos(v);
+    for(let y=0;y<HH;y+=T) for(let x=0;x<W;x+=T) tiles.push([x,y,Math.hypot(x+T/2-W/2,y+T/2-HH/2)]);
+    tiles.sort((a,b)=>a[2]-b[2]); let n=0, stop=false, seed=1;
+    const rnd=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; };
+    const SS=[[.25,.25],[.75,.25],[.25,.75],[.75,.75]];
+    function tile([x0,y0]){ const w=Math.min(T,W-x0),h=Math.min(T,HH-y0), im=ctx.createImageData(w,h); let q=0;
+      for(let y=0;y<h;y++) for(let x=0;x<w;x++){ let r=0,g=0,b=0;
+        for(const s of SS){ const X=((x0+x+s[0])*k-v.W/2-(v.dx||0))/v.S, Y=-((y0+y+s[1])*k-v.H/2-(v.dy||0))/v.S;
+          const y2=Y, z2=-D, y1=y2*cp+z2*sp, z1=-y2*sp+z2*cp, l=Math.hypot(X,Y,D);
+          const c=shade(S,cam[0],cam[1],cam[2],(X*cw-z1*sw)/l,y1/l,(X*sw+z1*cw)/l,o,0,rnd);
+          r+=tone8(c[0]);g+=tone8(c[1]);b+=tone8(c[2]); }
+        im.data[q++]=r/4; im.data[q++]=g/4; im.data[q++]=b/4; im.data[q++]=255; }
+      ctx.putImageData(im,x0,y0); }
+    const t0=performance.now();
+    const step=()=>{ if(stop) return; const s=performance.now();
+      while(n<tiles.length && performance.now()-s<30) tile(tiles[n++]);
+      const nt=tiles[n]; if(nt){ ctx.strokeStyle='#E08A1E'; ctx.lineWidth=2; ctx.strokeRect(nt[0]+1,nt[1]+1,T-2,T-2); }
+      onProg(n/tiles.length); if(n<tiles.length) requestAnimationFrame(step); else done(performance.now()-t0); };
+    step(); return ()=>{ stop=true; };
+  }
+  return {render};
+})();
+(function(){
+  const $=id=>document.getElementById(id), q=$('rnQ'), fb=$('rnFb'), go=$('rnGo'), tag=$('rnTag'), cv=$('rnCanvas'), ctl=$('rnCtl');
+  const o={mat:0,shadow:0,light:'day'};
+  const O=[
+    { q:'Магазин меблів просить денне «фото» — як справжнє, з деревом і тканиною.', w:{mat:1,shadow:1,light:'day'}, ok:'Сонце світить крізь вікно, а підлога трохи блищить.' },
+    { q:'Обкладинка для казки на ніч: затишна кімната при лампі.', w:{mat:1,shadow:1,light:'eve'}, ok:'Тепле світло лампи — і настрій зовсім інший.' },
+    { q:'Архітектор хоче «гіпсовий макет»: жодних кольорів, лише форма й денні тіні.', w:{mat:0,shadow:1,light:'day'}, ok:'Форму видно навіть без кольорів — завдяки тіням.' }
+  ];
+  const MISS={ mat:w=>w?'Матеріалів не видно — усе сіре.':'Кольорів тут не має бути.', shadow:()=>'Без тіней меблі наче висять — неприродно.', light:w=>w==='eve'?'Надто світло для вечора.':'Потрібне денне світло.' };
+  let i=0, busy=false;
+  const view=stage3d($('rnStage'), fullRoom, {...ROOM}, LIM);
+  const hit=trackTask($('rnTask'),O.length,O.length*2);
+  const ctx=cv.getContext('2d'); ctx.fillStyle='#E4E0EA'; ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.fillStyle='#8B7C94'; ctx.font='700 20px "Nunito Sans",sans-serif'; ctx.textAlign='center'; ctx.fillText('Тут з\'явиться зображення',cv.width/2,cv.height/2+6);
+  const ask=()=>{ q.textContent=`${i+1} з ${O.length}. ${O[i].q}`; };
+  ctl.addEventListener('click',e=>{ const b=e.target.closest('[data-k] button'); if(!b||busy) return; const g=b.parentNode, k=g.dataset.k;
+    o[k]=k==='light'?b.dataset.v:+b.dataset.v; g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); });
+  go.onclick=()=>{ if(busy) return; busy=true; go.disabled=true; fb.className='fb tip'; fb.textContent='Обчислюю світло…';
+    RT.render(cv, fullRoom(), {...view.v}, {...o}, p=>{ tag.textContent=`Рендер · ${Math.round(p*100)} %`; }, ()=>{
+      busy=false; go.disabled=false; tag.textContent='Рендер'; fb.textContent='';
+      if(i>=O.length) return;
+      const w=O[i].w, bad=Object.keys(w).filter(k=>w[k]!==o[k]);
+      if(bad.length){ flash(go); fb.className='fb'; fb.textContent=bad.map(k=>MISS[k](w[k])).join(' '); return; }
+      addNeurons(2); hit(); fb.className='fb good'; fb.textContent='✓ '+O[i].ok; i++;
+      if(i<O.length) ask(); else { q.className='goal ok'; q.textContent='✓ Усі замовлення виконано! Далі рендери як хочеш: спробуй вид згори.'; }
+    }); };
+  ask();
+})();
+
+/* ============ КРОК 5: РЕЖИМИ ============ */
+(function(){
+  const $=id=>document.getElementById(id), host=$('mdStage'), ctl=$('mdCtl'), txt=$('mdTxt'), tabs=$('mdTabs');
+  const V={W:640,H:330,S:62,yaw:.55,pitch:.42,oy:1.3,dy:10,D:14,mode:'render',grid:{n:4},minP:.1};
+  // Будиночок із деревом — та сама модель для 3D, Blocks і Bricks
+  const roof=prism([[-1.2,0],[1.2,0],[0,1.1]].map(p=>[p[0]-.8,p[1]+1.6]),'z',-1.1,1.1,'#D9483B');
+  const HOUSE=[ bx(-1.8,.2,0,1.6,-.9,.9,'#F4C542'), roof, bx(-1.1,-.5,0,1,.9,1,'#7A3E8E'), cy(.16,0,.9,1.8,.1,'#8A5A2B'), ball(1.8,1.55,.1,.8,'#3F9A53') ];
+  const U=.4;
+  const inside=(p,x,y,z)=>p.ball?Math.hypot(x-p.c[0],y-p.c[1],z-p.c[2])<p.r:p.faces.every(f=>f.n[0]*(x-f.pts[0][0])+f.n[1]*(y-f.pts[0][1])+f.n[2]*(z-f.pts[0][2])<=.02);
+  const vox=new Map(); for(let a=-7;a<9;a++) for(let b=0;b<8;b++) for(let c=-4;c<4;c++){ const x=(a+.5)*U,y=(b+.5)*U,z=(c+.5)*U;
+    const p=HOUSE.slice().reverse().find(p=>inside(p,x,y,z)) ; if(p) vox.set([a,b,c]+'',{a,b,c,col:p.ball?p.color:p.faces[0].color}); }
+  // Стовбур тонший за кубик — додаємо один стовпчик; двері — на передній стіні
+  [0,1].forEach(b=>vox.set([4,b,0]+'',{a:4,b,c:0,col:'#8A5A2B'}));
+  [0,1].forEach(b=>{ const k=[-2,b,1]+''; if(vox.has(k)) vox.get(k).col='#7A3E8E'; });
+  function voxels(v,studs){
+    const cam=camPos(v), m=mdl(), L=[...vox.values()].map(q=>({...q,d:Math.hypot((q.a+.5)*U-cam[0],(q.b+.5)*U-cam[1],(q.c+.5)*U-cam[2])})).sort((x,y)=>y.d-x.d);
+    L.forEach(({a,b,c,col})=>{ const has=(x,y,z)=>vox.has([a+x,b+y,c+z]+'');
+      const p=box((a+.5)*U,(b+.5)*U,(c+.5)*U,U,U,U,col);
+      p.faces=[[p.left,-1,0,0],[p.right,1,0,0],[p.bottom,0,-1,0],[p.top,0,1,0],[p.back,0,0,-1],[p.front,0,0,1]].filter(f=>!has(f[1],f[2],f[3])).map(f=>f[0]);
+      if(!p.faces.length) return; p.under=true; m.add(p);
+      if(studs&&!has(0,1,0)) m.add(prism(ngon(U*.3,10,(a+.5)*U,(c+.5)*U),'y',(b+1)*U,(b+1)*U+.08,col),p.top); });
+    return m; }
+  // Доміно: кут кожної кісточки рахуємо від останньої, що рухається, — назад по ланцюжку
+  const N=9, Dh=1.3, Dt=.18, DL=.62; let fall=0, roll=0, steps=12, ang=30, timer=0;
+  const CH=Math.asin((DL-Dt)/Dh);
+  function dominoes(v){
+    const k=Math.min(N-1,Math.floor(fall)), f=fall-k, th=new Array(N).fill(0);
+    if(fall>0){ th[k]=k===N-1?Math.min(1,f)**2*Math.PI/2:f*f*CH; for(let i=k-1;i>=0;i--) th[i]=th[i+1]+Math.asin(Math.max(-1,Math.min(1,(DL*Math.cos(th[i+1])-Dt)/Dh))); }
+    const C=['#E8433A','#F29A2E','#F4C542','#3F9A53','#3D7FE0','#7A3E8E'], m=mdl();
+    for(let i=N-1;i>=0;i--){ const x=-2.5+i*DL; const t=turnModel((()=>{ const q=mdl(); q.add(bx(x-Dt,x,0,Dh,-.35,.35,C[i%6])); return q; })(),'z',-th[i]*180/Math.PI,[x,0,0]).parts[0]; t.under=true; m.add(t); }
+    // Кулька: roll 0…1 — котиться до першої кісточки, торкається її й трохи відскакує
+    m.add(ball(-3.9+.92*roll-.1*Math.sin(th[0]),.3,0,.3,'#4A4F5C'));
+    return m; }
+  function stairs(v){ const cam=camPos(v), m=mdl(), h=.17; 
+    for(let i=0;i<steps;i++){ const a=i*ang*Math.PI/180, ux=Math.cos(a), uz=Math.sin(a), y=i*h, P=(r,w)=>[ux*r-uz*w, uz*r+ux*w];
+      const st=prism([P(.1,-.22),P(1.5,-.34),P(1.5,.34),P(.1,.22)],'y',y+h*.35,y+h,`#${['C98A4B','D69C5F'][i%2]}`), po=cy(.16,y,y+h,0,0,'#7A3E8E');
+      [st,po].forEach(p=>p.under=true); if(ux*cam[0]+uz*cam[2]>0){ m.add(po); m.add(st); } else { m.add(st); m.add(po); } }
+    return m; }
+  let led=false;
+  const circuit=()=>`<svg class="cir" viewBox="0 0 640 330"><rect width="640" height="330" fill="#FAFAFA"/>${Array.from({length:21},(_,i)=>`<path d="M${i*32} 0V330M0 ${i*32}H640" stroke="#EDF0F5"/>`).join('')}
+    <path d="M150 130V60H320V95M320 60" fill="none" stroke="#E8433A" stroke-width="6" stroke-linejoin="round"/><path d="M360 130H470V185M470 245V280H150V222" fill="none" stroke="#2A1B33" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="110" y="130" width="80" height="92" rx="8" fill="#2F3542"/><rect x="110" y="130" width="80" height="26" rx="8" fill="#E08A1E"/><text x="150" y="196" font-family="Roboto" font-weight="700" font-size="22" fill="#fff" text-anchor="middle">9V</text><text x="150" y="149" font-family="Roboto" font-weight="700" font-size="17" fill="#fff" text-anchor="middle">+</text>
+    <g class="btn" id="cirBtn" role="button" aria-label="Кнопка"><rect x="286" y="95" width="74" height="70" rx="8" fill="#3F4756"/><circle cx="323" cy="130" r="${led?21:24}" fill="${led?'#B3261E':'#E8433A'}" stroke="#fff" stroke-width="3"/></g><text x="323" y="190" font-family="Roboto" font-size="16" fill="#3F4756" text-anchor="middle">натисни</text>
+    ${led?'<circle cx="470" cy="206" r="78" fill="#FFD43B" opacity=".22"/><circle cx="470" cy="206" r="54" fill="#FFD43B" opacity=".35"/>':''}
+    <path d="M444 232v-28a26 26 0 0 1 52 0v28z" fill="${led?'#FFE066':'#F3B5AF'}" stroke="${led?'#E0A800':'#C8655B'}" stroke-width="3"/><rect x="438" y="230" width="64" height="11" rx="3" fill="${led?'#E0A800':'#C8655B'}"/>
+    <rect x="275" y="268" width="90" height="24" rx="12" fill="#E7CFA0" stroke="#B99B60" stroke-width="2"/><path d="M296 269v22M312 269v22M328 269v22" stroke="#8A3E1E" stroke-width="6"/><path d="M346 269v22" stroke="#C9A227" stroke-width="5"/></svg>`;
+  const M={
+    '3D':{ t:'Звична модель — порівняй її з іншими вкладками.' },
+    'Blocks':{ t:'<b>Blocks</b> — модель перетворюється на кубики, як у Minecraft, і її можна перенести у гру.' },
+    'Bricks':{ t:'<b>Bricks</b> — модель із цеглинок, як у LEGO: видно, яку цеглинку класти в кожному шарі.' },
+    'Sim Lab':{ t:'<b>Sim Lab</b> — лабораторія фізики: деталі мають вагу, падають і штовхають одна одну. Натисни Play і подивись.', c:'<button class="pill go" id="simGo">▶ Play</button>' },
+    'Codeblocks':{ t:'<b>Codeblocks</b> — модель будує програма з блоків. Зміни числа — і сходи перебудуються.', c:()=>`<label>Повторити <input type="range" id="cbN" min="4" max="20" value="${steps}"><b id="cbNv">${steps}</b></label><label>Повернути на <input type="range" id="cbA" min="10" max="60" step="5" value="${ang}"><b id="cbAv">${ang}°</b></label>` },
+    'Circuits':{ t:'<b>Circuits</b> — електричні схеми: батарейки, лампочки, датчики, плата Arduino. Нічого не згорить.' }
+  };
+  let cur='3D';
+  const view=viewer(host, mdl(), V), raw=view.draw, cir=document.createElement('div'); host.appendChild(cir);
+  view.draw=()=>{ const v=view.v; if(cur==='Circuits') return;
+    view.model=cur==='3D'?scene3d(HOUSE,v):cur==='Sim Lab'?dominoes(v):cur==='Codeblocks'?stairs(v):voxels(v,cur==='Bricks'); raw(); };
+  function setCir(){ cir.innerHTML=cur==='Circuits'?circuit():''; const b=$('cirBtn'); if(b) b.onclick=()=>{ led=!led; setCir(); }; }
+  function set(k){ cur=k; cancelAnimationFrame(timer); fall=roll=0; tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+    txt.innerHTML=M[k].t; ctl.innerHTML=typeof M[k].c==='function'?M[k].c():M[k].c||''; view.svg.style.display=k==='Circuits'?'none':''; setCir();
+    Object.assign(view.v,{yaw:k==='Sim Lab'?.25:.55,pitch:k==='Sim Lab'?.3:.42,minP:.1,spin:k==='Sim Lab'?0:.25});
+    view.svg.style.pointerEvents=k==='Sim Lab'?'none':'';
+    const g=$('simGo'); if(g) g.onclick=()=>{ cancelAnimationFrame(timer); const t0=performance.now(); const f=()=>{ const t=(performance.now()-t0)/1000; roll=Math.min(1,t/.5); fall=Math.max(0,Math.min(N,(t-.5)*4.2)); view.draw(); if(fall<N) timer=requestAnimationFrame(f); }; f(); };
+    ['cbN','cbA'].forEach(id=>{ const e=$(id); if(e) e.oninput=()=>{ if(id==='cbN') steps=+e.value; else ang=+e.value; $(id+'v').textContent=e.value+(id==='cbA'?'°':''); view.draw(); }; });
+    view.draw(); }
+  tabs.innerHTML=Object.keys(M).map(k=>`<button class="pill" data-k="${k}">${k}</button>`).join('');
+  tabs.onclick=e=>{ const b=e.target.closest('button'); if(b) set(b.dataset.k); };
+  set('3D');
+})();
+makeClassify('mdList',[
+  { text:'Чи встоїть вежа, якщо в неї влучить м\'яч?', correct:2 },
+  { text:'Хочу гуляти власним замком у Minecraft.', correct:0 },
+  { text:'Перевірити ліхтарик з кнопкою, не маючи жодної деталі.', correct:4 },
+  { text:'Сто однакових сходинок — трьома командами.', correct:3 },
+  { text:'Скласти свою модель руками з коробки конструктора.', correct:1 }
+],['Blocks','Bricks','Sim Lab','Codeblocks','Circuits']);
+
+/* ============ КРОК 6: 3D-ДРУК ============ */
+(function(){
+  const $=id=>document.getElementById(id), r=$('prR'), n=$('prN'), go=$('prGo');
+  // Шаховий пішак: радіус (мм/10) на висоті y, 30 мм = 150 шарів по 0,2 мм; малюємо кожен третій
+  const rad=y=>y<.3?1.05:y<.5?.95-.6*(y-.3):y<1.75?.36+.5*Math.pow((1.75-y)/1.25,2):y<1.92?.62:Math.sqrt(Math.max(.02,.56*.56-(y-2.45)**2));
+  const LAY=50, h=3/LAY; let k=0, tm=0;
+  const layers=Array.from({length:LAY},(_,i)=>{ const p=cy(rad((i+.5)*h),i*h,(i+1)*h,0,0,i%2?'#F0A23C':'#E08A1E',{under:true},28); p.faces=p.faces.filter(f=>f.n[1]>-.5); return p; });
+  const view=viewer($('prStage'), mdl(), {W:420,H:340,S:74,yaw:.5,pitch:.32,oy:1.65,dy:8,D:14,mode:'color',minP:.05});
+  const raw=view.draw;
+  view.draw=()=>{ const v=view.v, m=mdl(), c=Math.ceil(k/3); const bed=bx(-1.9,1.9,-.14,0,-1.5,1.5,'#4B4357'); bed.under=true; m.add(bed); layers.slice(0,c).forEach(p=>m.add(p)); view.model=m; raw();
+    const y=c*h, a=k*1.7, R=k&&k<150?rad(Math.min(2.95,y))*.85:0, q=project3d(v,[R*Math.cos(a),y+(k>=150?.35:0),R*Math.sin(a)]), x=q[0].toFixed(1), z=q[1].toFixed(1);
+    view.svg.insertAdjacentHTML('beforeend',`<path d="M${x} ${z-62}V-5" stroke="#3D7FE0" stroke-width="4"/><rect x="${x-20}" y="${z-62}" width="40" height="36" rx="5" fill="#5B5468"/><path d="M${x-12} ${z-26}h24l-9 24h-6z" fill="#C9A227"/><circle cx="${x}" cy="${z}" r="${k&&k<150?4:0}" fill="#FF6B35"/>`); };
+  const set=v=>{ k=v; r.value=v; n.textContent=`${v} з 150`; view.draw(); };
+  r.oninput=()=>{ cancelAnimationFrame(tm); set(+r.value); };
+  go.onclick=()=>{ cancelAnimationFrame(tm); const t0=performance.now(); const f=()=>{ const t=Math.min(1,(performance.now()-t0)/6000); set(Math.round(t*150)); if(t<1) tm=requestAnimationFrame(f); }; f(); };
+  set(0);
+})();
+(function(){
+  const V={W:220,H:150,S:38,pitch:.28,oy:.9,dy:8,grid:{n:2}}, C='#E08A1E';
+  const ghost=bx(-.9,.9,0,1.4,-.06,.06,C);
+  makeClassify('pcList',[
+    { pre:pic([cone(4,1.35,1.8,0,0,0,C,{rot:Math.PI/4})],V), text:'Піраміда', correct:0, why:'Кожен шар лежить на ширшому.' },
+    { pre:pic([cy(.3,0,1.3,0,0,C),cy(1.15,1.3,1.7,0,0,C,{},28)],V), text:'Гриб із пласким капелюшком', correct:1, why:'Краї капелюшка нависають над порожнечею.' },
+    { pre:pic([bx(-1.2,.1,0,1,-.6,.6,C),ball(1,1.35,0,.36,'#7A3E8E')],V), text:'М\'ячик висить над площиною', correct:2, why:'М\'ячик ні на чому не стоїть: опусти його або з\'єднай.' },
+    { pre:pic([ghost],V)+'', text:'Стінка завтовшки 0,1 мм', correct:2, why:'Надто тонко: нитка пластику товща. Зроби стінку хоча б 1–2 мм.' },
+    { pre:pic([bx(-1.2,1.2,1.2,1.4,-.7,.7,C),bx(-1.15,-.95,0,1.2,-.65,-.45,C),bx(.95,1.15,0,1.2,-.65,-.45,C),bx(-1.15,-.95,0,1.2,.45,.65,C),bx(.95,1.15,0,1.2,.45,.65,C)],V), text:'Столик на чотирьох ніжках', correct:1, why:'А якщо перевернути його догори ніжками, обійдемось і без підпор!' }
+  ],['Друкуємо','Додаємо підпори','Виправляємо модель']);
+})();
+
+// Слайсер: та сама іграшка-песик суцільною, порізаною на шари з підпорами й розрізаною посередині тулуба
+(function(){
+  const $=id=>document.getElementById(id), C=['#E08A1E','#F0A23C'], SUP='#4FB3A5';
+  const B=[ [-1.2,-.75,0,.8,-.5,-.1],[-1.2,-.75,0,.8,.1,.5],[.75,1.2,0,.8,-.5,-.1],[.75,1.2,0,.8,.1,.5],   // лапи
+    [-1.2,1.2,.8,1.7,-.5,.5], [-1.2,-.95,1.7,2.4,-.12,.12],                                                 // тулуб, хвіст
+    [.6,1.65,1.7,2.6,-.5,.5], [1.65,2.1,1.7,2.1,-.25,.25], [.7,1,2.6,2.9,-.5,-.2], [.7,1,2.6,2.9,.2,.5] ];  // голова, ніс, вуха
+  const S=[]; [-.6,-.36,-.12,.12,.36,.6].forEach(x=>S.push([x-.025,x+.025,0,.8,-.45,.45])); [1.35,1.57].forEach(x=>S.push([x-.025,x+.025,0,1.7,-.45,.45])); [1.8,2].forEach(x=>S.push([x-.025,x+.025,0,1.7,-.22,.22]));
+  const eyes=[-.3,.16].map(z=>bx(1.65,1.68,2.28,2.44,z,z+.14,'#3A3F4B'));
+  const H=.1, CUT=1.3;
+  const cut=(L,top,col)=>L.flatMap(b=>{ const o=[]; for(let i=Math.round(b[2]/H);i<Math.round(Math.min(b[3],top)/H);i++) o.push(bx(b[0],b[1],i*H,(i+1)*H,b[4],b[5],col(i))); return o; });
+  const V={W:300,H:250,S:54,yaw:-.6,pitch:.38,oy:1.3,dy:8,mode:'color',amb:.72,grid:{n:3}};
+  const ly=i=>C[i%2], sp=()=>SUP;
+  $('slA').innerHTML=pic([...B.map(b=>bx(...b,C[1])),...eyes],V);
+  $('slB').innerHTML=pic([...cut(B,9,ly),...cut(S,9,sp),...eyes],V);
+  const low=cut(B,CUT,ly), q=low.find(p=>Math.abs(p.top.c[1]-CUT)<1e-6&&p.faces.length), f=q.top, y=CUT, x0=-1.06,x1=1.06,z0=-.36,z1=.36;
+  const quad=(a,b,w)=>{ const d=Math.hypot(b[0]-a[0],b[1]-a[1]), nx=-(b[1]-a[1])/d*w, nz=(b[0]-a[0])/d*w; return [[a[0]+nx,y,a[1]+nz],[b[0]+nx,y,b[1]+nz],[b[0]-nx,y,b[1]-nz],[a[0]-nx,y,a[1]-nz]]; };
+  dec(f,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],'#FFF3DF');
+  for(const g of [1,-1]) for(let c=-2;c<2;c+=.24){ // x = c + g·z, обрізаємо по краях
+    let a=[c+g*z0,z0], b=[c+g*z1,z1]; const fit=p=>p[0]<x0?[x0,(x0-c)/g]:p[0]>x1?[x1,(x1-c)/g]:p;
+    if(Math.max(a[0],b[0])<=x0+.02||Math.min(a[0],b[0])>=x1-.02) continue; a=fit(a); b=fit(b); dec(f,quad(a,b,.022),'#C8473D'); }
+  $('slC').innerHTML=pic([...low,...cut(S,CUT,sp)],{...V,S:66,oy:.95,pitch:.75});
+})();
+
+/* ============ ФІНАЛЬНИЙ ТЕСТ ============ */
+const mix=qs=>qs.map(q=>{ const o=shuffle(q.opts.map((t,i)=>({t,i}))); return {...q, opts:o.map(x=>x.t), correct:o.findIndex(x=>x.i===q.correct)}; });
+makeFinalQuiz('finalQuiz',mix([
+  { q:'Що таке рендеринг?', opts:['Перетворення 3D-моделі на реалістичне зображення','Завантаження моделі з Інтернету','Друк моделі на принтері','Поєднання кількох фігур у групу'], correct:0, why:'Програма обчислює світло, тіні й матеріали.' },
+  { q:'Як із плану квартири отримати об\'ємні стіни?', opts:['Екструдувати контур стін','Відрендерити план','Перефарбувати контур','Згрупувати меблі'], correct:0, why:'Контур стін витягують на потрібну висоту.' },
+  { q:'Масштаб 1 : 100. Двері мають висоту 2 м. Якими вони будуть у моделі?', opts:['20 мм','2 мм','200 мм','100 мм'], correct:0, why:'1 м → 10 мм, тож 2 м → 20 мм.' },
+  { q:'Який файл можна імпортувати в Tinkercad?', opts:['lamp.stl, 3 МБ','lamp.jpg, 3 МБ','lamp.skp, 3 МБ','lamp.stl, 90 МБ'], correct:0, why:'Підходять STL, OBJ і SVG до 25 МБ.' },
+  { q:'Готова модель дерева вища за будинок. Що робити?', opts:['Зменшити її пропорційно','Видалити будинок','Повернути дерево','Експортувати проєкт'], correct:0, why:'Адаптуємо модель під свій проєкт: змінюємо розмір.' },
+  { q:'Де перевірити, чи впаде вежа від удару?', opts:['Sim Lab','Circuits','Bricks','Галерея'], correct:0, why:'Sim Lab імітує вагу, падіння й зіткнення.' },
+  { q:'Що робить слайсер?', opts:['Ріже модель на шари й готує команди для принтера','Додає до моделі тіні','Шукає готові моделі','Плавить пластик'], correct:0, why:'Без нього принтер не знає, як рухатися.' },
+  { q:'Навіщо під час 3D-друку підпори?', opts:['Тримають частини, що нависають над порожнечею','Роблять модель кольоровою','Прискорюють друк','Зменшують розмір файлу'], correct:0, why:'У повітрі друкувати не можна.' }
+]),{summary:'Тепер ти знаєш увесь шлях 3D-моделі: від контуру до «фото» й надрукованої речі.'});
+
+</script>
+</body>
+</html>

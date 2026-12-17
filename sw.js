@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '066de4f9bea3';
+const VERSION = '3529a446a0b0';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -312,9 +312,10 @@ const FILES = {
   "8/practice-simple-calculations/index.html": "54b6bef4b26a",
   "8/practice-variables-types/index.html": "383601c3529d",
   "8/test-programming/index.html": "2090078a6933",
-  "9/index.html": "8ffee17e3753",
+  "9/index.html": "2625ceb99cea",
   "9/lesson-3d-extrude-groups/index.html": "8cd7dbe2e91d",
   "9/lesson-3d-models/index.html": "eeb41881949f",
+  "9/lesson-3d-rendering/index.html": "0a825e76a3c8",
   "9/lesson-3d-shapes-transform/index.html": "252027d28be5",
   "9/lesson-3d-simple-figure/index.html": "e1ca720c7d51",
   "9/lesson-3d-software/index.html": "295cc96ca5df",
@@ -416,7 +417,7 @@ const FILES = {
   "assets/logos/forms.svg": "3389fcdcdca7",
   "assets/logos/sheets.svg": "9103d588a7de",
   "assets/logos/slides.svg": "338550adc4e3",
-  "assets/mini3d.js": "40f5edebb20c",
+  "assets/mini3d.js": "3d0ba0b2b955",
   "assets/practice.css": "3b76bd527633",
   "assets/practice.js": "291d7b0b55f6",
   "assets/python.css": "a6012ad5ad1d",

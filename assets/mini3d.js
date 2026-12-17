@@ -107,6 +107,7 @@ function grad(color){
 
 /* Малює модель m з поглядом v → вміст SVG (рядок).
    v: W H S yaw pitch oy dx dy D; mode 'wire'|'clay'|'color'|'render'; floor+ground+shadow;
+   amb (0…1) — яскравість затінених граней (за замовчуванням .42 у render, .55 в інших режимах);
    ghost — модель пунктиром; axes — значок осей;
    grid:{n, y} — робоча площина Tinkercad розміром 2n×2n з клітинками 1 (= 10 мм);
    marks:[{p:[x,y,z], kind:'handle'|'side'|'top'|'dot'|'hot'|'label'|'lift'|'rot'|'arc', text, ang, hit, on}] — маркери поверх моделі;
@@ -147,7 +148,7 @@ function render3d(m, v){
     hid.forEach(f=>out.push(`<polygon points="${P(f.pts)}" fill="none" stroke="#2457C5" stroke-width="1" stroke-dasharray="3 3" opacity=".35"/>`));
     vis.forEach(f=>out.push(`<polygon points="${P(f.pts)}" fill="none" stroke="#2457C5" stroke-width="1.6" stroke-linejoin="round"/>`));
   } else {
-    const shade=rn=>{const d=Math.max(0,dot(rn,LIGHT)); return mode==='render' ? 0.42+0.72*d : 0.55+0.5*d;};
+    const shade=rn=>{const d=Math.max(0,dot(rn,LIGHT)); if(v.amb) return v.amb+(1.12-v.amb)*d; return mode==='render' ? 0.42+0.72*d : 0.55+0.5*d;};
     const face=(f,hole)=>{
       const rn=rd(f.n), k=shade(rn);
       if(hole){ out.push(`<polygon points="${P(f.pts)}" fill="${tone('#C3C8D2',k)}" fill-opacity=".55" stroke="#7D8696" stroke-width=".8" stroke-linejoin="round"/><polygon points="${P(f.pts)}" fill="url(#tx-hole)"/>`); return; }
