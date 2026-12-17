@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = 'b7e3ab131c84';
+const VERSION = '739910385d28';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -347,7 +347,7 @@ const FILES = {
   "9/practice-db-queries/index.html": "930c9cab6e8c",
   "9/practice-sort-filter-pivot/index.html": "a05bcffc229f",
   "9/practice-sql-query/index.html": "84e457311077",
-  "9/test-3d-modeling/index.html": "62200127b573",
+  "9/test-3d-modeling/index.html": "def50ce7b291",
   "about/index.html": "38ef3f3546f3",
   "assets/app.js": "3cfe522916fc",
   "assets/app/apple-touch-icon.png": "b074c794285f",
@@ -408,8 +408,8 @@ const FILES = {
   "assets/fonts/roboto-latin-400-700.woff2": "0a44e0bb6ba5",
   "assets/fonts/roboto-latin-ext-400-700.woff2": "cdd53dc5576a",
   "assets/footer.js": "837b1f6d060a",
-  "assets/lesson.css": "c63899e0f81e",
-  "assets/lesson.js": "34d8067fb676",
+  "assets/lesson.css": "1e03d31fee53",
+  "assets/lesson.js": "4f6458ff3523",
   "assets/logos/classroom.svg": "43f9a06289c1",
   "assets/logos/colab.svg": "8f8467735a0a",
   "assets/logos/commons.svg": "237a16a3b700",

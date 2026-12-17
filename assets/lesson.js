@@ -583,8 +583,8 @@ function makeSequence(doneId, qId, optsId, fbId, steps, finalText, onDone){
      «Розклади»  {q, buckets:['Кошик А', 'Кошик Б'], items:[{html, bucket:індекс}]} — клацнути картку, потім кошик;
      «По порядку» {q, order:['перший крок', 'другий', …]} — клацати кроки в потрібному порядку (клац у списку — повернути);
      «Правда чи ні» {q, tf:[{text, correct:true|false}], labels?:['Правда', 'Неправда']};
-     Власне завдання {q, points:N, mount(el, ready, solved)} — сторінка сама малює його в el і викликає ready(бали)
-       після кожної дії (ready(null) — ще не все зроблено); solved:true — показати розв'язаним (для ?preview). */
+     Власне завдання {q, points:N, mount(el, ready)} — сторінка сама малює його в el і викликає ready(бали)
+       після кожної дії (ready(null) — ще не все зроблено). */
 let fin = null;                             // елементи екрана завершення, коли тест побудовано
 
 const donutFig = (cls, title, sub)=>`
@@ -593,35 +593,10 @@ const donutFig = (cls, title, sub)=>`
     <figcaption>${title}<small>${sub}</small></figcaption>
   </figure>`;
 
-// Перегляд для вчителя (?preview, лише file://): усі завдання підряд, правильні відповіді позначено
-const isPreview = ()=>location.protocol === 'file:' && /[?&]preview\b/.test(location.search);
-const groupOf = q=>q.mount ? {length:q.points || 1} : q.pairs || q.items || q.order || q.tf;   // завдання з кількома елементами
-const pointsOf = q=>groupOf(q) ? groupOf(q).length : 1;      // балів за запитання (у групі — по одному за елемент)
-function previewQuiz(root, questions, html, perCorrect){
-  const esc = t=>html ? t : String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const total = questions.reduce((t, q)=>t + pointsOf(q), 0);
-  root.innerHTML = `<p class="qp-head">Перегляд для вчителя: ${questions.length} ${plural(questions.length, 'завдання', 'завдання', 'завдань')}, найбільше ${total * perCorrect} нейрончиків. Учні бачать завдання по одному й без відповідей.</p>`;
-  questions.forEach((q, n)=>{
-    const card = document.createElement('div'); card.className = 'qp-card';
-    const k = pointsOf(q) * perCorrect;
-    let body = '';
-    if(q.pairs) body = `<div class="qp-pairs">${q.pairs.map(p=>`<div><span class="qp-pic">${p.pic}</span><b>${esc(p.name)}</b></div>`).join('')}</div>`;
-    else if(q.items) body = `<div class="qp-buckets">${q.buckets.map((b, bi)=>`<div><b>${esc(b)}</b>${q.items.filter(it=>it.bucket === bi).map(it=>`<span>${esc(it.html)}</span>`).join('')}</div>`).join('')}</div>`;
-    else if(q.order) body = `<ol class="qp-order">${q.order.map(o=>`<li>${esc(o)}</li>`).join('')}</ol>`;
-    else if(q.tf) body = `<ul class="qp-tf">${q.tf.map(t=>`<li><b class="${t.correct ? 'ok' : 'no'}">${(q.labels || ['Правда', 'Неправда'])[t.correct ? 0 : 1]}</b> ${esc(t.text)}</li>`).join('')}</ul>`;
-    else if(!q.mount) body = `<div class="quiz-options">${q.opts.map((o, i)=>`<div class="quiz-opt${i === q.correct ? ' correct' : ''}">${esc(o)}</div>`).join('')}</div>` + (q.why ? `<p class="qp-why">${esc(q.why)}</p>` : '');
-    card.innerHTML = `<div class="quiz-progress">Завдання ${n + 1} · ${k} ${plural(k, 'нейрончик', 'нейрончики', 'нейрончиків')}</div><div class="quiz-q">${esc(q.q)}</div>${body}`;
-    root.appendChild(card);
-    if(q.mount){ const el = document.createElement('div'); el.className = 'quiz-options'; card.appendChild(el); q.mount(el, ()=>{}, true); }
-  });
-}
-
 function makeFinalQuiz(containerId, questions, {summary:text = '', perCorrect = 2, html = false, bonus = 3, reveal = true, retake = true, title = 'Урок пройдено!', askName = false} = {}){
   const put = html ? 'innerHTML' : 'textContent';     // html:true — у питаннях і варіантах можна розмітку (напр. <code>)
   const root = document.getElementById(containerId);
   const noQuiz = !questions.length;
-  // На живому сайті (https) режим не вмикається, щоб учні не бачили ключів
-  if(!noQuiz && isPreview()){ previewQuiz(root, questions, html, perCorrect); return; }
   root.innerHTML = (noQuiz ? `
     <div class="finish-box"><button class="btn-primary finish-btn">Завершити урок ✓</button></div>` : `
     <div class="quiz-box">
@@ -656,7 +631,8 @@ function makeFinalQuiz(containerId, questions, {summary:text = '', perCorrect = 
   if(noQuiz){
     $('.finish-btn').addEventListener('click', ()=>{ t1 = Date.now(); showCompletion(); summary(); });
   }
-  const group = groupOf, pts = pointsOf;
+  const group = q=>q.mount ? {length:q.points || 1} : q.pairs || q.items || q.order || q.tf;   // завдання з кількома елементами
+  const pts = q=>group(q) ? group(q).length : 1;             // балів за запитання (у групі — по одному за елемент)
   const total = questions.reduce((t, q)=>t + pts(q), 0);
   const done = noQuiz ? null : stepTask(qEl, total * perCorrect + bonus, total, true);
   let qi = 0, answered = false, score = 0, best = 0, attempt = 0, picked = -1, matchScore = null;
@@ -672,7 +648,7 @@ function makeFinalQuiz(containerId, questions, {summary:text = '', perCorrect = 
     optsEl.innerHTML = '';
     if(item.mount){   // свій контейнер і свій ready: обробники попереднього завдання не впливають на наступне
       const el = optsEl.appendChild(document.createElement('div'));
-      item.mount(el, v=>{ if(el.isConnected) ready(v); }, false);
+      item.mount(el, v=>{ if(el.isConnected) ready(v); });
       return;
     }
     if(item.pairs){ renderPairs(item); return; }
@@ -879,8 +855,6 @@ function makeFinalQuiz(containerId, questions, {summary:text = '', perCorrect = 
       <div class="ng-row"><input id="studentName" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Наприклад: Коваленко Олена">
       <button class="btn-primary" type="submit" disabled>Почати роботу</button></div>`;
     box.before(gate);
-    // Файл відкрито з комп'ютера вчителя — посилання на перегляд усіх завдань (на сайті його немає)
-    if(location.protocol === 'file:') gate.insertAdjacentHTML('beforeend', '<a class="ng-preview" href="?preview">Переглянути всі завдання з відповідями</a>');
     const inp = gate.querySelector('input'), go = gate.querySelector('button');
     inp.addEventListener('input', ()=>{ go.disabled = !NAME_RE.test(cleanName(inp.value)); });
     gate.addEventListener('submit', e=>{

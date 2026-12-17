@@ -401,7 +401,7 @@ const handles=(x0,x1,h,z0,z1,hit)=>{ const H=k=>hit?{hit:k}:{}, cx=(x0+x1)/2, cz
 
 /* ============ ЗАВДАННЯ-ДІЇ ============ */
 /* Шпильки: acts — [{t:'дія', ok:['ключі']}], html — вікно, де клацають елементи [data-h] або маркери [data-hit] */
-const pins=(acts,html)=>(el,ready,solved)=>{
+const pins=(acts,html)=>(el,ready)=>{
   el.innerHTML=`<div class="pn">${acts.map((a,i)=>`<button data-i="${i}"><i>${i+1}</i>${a.t}</button>`).join('')}</div>${html()}`;
   const spots=[...el.querySelectorAll('[data-h],[data-hit]')], key=s=>s.dataset.h||s.dataset.hit, btns=[...el.querySelectorAll('.pn button')];
   const at={}; let sel=0;
@@ -418,13 +418,12 @@ const pins=(acts,html)=>(el,ready,solved)=>{
   btns.forEach((b,i)=>b.onclick=()=>{ delete at[i]; sel=i; paint(); });
   spots.forEach(s=>s.addEventListener('click',()=>{ const k=key(s), was=Object.keys(at).find(i=>at[i]===k);
     if(was!==undefined){ delete at[was]; sel=+was; } else if(sel!==null){ at[sel]=k; next(); } paint(); }));
-  if(solved){ acts.forEach((a,i)=>at[i]=spots.map(key).find(k=>a.ok.includes(k.replace(/\d$/,'')))); sel=null; }
   paint();
 };
 
 /* Cylinder → шестигранний отвір: панель фігури зі справжніми параметрами */
-function hexTask(el,ready,solved){
-  const st=solved?{n:6,hole:true}:{n:20,hole:false};
+function hexTask(el,ready){
+  const st={n:20,hole:false};
   const model=(n,hole,o)=>sceneSVG([prism(ngon(1.5,n,0,0,Math.PI/6),'y',0,2,ORANGE,{hole})],o);
   const pic=(n,hole)=>model(n,hole,{W:150,H:96,S:21,n:0,oy:.95,yaw:-.3});
   el.innerHTML=`<div class="b2a"><figure>${pic(20,false)}<figcaption>Зараз</figcaption></figure><span>→</span><figure class="to">${pic(6,true)}<figcaption>Має вийти</figcaption></figure></div>`+tcw({name:'Отвір',panel:`<div class="insp">${inspHead('Cylinder')}<div class="in-b"><div class="in-mat"><button data-m="0"><i style="background:${ORANGE}"></i>Solid</button><button data-m="1"><i class="striped"></i>Hole</button></div>
@@ -437,8 +436,8 @@ function hexTask(el,ready,solved){
 }
 
 /* Дах на будинок: рух клавішами (міліметри) */
-function keysTask(el,ready,solved){
-  const S0={x:-30,y:10,z:0}, GOAL={x:20,y:0,z:20}; let p=solved?{...GOAL}:{...S0}, shift=false, ctrl=false;
+function keysTask(el,ready){
+  const S0={x:-30,y:10,z:0}, GOAL={x:20,y:0,z:20}; let p={...S0}, shift=false, ctrl=false;
   el.innerHTML=tcw({name:'Будиночок',scene:'<div class="sc"></div>'})+`<div class="keys"><div class="mod"><button class="key" data-m="shift">⇧ Shift</button><button class="key" data-m="ctrl">Ctrl</button></div><div class="arr"><span></span><button class="key" data-d="u" aria-label="Угору">↑</button><span></span><button class="key" data-d="l" aria-label="Ліворуч">←</button><button class="key" data-d="d" aria-label="Униз">↓</button><button class="key" data-d="r" aria-label="Праворуч">→</button></div><button class="again">↻ Спочатку</button></div>`;
   const sc=el.querySelector('.sc');
   const draw=()=>{ const X=p.x/10, Y=p.z/10, Z=-p.y/10, b=bx(1,3,0,2,-1,1,RED), r=roof(X,Y,Z,1,1,1.2);
@@ -455,8 +454,8 @@ function keysTask(el,ready,solved){
 
 /* Маяк: які фігури Basic Shapes потрібні */
 const lighthouse=()=>[ bx(-1.5,1.5,0,.7,-1.5,1.5,'#8D97A6'), ...[0,1,2,3].map(i=>cy(.8,.7+i*.6,1.3+i*.6,0,0,i%2?'#F4F5F7':RED,{},28)), cy(1,3.1,3.25,0,0,'#5B6575',{},28), cy(.5,3.25,3.95,0,0,'#FFE27A',{},28), cone(28,.85,1,0,3.95,0,RED) ];
-function shapesTask(el,ready,solved){
-  const OK=['Box','Cylinder','Cone'], on=new Set(solved?OK:[]);
+function shapesTask(el,ready){
+  const OK=['Box','Cylinder','Cone'], on=new Set();
   el.innerHTML=tcw({name:'Маяк',pick:true,on:[],scene:sceneSVG(lighthouse(),{n:3,S:46,oy:2.3,dy:14,H:360,D:20})});
   const paint=()=>el.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('sel',on.has(b.dataset.k)));
   el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ const k=b.dataset.k; on.has(k)?on.delete(k):on.add(k); paint();
@@ -464,8 +463,8 @@ function shapesTask(el,ready,solved){
 }
 
 /* Align: свічка в центр торта */
-function alignTask(el,ready,solved){
-  const S0={x:-1.35,z:.95,v:null}; let st=solved?{x:0,z:0,v:null}:{...S0};
+function alignTask(el,ready){
+  const S0={x:-1.35,z:.95,v:null}; let st={...S0};
   el.innerHTML=tcw({name:'Торт',on:['undo'],left:true,scene:'<div class="sc"></div>'});
   const sc=el.querySelector('.sc'), hist=[];
   const draw=()=>{ const Y=({a:0,b:.6,c:1.2})[st.v]||0, y0=({a:0,b:.5,c:1})[st.v]??1, top=Y+1, inCake=y0<top;
@@ -485,8 +484,8 @@ function alignTask(el,ready,solved){
 }
 
 /* Стіни будинку: Height у масштабі 1 : 100 */
-function heightTask(el,ready,solved){
-  let h=solved?30:2;
+function heightTask(el,ready){
+  let h=2;
   el.innerHTML=tcw({name:'План будинку',scene:'<div class="sc"></div>',panel:`<div class="insp">${inspHead('Extrude sketch')}<div class="in-b"><div class="in-mat"><span class="on"><i style="background:${YELLOW}"></i>Solid</span><span><i class="striped"></i>Hole</span></div><div><div class="in-p">Properties ${ICO.up}</div><label class="in-r">Height <b></b><input type="range" min="1" max="60" aria-label="Height"></label></div></div></div>`});
   const sc=el.querySelector('.sc'), inp=el.querySelector('input'), val=el.querySelector('.in-r b');
   const draw=()=>{ const H=h/10, w=(a,b,c,d)=>bx(a,b,0,H,c,d,YELLOW), T=.22;
@@ -496,12 +495,12 @@ function heightTask(el,ready,solved){
 
 /* Кімната: знайти три помилки */
 const flip=(L,H)=>L.map(p=>{ const P=q=>[q[0],H-q[1],-q[2]]; return {...p,_bb:null,center:P(p.center),faces:p.faces.map(f=>({...f,pts:f.pts.map(P),n:[f.n[0],-f.n[1],-f.n[2]],c:P(f.c),decals:[],kids:[]}))}; });
-function roomTask(el,ready,solved){
+function roomTask(el,ready){
   const WALLC='#F1E9DE', OBJ=[
     ['shelf',place(FUR.shelf(),{x:1.1,z:-1.3}),[1.1,1.1,-1.1]], ['bed',place(FUR.bed(),{x:1.46,z:.35}),[1.46,.6,.6]],
     ['desk',place(flip(FUR.desk().slice(0,3),.76),{x:-.55,z:-1.15}),[-.55,.35,-1],1], ['lamp',place(FUR.lamp(),{x:-1.65,z:-1.2}),[-1.65,1.45,-1.2]],
     ['plant',place(FUR.plant(),{x:1.5,z:.55,y:1.15}),[1.5,1.75,.6],1], ['chair',place(FUR.chair(),{x:-.75,z:.35,s:.42,rot:200}),[-.75,.64,.35],1], ['rug',place(FUR.rug(),{x:.15,z:.75}),[.15,.02,.95]] ];
-  const on=new Set(solved?OBJ.filter(o=>o[3]).map(o=>o[0]):[]);
+  const on=new Set();
   const parts=[bx(-2.1,2.2,-.12,0,-1.7,1.6,'#C9935A'),bx(-2.1,2.2,0,2.5,-1.82,-1.7,WALLC),bx(2.2,2.32,0,2.5,-1.82,1.6,WALLC),...OBJ.flatMap(o=>o[1])];
   el.innerHTML=tcw({name:'Моя кімната',on:[],solo:true,scene:'<div class="sc"></div>'});
   const base=(m)=>sceneSVG(parts,{W:660,H:430,S:96,yaw:.5,pitch:.42,oy:1.05,D:13,n:0,dy:14,amb:.74,mode:'render',marks:m});
