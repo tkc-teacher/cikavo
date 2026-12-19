@@ -14,7 +14,7 @@
    На file:// service worker не працює й не потрібен. */
 
 // ─── BEGIN FILES (генерує _tools/build-offline.py — вручну не міняти) ───
-const VERSION = '739910385d28';
+const VERSION = '81e0be383d99';
 const FILES = {
   "1/index.html": "134ee57475e1",
   "1/lesson-desktop/index.html": "63c0de414285",
@@ -362,7 +362,7 @@ const FILES = {
   "assets/fonts/caveat-cyrillic-ext-400-700.woff2": "b959ec00d64a",
   "assets/fonts/caveat-latin-400-700.woff2": "7a0049db01fd",
   "assets/fonts/caveat-latin-ext-400-700.woff2": "93b3fdd6ded7",
-  "assets/fonts/fonts.css": "e43837b25b3d",
+  "assets/fonts/fonts.css": "f6c7abb8849c",
   "assets/fonts/jetbrains-mono-cyrillic-400-700.woff2": "4995a9a43ac6",
   "assets/fonts/jetbrains-mono-cyrillic-ext-400-700.woff2": "9343de2ca5d9",
   "assets/fonts/jetbrains-mono-latin-400-700.woff2": "2c32b9b3ee35",
@@ -374,7 +374,7 @@ const FILES = {
   "assets/fonts/marck-script-cyrillic-400.woff2": "ff7a375c803a",
   "assets/fonts/marck-script-latin-400.woff2": "d71f9b389de1",
   "assets/fonts/marck-script-latin-ext-400.woff2": "e5ce26f09972",
-  "assets/fonts/material-symbols-fallback-400.woff2": "888e31f7f6a9",
+  "assets/fonts/material-symbols-fallback-400.woff2": "96c65eeb6fec",
   "assets/fonts/merriweather-cyrillic-400.woff2": "ed391ae49db1",
   "assets/fonts/merriweather-cyrillic-700.woff2": "ed391ae49db1",
   "assets/fonts/merriweather-cyrillic-ext-400.woff2": "7e1822475854",
@@ -391,6 +391,10 @@ const FILES = {
   "assets/fonts/nunito-sans-cyrillic-ext-400-800.woff2": "75aa065e44a7",
   "assets/fonts/nunito-sans-latin-400-800.woff2": "39184f4d0111",
   "assets/fonts/nunito-sans-latin-ext-400-800.woff2": "2e164aa29c01",
+  "assets/fonts/oswald-cyrillic-400-700.woff2": "514ecf75b904",
+  "assets/fonts/oswald-cyrillic-ext-400-700.woff2": "9feb685bacd3",
+  "assets/fonts/oswald-latin-400-700.woff2": "9dde37975475",
+  "assets/fonts/oswald-latin-ext-400-700.woff2": "7b6295733e76",
   "assets/fonts/pacifico-cyrillic-400.woff2": "a3e40b6b797d",
   "assets/fonts/pacifico-cyrillic-ext-400.woff2": "696d194c5fa5",
   "assets/fonts/pacifico-latin-400.woff2": "1a47a54e53bb",
@@ -437,10 +441,11 @@ const FILES = {
   "labs/index.html": "ff280303628c",
   "labs/match-alphabet/index.html": "3e1016f57e3d",
   "labs/match-alphabet/logo.svg": "df9b75421796",
-  "labs/matches/data.js": "f4ed60b3bfa0",
-  "labs/matches/engine.js": "e83e90edda11",
-  "labs/matches/hints.js": "27b6f3df27c0",
-  "labs/matches/index.html": "8cbcce5ca751",
+  "labs/matches/data.js": "1fee0221c3ec",
+  "labs/matches/engine.js": "077e03a20b61",
+  "labs/matches/hints.js": "0edff6adc3ff",
+  "labs/matches/index.html": "5f4729302101",
+  "labs/matches/labels.js": "2f29f59fedf0",
   "labs/matches/logo.svg": "e7c9576909a2",
   "labs/memo-alphabet/index.html": "36d4edca9c5f",
   "labs/memo-alphabet/logo.svg": "5959f69f9383",

@@ -234,9 +234,61 @@
     return list;
   }
 
+  /* ---------- Фігурки (тваринки): сітка квадратна (lat:'sq') або трикутна з вертикальними паличками (lat:'hex') ----------
+     Малюнок — ланцюжки ходів від точки: «x y: R R D», через «;» — наступний ланцюжок.
+     sq: R L U D — на 1 праворуч / ліворуч / вгору / вниз; точка (x, y).
+     hex: U D — вертикально, NE SE NW SW — навскіс під 30°; точка (a, b) → x = a·√3/2, y = b/2 (a + b парне).
+     Мета goal.flip: 'x' — фігурка дивиться в інший бік, 'y' — догори ногами, 'xy' — обернута на 180°;
+     положення на полі не важить (порівняння з точністю до зсуву). */
+  const MOVES = {
+    sq:  { R:[1,0], L:[-1,0], U:[0,-1], D:[0,1] },
+    hex: { U:[0,-2], D:[0,2], NE:[1,-1], SE:[1,1], NW:[-1,-1], SW:[-1,1] }
+  };
+  const latXY = (lat, a, b) => lat === 'hex' ? [a * R3, b / 2] : [a, b];
+  function buildPic(p){
+    const lat = p.lat || 'sq', M = MOVES[lat], startPts = [], startKeys = new Set();
+    p.art.split(';').map(c => c.trim()).filter(Boolean).forEach(chain => {
+      const [pt, path] = chain.split(':');
+      let [a, b] = pt.trim().split(/\s+/).map(Number);
+      startPts.push([a, b]);
+      path.trim().split(/\s+/).filter(Boolean).forEach(d => {
+        const [da, db] = M[d], [x1, y1] = latXY(lat, a, b);
+        a += da; b += db; startPts.push([a, b]);
+        const [x2, y2] = latXY(lat, a, b);
+        startKeys.add(seg(x1, y1, x2, y2).key);
+      });
+    });
+    // поле — прямокутник довкола малюнка з запасом pad (у кроках сітки) з усіх боків
+    const pad = p.pad == null ? 1 : p.pad, padA = lat === 'hex' ? pad * 2 : pad, padB = lat === 'hex' ? pad * 2 : pad;
+    const as = startPts.map(q => q[0]), bs = startPts.map(q => q[1]);
+    const a0 = Math.min(...as) - padA - (p.extra || 0), a1 = Math.max(...as) + padA + (p.extra || 0), b0 = Math.min(...bs) - padB, b1 = Math.max(...bs) + padB;
+    const inside = (a, b) => a >= a0 && a <= a1 && b >= b0 && b <= b1 && (lat !== 'hex' || (((a + b) % 2) + 2) % 2 === 0);
+    const places = [], seen = new Set();
+    for(let a = a0; a <= a1; a++) for(let b = b0; b <= b1; b++){
+      if(!inside(a, b)) continue;
+      for(const d in M){
+        const [da, db] = M[d], a2 = a + da, b2 = b + db;
+        if(!inside(a2, b2)) continue;
+        const [x1, y1] = latXY(lat, a, b), [x2, y2] = latXY(lat, a2, b2), sg = seg(x1, y1, x2, y2);
+        if(!seen.has(sg.key)){ seen.add(sg.key); places.push(sg); }
+      }
+    }
+    const start = [...startKeys];
+    const byKey = Object.fromEntries(places.map(pl => [pl.key, pl]));
+    const fl = p.goal.flip, sx = fl.includes('x') ? -1 : 1, sy = fl.includes('y') ? -1 : 1;
+    const target = shapeKey(start.map(k => { const q = byKey[k]; return [q.x1 * sx, q.y1 * sy, q.x2 * sx, q.y2 * sy]; }));
+    return { places, start, byKey, target };
+  }
+  // форма без прив'язки до місця: зсуваємо так, щоб найменші x і y були 0
+  function shapeKey(segs){
+    let mx = Infinity, my = Infinity;
+    for(const [x1, y1, x2, y2] of segs){ mx = Math.min(mx, x1, x2); my = Math.min(my, y1, y2); }
+    return segs.map(([x1, y1, x2, y2]) => seg(x1 - mx, y1 - my, x2 - mx, y2 - my).key).sort().join('|');
+  }
+
   /* ---------- Спільне ---------- */
   function build(p){
-    const b = p.type === 'eq' ? buildEq(p) : p.type === 'rom' ? buildRom(p) : p.type === 'sq' ? buildSq(p) : buildTri(p);
+    const b = p.type === 'eq' ? buildEq(p) : p.type === 'rom' ? buildRom(p) : p.type === 'sq' ? buildSq(p) : p.type === 'pic' ? buildPic(p) : buildTri(p);
     b.type = p.type;
     const keys = new Set(b.places.map(pl => pl.key));
     b.start.forEach(k => { if(!keys.has(k)) throw new Error(`${p.id}: сірник поза полем ${k}`); });
@@ -247,6 +299,7 @@
   function solved(p, board, on){
     if(p.type === 'eq') return eqTrue(readEq(board, on));
     if(p.type === 'rom'){ const r = readRom(board, on); return !!r && eqTrue(r.dec); }
+    if(p.type === 'pic') return shapeKey([...on].map(k => { const q = board.byKey[k]; return [q.x1, q.y1, q.x2, q.y2]; })) === board.target;
     const all = p.type === 'sq' ? squares(board, on) : triangles(board, on);
     const any = p.goal.size === 'any';
     const figs = any ? all : all.filter(f => f.s === 1);
@@ -257,7 +310,7 @@
     return true;
   }
   function figures(p, board, on){
-    if(p.type === 'eq' || p.type === 'rom') return [];
+    if(p.type === 'eq' || p.type === 'rom' || p.type === 'pic') return [];
     return p.type === 'sq' ? squares(board, on) : triangles(board, on);
   }
 

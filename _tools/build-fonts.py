@@ -28,6 +28,7 @@ FAMILIES = [
     ('merriweather',  'Merriweather:wght@400;700'),
     ('pt-serif',      'PT+Serif:wght@400;700'),
     ('montserrat',    'Montserrat:wght@400..700'),
+    ('oswald',        'Oswald:wght@400..700'),   # вузький «етикетковий» — гра «Сірники»
     ('pacifico',      'Pacifico'),
     ('marck-script',  'Marck+Script'),
     # значки інтерфейсів Google: усі значки, оптичний розмір 20, вага 400, FILL 0..1
